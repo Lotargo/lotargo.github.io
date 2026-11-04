@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "slug": "suno-beast",
+  "date": "2026-11-04",
+  "html": "article.html",
+  "render": {
+    "engine": "markdown",
+    "template": "default"
+  },
+  "sources": {
+    "ru": "content/ru.md",
+    "en": "content/en.md",
+    "tg-RU": "content/telegram/ru.md"
+  },
+  "assets": "assets",
+  "post": {
+    "notificationId": "2026-11-04-suno-beast",
+    "type": {
+      "ru": "Проект",
+      "en": "Project"
+    },
+    "title": {
+      "ru": "Suno Beast: слушаешь трек, а он сохраняется",
+      "en": "Suno Beast: Your First Listen Saves the Track"
+    },
+    "shortTitle": {
+      "ru": "Suno Beast: слушаешь и сохраняешь",
+      "en": "Suno Beast: listen and keep"
+    },
+    "description": {
+      "ru": "Ограничения скачивания в Suno, привычка слушать музыку в своём плеере и идея сохранять новую генерацию во время первого прослушивания.",
+      "en": "Suno download limits, the habit of listening in your own player, and the idea of saving a new generation during its first listen."
+    },
+    "notificationTitle": {
+      "ru": "Suno Beast: слушаешь и сохраняешь",
+      "en": "Suno Beast: listen and keep"
+    },
+    "notificationText": {
+      "ru": "Личная музыкальная коллекция, сохранение во время прослушивания и права на сгенерированные песни.",
+      "en": "A personal music collection, saving during playback, and rights to generated songs."
+    },
+    "notify": false
+  },
+  "distribution": {
+    "telegram": {
+      "ru": {
+        "presentation": "link-preview",
+        "cover": "assets/suno-beast-telegram.png"
+      }
+    }
+  }
+}

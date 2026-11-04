@@ -34,6 +34,17 @@
       "source_hash": "sha256:3b5c475d01ae88fa98e2f6cd1e8d0252a7ed2fe16fb5a134f84a60158d158c4a",
       "telegram_source": "antigravity-hidden-models.tg-RU.md"
     },
+    "associative-rag-memory": {
+      "article_url": "https://lotargo.github.io/blog/posts/associative-rag-memory.html",
+      "channel_id": -1004375080506,
+      "channel_username": "lotargo_blog",
+      "last_action": "publish",
+      "message_id": 16,
+      "post_url": "https://t.me/lotargo_blog/16",
+      "presentation": "photo-caption",
+      "source_hash": "sha256:ee7423bb816c2342e8477e629254a1d76380612162f112559e9f6d7398b8d9e8",
+      "telegram_source": "associative-rag-memory.tg-RU.md"
+    },
     "human-centipede": {
       "article_url": "https://lotargo.github.io/blog/posts/human-centipede.html",
       "channel_id": -1004375080506,

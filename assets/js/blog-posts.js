@@ -440,6 +440,38 @@ window.BLOG_POSTS = [
       "en": "A neural engine, layers and training implemented from scratch in Free Pascal/CUDA, with self-trained models. Implementation and weight provenance, results and verification."
     },
     "notify": false
+  },
+  {
+    "slug": "associative-rag-memory",
+    "date": "2026-11-04",
+    "href": "./associative-rag-memory.html",
+    "url": "./blog/posts/associative-rag-memory.html",
+    "type": {
+      "ru": "Идея и практика",
+      "en": "Idea and practice"
+    },
+    "title": {
+      "ru": "Когда RAG начинает вспоминать",
+      "en": "When RAG Starts Remembering"
+    },
+    "shortTitle": {
+      "ru": "Когда RAG начинает вспоминать",
+      "en": "When RAG starts remembering"
+    },
+    "description": {
+      "ru": "Ассоциативная память поверх RAG: почему история обращений мешает точному поиску, но может сделать поведение ИИ более человечным.",
+      "en": "Associative memory over RAG: why access history can hinder exact retrieval yet make AI behaviour more humanlike."
+    },
+    "notificationId": "2026-11-04-associative-rag-memory",
+    "notificationTitle": {
+      "ru": "Ассоциативная память поверх RAG",
+      "en": "Associative memory over RAG"
+    },
+    "notificationText": {
+      "ru": "Почему свободные ассоциации мешают точному поиску и интересны для личной памяти агента.",
+      "en": "Why free associations hinder exact retrieval and offer possibilities for personal agent memory."
+    },
+    "notify": false
   }
 
 ];

@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "slug": "associative-rag-memory",
+  "date": "2026-11-04",
+  "html": "article.html",
+  "render": {
+    "engine": "markdown",
+    "template": "default"
+  },
+  "sources": {
+    "ru": "content/ru.md",
+    "en": "content/en.md",
+    "tg-RU": "content/telegram/ru.md"
+  },
+  "assets": "assets",
+  "distribution": {
+    "telegram": {
+      "ru": {
+        "presentation": "photo-caption",
+        "cover": "assets/associative-memory-telegram.png"
+      }
+    }
+  },
+  "post": {
+    "notificationId": "2026-11-04-associative-rag-memory",
+    "type": {
+      "ru": "Идея и практика",
+      "en": "Idea and practice"
+    },
+    "title": {
+      "ru": "Когда RAG начинает вспоминать",
+      "en": "When RAG Starts Remembering"
+    },
+    "shortTitle": {
+      "ru": "Когда RAG начинает вспоминать",
+      "en": "When RAG starts remembering"
+    },
+    "description": {
+      "ru": "Ассоциативная память поверх RAG: почему история обращений мешает точному поиску, но может сделать поведение ИИ более человечным.",
+      "en": "Associative memory over RAG: why access history can hinder exact retrieval yet make AI behaviour more humanlike."
+    },
+    "notificationTitle": {
+      "ru": "Ассоциативная память поверх RAG",
+      "en": "Associative memory over RAG"
+    },
+    "notificationText": {
+      "ru": "Почему свободные ассоциации мешают точному поиску и интересны для личной памяти агента.",
+      "en": "Why free associations hinder exact retrieval and offer possibilities for personal agent memory."
+    },
+    "notify": false
+  }
+}

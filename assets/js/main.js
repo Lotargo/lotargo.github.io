@@ -300,6 +300,14 @@
   let currentLang = 'en';
 
   function getInitialLanguage() {
+    const requestedLang = new URLSearchParams(window.location.search).get('lang');
+    if (requestedLang === 'en' || requestedLang === 'ru') {
+      try {
+        localStorage.setItem('lotargo-lang', requestedLang);
+      } catch (error) {}
+      return requestedLang;
+    }
+
     try {
       const savedLang = localStorage.getItem('lotargo-lang');
       if (savedLang === 'en' || savedLang === 'ru') return savedLang;

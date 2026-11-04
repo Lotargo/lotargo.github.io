@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Associative memory over RAG: why access history can hinder exact retrieval yet make AI behaviour more humanlike." />
+  <meta name="theme-color" content="#000000" />
+  <title>When RAG Starts Remembering · Lotargo Blog</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('lotargo-theme');
+        document.documentElement.dataset.theme = savedTheme || 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+</head>
+<body data-title-en="When RAG Starts Remembering · Lotargo Blog" data-title-ru="Когда RAG начинает вспоминать · Блог Lotargo">
+  <header class="site-header" data-js="header">
+    <a class="brand" href="../../" aria-label="Back to landing">
+      <span class="brand-mark" aria-hidden="true">LØ</span>
+      <span class="brand-text">Lotargo</span>
+    </a>
+    <div class="header-controls">
+      <nav class="nav" aria-label="Post navigation">
+        <a href="../../" data-i18n="blog-nav-home">Home</a>
+        <a href="../" data-i18n="nav-blog">Blog</a>
+        <a href="../../#projects" data-i18n="nav-projects">Projects</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-js="theme-toggle" aria-label="Switch color theme">
+        <span data-js="theme-label">Theme</span>
+      </button>
+      <button class="lang-toggle" type="button" data-js="lang-toggle" aria-label="Switch language">
+        <span data-js="lang-label">EN</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="post-shell">
+    <article class="post-article" data-generated-from-markdown="true" data-article-slug="associative-rag-memory">
+      <div class="post-toolbar">
+        <a class="post-back" href="../" data-i18n="post-back-blog">Back to blog</a>
+        <div class="post-meta">
+          <span>2026-11-04</span>
+          <span data-lang-content="en">Idea and practice</span>
+          <span data-lang-content="ru">Идея и практика</span>
+        </div>
+      </div>
+
+      <div data-lang-content="en">
+        <h1>When RAG Starts Remembering</h1>
+        <p class="post-lead">Imagine stepping outside in autumn, breathing in the cool air, and suddenly remembering school. A second earlier, you might have been thinking about work, groceries, or a leaking tap. Nobody asked about your education. Yet a sensation brought back the beginning of the school year, the walk to school, and people who are no longer around.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="associative-rag-memory-en-images"><img alt="Autumn leaves connect through luminous threads to a human silhouette and a school courtyard." src="../assets/associative-rag-memory/associative-memory-banner.png" data-full-src="../assets/associative-rag-memory/associative-memory-banner.png" loading="lazy" decoding="async" data-caption-en="An illustration of associative memory: a familiar sensation brings back an entire episode."><figcaption data-lang-content="en">An illustration of associative memory: a familiar sensation brings back an entire episode.</figcaption></figure>
+        <p>It is an association many people can recognise from experience. Autumn and school occurred together for years, until a single sensation became enough to bring back an entire episode. For someone else, the same air might evoke fishing, moving home, or working at a harbour.</p>
+
+        <p>A similar principle can be applied to AI memory. Ordinary retrieval assesses how well a passage answers a query. A recollection has another property: how readily it returns under particular circumstances because of previous experience.</p>
+
+        <p>The same passages can recur throughout RAG results. A retriever repeatedly returns a record that is only indirectly related to the question and ranks below other candidates. Usually, a threshold or top-k selection removes it. That makes sense when the context needs the most useful information.</p>
+
+        <p>The history of those appearances can be retained. If particular records repeatedly surface together, the system has material for learning a connection between them. A weak association gets an opportunity to become established through use.</p>
+
+        <h2 id="how-retrieval-acquires-associations">How retrieval acquires associations</h2>
+
+        <p>In an experimental implementation tested in a commercial system in early 2026, search results became input for subsequent access.</p>
+
+        <p>A connection between jointly retrieved passages acquired a weight. Repeated activations strengthened it and extended its lifetime. Without access, its influence weakened. The accumulated weight affected later selection, allowing usage history to change what the system retrieved next.</p>
+
+        <p>This changed the state of memory. The stored content could remain the same while particular records became more or less accessible because of how they had been accessed. Retrieval acquired a history of its own.</p>
+
+        <p>A graph began to emerge from the mechanism. Some connections remained weak and temporary. Others received repeated reinforcement and became more persistent. The relationship between records mattered: in which combinations, and during which requests, they appeared together.</p>
+
+        <p>Simply increasing the popularity of every frequently retrieved passage can make a system favour a few familiar records. Weighting individual connections can make a particular recollection more accessible in a particular setting.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="associative-rag-memory-en-images"><img alt="The current situation activates ordinary retrieval and an association graph. Activation history changes the connections used by later requests." src="../assets/associative-rag-memory/association-loop-en.svg" data-full-src="../assets/associative-rag-memory/association-loop-en.svg" loading="lazy" decoding="async" data-caption-en="Access history gradually changes record accessibility. This feedback loop connects retrieval to an agent's accumulated experience."><figcaption data-lang-content="en">Access history gradually changes record accessibility. This feedback loop connects retrieval to an agent's accumulated experience.</figcaption></figure>
+        <p>There is a downside too. An error can recur. A passage enters the results by chance, receives a bonus, returns because of that bonus, and becomes stronger again. TTL limited the lifetime of connections that received no new activations.</p>
+
+        <p>Extending TTL alone will not stop an error that continually produces its own activations. Meaningful recurrence and repetition caused by an existing advantage need different treatment. Appearance frequency alone does not explain why a result keeps returning.</p>
+
+        <h2 id="related-directions">Related directions</h2>
+
+        <p>A related approach appears in <a href="https://arxiv.org/abs/2609.32049">EngramRAG, first submitted to arXiv in September 2026</a>. Its authors propose usage-dependent graph adaptation and memory consolidation with controlled decay.</p>
+
+        <p>Associative memory and adaptive retrieval have a longer history. <a href="https://arxiv.org/html/2304.03442v2">Generative Agents, 2023</a>, combines relevance, importance, and recency since last access when retrieving memories. <a href="https://arxiv.org/abs/2502.14802">HippoRAG 2, 2025</a>, develops graph retrieval for factual and associative memory tasks. These papers illustrate different ways to organise memory, from accounting for recency of access to retrieving through a graph.</p>
+
+        <p>The approaches differ in how connections form, what strengthens them, and how they bring records into context. In the mechanism described here, access history plays the central role: it gradually changes the accessibility of a particular agent's memories.</p>
+
+        <h2 id="what-this-means-for-more-humanlike-ai">What this means for more humanlike AI</h2>
+
+        <p>Free associative boosting is a poor fit for exact retrieval. When someone asks about a passage in a manual, the date of an event, or a particular value, the result should follow from the source's content. A system's longstanding habit of recalling another passage can pull the answer off course. A familiarity bonus gets in the way of the task.</p>
+
+        <p>The idea fits tasks involving personal history and natural behaviour much better. Remembering school might do nothing to help someone solve the household problem they were thinking about. It can still be an understandable part of their experience. It is the kind of connection we might also recognise in a fictional character or an agent we interact with over time.</p>
+
+        <p>Two agents could use the same model and have access to the same library of records. If their histories of joint activation differ, the same situation could evoke different memories. For one, autumn would connect to school; for the other, to a harbour. Each gradually develops a set of topics, sensations, and episodes that return more readily in conversation.</p>
+
+        <p>Dependence on an experienced history makes behaviour more recognisable. An old event resonates in a new situation. A minor detail evokes a personal association. Conversation develops continuity that can be explained by previous experience.</p>
+
+        <p>In fiction, this connects to recurring motifs, characters, and chronology. For a conversational agent, recurring topics and memories of shared events are interesting. In robotics, input cues could come from sensors: a familiar place, a sound, or a combination of conditions. The mechanism provides a way to think about connecting such cues to episodes.</p>
+
+        <p>This kind of memory also has a relationship with time. A short TTL can weaken accidental connections, but a school memory should have an opportunity to return after a long gap. A distinction between recent activation and slower consolidation makes sense here. An unused association could temporarily lose accessibility while retaining a way to be restored through its source episode.</p>
+
+        <p>Association strength is still distinct from factual reliability. Repeated recall does not make a statement true. An unusual connection that follows from the agent's history could nevertheless become part of a recognisable character. It might contribute little to the immediate answer while contributing a great deal to the continuity of an interaction.</p>
+
+        <p>Even with a shared model, different agents' memories could gradually organise differently. Autumn air encounters different pasts and brings back different recollections. This individuality of remembering fits naturally into efforts to make AI behaviour feel more alive and humanlike.</p>
+      </div>
+
+      <div data-lang-content="ru">
+        <h1>Когда RAG начинает вспоминать</h1>
+        <p class="post-lead">Представьте: вы выходите на улицу осенью, вдыхаете прохладный воздух и вдруг вспоминаете школу. Секунду назад вы могли думать о работе, покупках или сломанном кране. Никто не спрашивал об учёбе. Но ощущение вернуло вас к началу учебного года, дороге до школы, людям, которых давно нет рядом.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="associative-rag-memory-ru-images"><img alt="Осенние листья соединяются светящимися связями с силуэтом человека и школьным двором." src="../assets/associative-rag-memory/associative-memory-banner.png" data-full-src="../assets/associative-rag-memory/associative-memory-banner.png" loading="lazy" decoding="async" data-caption-ru="Образ ассоциативной памяти: знакомое ощущение возвращает целый эпизод."><figcaption data-lang-content="ru">Образ ассоциативной памяти: знакомое ощущение возвращает целый эпизод.</figcaption></figure>
+        <p>Такую связь легко узнать по собственному опыту. Осень и школа много лет оказывались рядом, и однажды достаточно одного ощущения, чтобы вернулся целый эпизод. У другого человека тот же воздух вызовет воспоминание о рыбалке, переезде или работе в порту.</p>
+
+        <p>Подобный принцип можно применить к памяти ИИ. Обычный поиск оценивает, насколько фрагмент отвечает на запрос. У воспоминания есть ещё одно свойство: насколько легко оно возвращается в определённых обстоятельствах благодаря предыдущему опыту.</p>
+
+        <p>В выдаче RAG могут постоянно повторяться одни и те же фрагменты. Поисковик раз за разом возвращает запись, которая связана с вопросом косвенно и уступает другим по релевантности. Обычно такой результат обрезается порогом или не проходит в top-k. Это понятно: в контекст нужно отобрать наиболее полезную информацию.</p>
+
+        <p>Историю этих появлений можно сохранять. Если определённые записи регулярно всплывают рядом, у системы появляется материал для обучения связи между ними. Слабая ассоциация получает шанс закрепиться через использование.</p>
+
+        <h2 id="_1">Как поиск приобретает ассоциации</h2>
+
+        <p>В экспериментальной реализации, проверенной в коммерческой системе в начале 2026 года, результаты поиска становились данными для последующих обращений.</p>
+
+        <p>Связь между совместно извлекаемыми фрагментами получала вес. Повторные активации усиливали её и продлевали время жизни. Без обращений её влияние ослабевало. Накопленный вес участвовал в дальнейшем отборе, поэтому история использования могла менять то, что система извлекала в следующий раз.</p>
+
+        <p>Так менялось состояние памяти. Содержимое хранилища могло оставаться прежним, а доступность отдельных записей зависела от того, как к ним обращались. У поиска появлялась собственная история.</p>
+
+        <p>За механизмом начинал проступать граф. Часть связей оставалась слабой и временной. Другие получали повторное подкрепление и становились устойчивее. Значение имел вес отношения между записями: в каком сочетании и при каких обращениях они оказывались рядом.</p>
+
+        <p>Если просто прибавлять популярности каждому часто найденному фрагменту, система быстро начинает предпочитать несколько знакомых записей. Вес отдельной связи позволяет сделать конкретное воспоминание доступнее в определённом окружении.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="associative-rag-memory-ru-images"><img alt="Текущая ситуация обращается к обычному поиску и графу ассоциаций. История активаций меняет связи для следующих обращений." src="../assets/associative-rag-memory/association-loop-ru.svg" data-full-src="../assets/associative-rag-memory/association-loop-ru.svg" loading="lazy" decoding="async" data-caption-ru="История обращений постепенно меняет доступность записей. Такой контур позволяет связать извлечение с накопленным опытом агента."><figcaption data-lang-content="ru">История обращений постепенно меняет доступность записей. Такой контур позволяет связать извлечение с накопленным опытом агента.</figcaption></figure>
+        <p>У этого устройства есть и обратная сторона. Ошибка тоже способна повторяться. Фрагмент случайно попадает в выдачу, получает бонус, затем возвращается благодаря этому бонусу и укрепляется ещё сильнее. TTL ограничивал время жизни связей, которые не получали новых активаций.</p>
+
+        <p>При этом одно продление TTL не остановит ошибку, которая сама обеспечивает себе постоянные активации. Содержательное повторение связи и её воспроизведение благодаря накопленному преимуществу требуют разного отношения. Частота появления сама по себе не объясняет причину повторений.</p>
+
+        <h2 id="_2">Похожие направления</h2>
+
+        <p>Близкий подход описан в <a href="https://arxiv.org/abs/2609.32049">EngramRAG, впервые поданном на arXiv в сентябре 2026 года</a>. Авторы предлагают изменять граф через использование и консолидировать память с управляемым затуханием.</p>
+
+        <p>У ассоциативной памяти и адаптивного извлечения есть более длинная история. В <a href="https://arxiv.org/html/2304.03442v2">Generative Agents, 2023</a> извлечение учитывает релевантность, значимость и давность последнего обращения к воспоминанию. <a href="https://arxiv.org/abs/2502.14802">HippoRAG 2, 2025</a> развивает графовый поиск для задач фактической и ассоциативной памяти. Эти работы показывают разные способы организации памяти: от учёта давности обращений до извлечения через граф.</p>
+
+        <p>Подходы различаются тем, откуда берётся связь, что её усиливает и как она возвращает запись в контекст. В описываемом механизме центральную роль играет история обращений: она постепенно меняет доступность воспоминаний конкретного агента.</p>
+
+        <h2 id="_3">Как это связано с более человечным ИИ</h2>
+
+        <p>Для точного поиска свободное ассоциативное усиление плохо подходит. Когда пользователь спрашивает о пункте инструкции, дате события или конкретном значении, результат должен определяться содержанием источника. Давняя привычка системы вспоминать другой фрагмент способна увести ответ в сторону. Бонус за знакомство здесь мешает основной задаче.</p>
+
+        <p>Зато идея хорошо ложится на задачи, где важны личная история и естественность поведения. Школьное воспоминание может совсем не помогать человеку решить бытовую проблему, о которой он думал. Оно всё равно остаётся понятной частью его опыта. Такую связь хочется узнавать и в поведении литературного персонажа или агента, с которым общаются долгое время.</p>
+
+        <p>Два агента могут использовать одну модель и иметь доступ к одной библиотеке записей. Если их история совместных активаций различается, одинаковая ситуация сможет вызвать у них разные воспоминания. Для одного осень окажется связана со школой, для другого с причалом. Постепенно у каждого складывается свой круг тем, ощущений и эпизодов, которые легче возвращаются в разговор.</p>
+
+        <p>Зависимость реакции от прожитой истории делает поведение более узнаваемым. Старое событие отзывается в новой ситуации. Незначительная деталь вызывает личную ассоциацию. В разговоре появляется преемственность, которую можно объяснить предыдущим опытом.</p>
+
+        <p>В художественной литературе это связано с мотивами, персонажами и хронологией. Для разговорного агента интересны возвращающиеся темы и воспоминания об общих событиях. В робототехнике входными сигналами могут стать признаки, полученные от сенсоров: знакомое место, звук или сочетание условий. Описанный механизм даёт способ рассуждать о том, как такие сигналы могут связываться с эпизодами.</p>
+
+        <p>У подобной памяти появляется и своё отношение ко времени. Короткий TTL помогает ослаблять случайные связи, но школьное воспоминание должно иметь возможность вернуться спустя большой перерыв. Здесь уместно разделение недавней активации и более медленного закрепления. Неиспользуемая ассоциация может временно потерять доступность, сохранив возможность восстановиться через исходный эпизод.</p>
+
+        <p>Сила ассоциации при этом не равна достоверности записи. Частое вспоминание не делает утверждение истинным. Но необычная, объяснимая историей связь способна стать частью узнаваемого характера агента. У неё может быть небольшая практическая польза в текущем ответе и большая роль в ощущении непрерывности общения.</p>
+
+        <p>Даже при общей модели память разных агентов может постепенно организоваться по-разному. Осенний воздух встречается с разным прошлым и вызывает разные воспоминания. Такая индивидуальность вспоминания хорошо дополняет попытки сделать поведение ИИ более живым и человечным.</p>
+      </div>
+
+      <nav class="post-pagination" aria-label="Post navigation" data-i18n-aria="post-pagination-aria">
+        <span class="post-page-link is-disabled" aria-disabled="true">
+          <span data-i18n="post-prev">Previous</span>
+          <strong data-i18n="post-prev-none">No earlier post</strong>
+        </span>
+        <span class="post-page-link is-disabled" aria-disabled="true">
+          <span data-i18n="post-next">Next</span>
+          <strong data-i18n="post-next-none">No later post</strong>
+        </span>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <span>Oleg Boyko / Lotargo</span>
+    <span>Blog · AI systems · verification</span>
+  </footer>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/blog-post.js"></script>
+</body>
+</html>

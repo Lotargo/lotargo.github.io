@@ -472,6 +472,38 @@ window.BLOG_POSTS = [
       "en": "Why free associations hinder exact retrieval and offer possibilities for personal agent memory."
     },
     "notify": false
+  },
+  {
+    "slug": "suno-beast",
+    "date": "2026-11-04",
+    "href": "./suno-beast.html",
+    "url": "./blog/posts/suno-beast.html",
+    "type": {
+      "ru": "Проект",
+      "en": "Project"
+    },
+    "title": {
+      "ru": "Suno Beast: слушаешь трек, а он сохраняется",
+      "en": "Suno Beast: Your First Listen Saves the Track"
+    },
+    "shortTitle": {
+      "ru": "Suno Beast: слушаешь и сохраняешь",
+      "en": "Suno Beast: listen and keep"
+    },
+    "description": {
+      "ru": "Ограничения скачивания в Suno, привычка слушать музыку в своём плеере и идея сохранять новую генерацию во время первого прослушивания.",
+      "en": "Suno download limits, the habit of listening in your own player, and the idea of saving a new generation during its first listen."
+    },
+    "notificationId": "2026-11-04-suno-beast",
+    "notificationTitle": {
+      "ru": "Suno Beast: слушаешь и сохраняешь",
+      "en": "Suno Beast: listen and keep"
+    },
+    "notificationText": {
+      "ru": "Личная музыкальная коллекция, сохранение во время прослушивания и права на сгенерированные песни.",
+      "en": "A personal music collection, saving during playback, and rights to generated songs."
+    },
+    "notify": false
   }
 
 ];

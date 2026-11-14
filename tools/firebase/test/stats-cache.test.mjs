@@ -131,3 +131,14 @@ test('invalid published data cannot crash counters or replace valid saved values
     assert.equal(open({ publishedSnapshot }).snapshot().get('_site').views, 3);
   }
 });
+
+test('emoji totals survive reload while private fields and impossible totals cannot enter the cache', () => {
+  const { open, data } = fixture();
+  const cache = open();
+  cache.set('example-post', { views: 12, likes: 4, reactions: { fire: 2, clap: 1 }, uid: 'PRIVATE_ID', reaction: 'fire' });
+  cache.set('invalid-post', { views: 1, likes: 1, reactions: { fire: 2 } });
+  cache.persist();
+  assert.deepEqual(open().snapshot().get('example-post'), { views: 12, likes: 4, reactions: { fire: 2, clap: 1 } });
+  assert.equal(open().snapshot().has('invalid-post'), false);
+  assert.doesNotMatch([...data.values()][0], /PRIVATE_ID|uid|"reaction":/);
+});

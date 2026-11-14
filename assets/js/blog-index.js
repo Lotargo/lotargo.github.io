@@ -63,15 +63,15 @@
 
     addLocalizedText(article, 'p', post.description || '');
 
-    const counters = window.LOTARGO_ENGAGEMENT_SHELL?.createCardSummary(post.slug, headingLink.href);
-    if (counters) article.appendChild(counters);
-
     const readLink = document.createElement('a');
     readLink.className = 'post-link';
     readLink.href = headingLink.href;
     readLink.dataset.i18n = 'post-read-note';
     readLink.textContent = 'Read note';
     article.appendChild(readLink);
+
+    const counters = window.LOTARGO_ENGAGEMENT_SHELL?.createCardSummary(post.slug, headingLink.href);
+    if (counters) article.appendChild(counters);
 
     return article;
   }

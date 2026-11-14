@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { normalizeStatsSnapshot, STATS_CACHE_MAX_SCOPES } from '../../../assets/js/engagement/cache.js';
+import { EXTRA_REACTIONS, publicStats, reactionCounts } from '../../../assets/js/engagement/reactions.js';
 
 export const SNAPSHOT_PATH = 'assets/data/engagement-snapshot.json';
 const PUBLIC_DIRECTORIES = ['assets', 'blog'];
@@ -41,15 +42,23 @@ export async function fetchLiveSnapshot({ projectId, scopes, token, fetchImpl = 
     if (!response.ok) throw new Error(`stats-read-failed-${response.status}`);
     const document = await response.json();
     if (document.name !== name) throw new Error('unexpected-stats-document');
-    const integer = (field) => {
-      const raw = document.fields?.[field]?.integerValue;
+    const integer = (value) => {
+      const raw = value?.integerValue;
       if (typeof raw !== 'string' || !/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw))) {
         throw new Error('invalid-server-stats');
       }
       return Number(raw);
     };
     // Explicit selection prevents other document fields from reaching the snapshot.
-    return { views: integer('views'), likes: integer('likes') };
+    const reactions = {};
+    if (document.fields?.reactions) {
+      const map = document.fields.reactions.mapValue;
+      if (!map || typeof map !== 'object' || Array.isArray(map)) throw new Error('invalid-server-stats');
+      const fields = map.fields || {};
+      if (typeof fields !== 'object' || Array.isArray(fields)) throw new Error('invalid-server-stats');
+      for (const id of EXTRA_REACTIONS) if (fields[id]) reactions[id] = integer(fields[id]);
+    }
+    return publicStats({ views: integer(document.fields?.views), likes: integer(document.fields?.likes), reactions });
   };
   // The established site counter must exist, even if all article counters are absent.
   const counts = { _site: await read('_site') };
@@ -71,10 +80,13 @@ export function renderCounterValues(html, snapshot) {
   let rendered = 0;
   const result = html.replace(pattern, (match, prefix, attributes, previous, close) => {
     const scope = attributes.match(/\bdata-engagement-scope="([^"]+)"/)?.[1];
-    const field = attributes.match(/\bdata-engagement-field="(views|likes)"/)?.[1];
+    const field = attributes.match(/\bdata-engagement-field="(views|likes|reaction-[a-z]+)"/)?.[1];
     if (!scope || !field || !Object.hasOwn(snapshot.counts, scope)) throw new Error('unmapped-public-counter');
     rendered++;
-    return prefix.replace('data-state="loading"', 'data-state="snapshot"') + snapshot.counts[scope][field] + close;
+    const count = field.startsWith('reaction-')
+      ? reactionCounts(snapshot.counts[scope])[field.slice(9)] : snapshot.counts[scope][field];
+    if (!Number.isSafeInteger(count)) throw new Error('unmapped-public-counter');
+    return prefix.replace('data-state="loading"', 'data-state="snapshot"') + count + close;
   });
   const expected = [...html.matchAll(/<span\b[^>]*\bclass="[^"]*\bengagement-counter\b[^"]*"[^>]*>/g)].length;
   if (rendered !== expected) throw new Error('unrendered-public-counter');
@@ -83,7 +95,8 @@ export function renderCounterValues(html, snapshot) {
 
 function sameCounts(left, right, scopes) {
   return scopes.every((scope) => left.counts[scope].views === right.counts[scope].views
-    && left.counts[scope].likes === right.counts[scope].likes);
+    && left.counts[scope].likes === right.counts[scope].likes
+    && EXTRA_REACTIONS.every((id) => (left.counts[scope].reactions?.[id] || 0) === (right.counts[scope].reactions?.[id] || 0)));
 }
 
 async function copyPublicTree(source, destination) {
@@ -174,7 +187,7 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
   await mkdir(path.join(outputDir, 'assets/data'), { recursive: true });
   await writeFile(path.join(outputDir, SNAPSHOT_PATH), payload + '\n');
   const assetVersions = new Map();
-  for (const asset of ['firebase-config', 'engagement-shell', 'main']) {
+  for (const asset of ['firebase-config', 'engagement-shell', 'main', 'blog-index']) {
     try {
       const content = await readFile(path.join(outputDir, `assets/js/${asset}.js`));
       assetVersions.set(asset, createHash('sha256').update(content).digest('hex').slice(0, 16));
@@ -182,7 +195,7 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
   }
   for (const file of await htmlFiles(outputDir)) {
     let html = renderCounterValues(await readFile(file, 'utf8'), current);
-    html = html.replace(/(assets\/js\/(firebase-config|engagement-shell|main)\.js)(?:\?[^"']*)?/g,
+    html = html.replace(/(assets\/js\/(firebase-config|engagement-shell|main|blog-index)\.js)(?:\?[^"']*)?/g,
       (match, assetPath, name) => `${assetPath}?v=${assetVersions.get(name)}`);
     await writeFile(file, html);
   }

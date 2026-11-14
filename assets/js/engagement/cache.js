@@ -1,4 +1,5 @@
-import { validSlug } from './store.js?v=20261114-4';
+import { validSlug } from './store.js?v=20261114-5';
+import { publicStats } from './reactions.js?v=20261114-5';
 
 export const STATS_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const STATS_CACHE_MAX_SCOPES = 200;
@@ -13,16 +14,17 @@ export function normalizeStatsSnapshot(value, { projectId, scopes } = {}) {
   const entries = Object.entries(value.counts);
   if (!entries.length || entries.length > STATS_CACHE_MAX_SCOPES) throw new Error('invalid-stats-snapshot');
   for (const [scope, stats] of entries) {
-    if (!(scope === '_site' || validSlug(scope)) || !object(stats) || !only(stats, ['views', 'likes'])
+    if (!(scope === '_site' || validSlug(scope)) || !object(stats) || !only(stats, ['views', 'likes', 'reactions'])
       || ![stats.views, stats.likes].every((number) => Number.isSafeInteger(number) && number >= 0)) {
       throw new Error('invalid-stats-snapshot');
     }
+    try { publicStats(stats); } catch { throw new Error('invalid-stats-snapshot'); }
   }
   if (scopes && (entries.length !== scopes.length || scopes.some((scope) => !Object.hasOwn(value.counts, scope)))) {
     throw new Error('incomplete-stats-snapshot');
   }
   return { version: 1, projectId, capturedAt: value.capturedAt,
-    counts: Object.fromEntries(entries.map(([scope, { views, likes }]) => [scope, { views, likes }])) };
+    counts: Object.fromEntries(entries.map(([scope, stats]) => [scope, publicStats(stats)])) };
 }
 
 // Only public totals belong here. Authentication and comment drafts use separate storage.
@@ -34,8 +36,10 @@ export function createStatsCache({ storage, projectId, mode, publishedSnapshot, 
     try { baseline = normalizeStatsSnapshot(publishedSnapshot, { projectId }); } catch {}
   }
   const validScope = (scope) => scope === '_site' || validSlug(scope);
-  const validStats = (value) => value && Number.isSafeInteger(value.views) && value.views >= 0
-    && Number.isSafeInteger(value.likes) && value.likes >= 0;
+  const validStats = (value) => {
+    if (!value || !Number.isSafeInteger(value.views) || !Number.isSafeInteger(value.likes)) return false;
+    try { publicStats(value); return true; } catch { return false; }
+  };
 
   function prune() {
     const timestamp = now();
@@ -54,7 +58,7 @@ export function createStatsCache({ storage, projectId, mode, publishedSnapshot, 
         if (!Array.isArray(entry) || entry.length !== 2) return;
         const [scope, value] = entry;
         if (!validScope(scope) || !validStats(value) || !Number.isSafeInteger(value.savedAt)) return;
-        entries.set(scope, { views: value.views, likes: value.likes, savedAt: value.savedAt });
+        entries.set(scope, { ...publicStats(value), savedAt: value.savedAt });
       });
     }
   } catch {}
@@ -65,15 +69,15 @@ export function createStatsCache({ storage, projectId, mode, publishedSnapshot, 
       prune();
       const result = new Map(Object.entries(baseline?.counts || {}));
       const capturedAt = baseline ? Date.parse(baseline.capturedAt) : 0;
-      for (const [scope, { views, likes, savedAt }] of entries) {
-        if (!result.has(scope) || savedAt >= capturedAt) result.set(scope, { views, likes });
+      for (const [scope, { savedAt, ...stats }] of entries) {
+        if (!result.has(scope) || savedAt >= capturedAt) result.set(scope, stats);
       }
       return result;
     },
     set(scope, value) {
       if (!validScope(scope) || !validStats(value)) return;
       entries.delete(scope);
-      entries.set(scope, { views: value.views, likes: value.likes, savedAt: now() });
+      entries.set(scope, { ...publicStats(value), savedAt: now() });
       prune();
     },
     persist() {

@@ -1,4 +1,4 @@
-// Paint the permanent counter rows before loading any Firebase modules.
+// Paint permanent controls from public snapshots/cache before loading Firebase.
 (function () {
   const config = window.LOTARGO_FIREBASE;
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
@@ -8,10 +8,15 @@
   const enabled = Boolean(config?.enabled && mode);
   const cached = new Map();
   const savedTimes = new Map();
+  const reactions = [
+    ['heart', '❤️', 'Love', 'Сердце'], ['thumbsup', '👍', 'Like', 'Нравится'],
+    ['fire', '🔥', 'Fire', 'Огонь'], ['clap', '👏', 'Applause', 'Аплодисменты'],
+    ['laugh', '😂', 'Funny', 'Смешно'], ['think', '🤔', 'Thought-provoking', 'Заставляет задуматься']
+  ];
   const copy = {
-    en: { views: 'Views', visits: 'Visits', likes: 'Likes', comments: 'Comments', like: 'Like',
+    en: { views: 'Views', visits: 'Visits', reactions: 'Reactions', comments: 'Comments', choose: 'Choose a reaction',
       cached: 'Last saved value. Updating in the background.', unknown: 'Waiting for the first update.' },
-    ru: { views: 'Просмотры', visits: 'Визиты', likes: 'Лайки', comments: 'Комментарии', like: 'Нравится',
+    ru: { views: 'Просмотры', visits: 'Визиты', reactions: 'Реакции', comments: 'Комментарии', choose: 'Выбрать реакцию',
       cached: 'Последнее сохранённое значение. Обновляется в фоне.', unknown: 'Ожидание первого обновления.' }
   };
   function initialLanguage() {
@@ -25,25 +30,40 @@
   }
   document.documentElement.lang = initialLanguage();
   function language() { return document.documentElement.lang === 'ru' ? 'ru' : 'en'; }
+  function reactionCounts(value) {
+    const counts = {};
+    let other = 0;
+    for (const [id] of reactions.slice(1)) {
+      const number = value.reactions?.[id] ?? 0;
+      if (!Number.isSafeInteger(number) || number < 0) return null;
+      counts[id] = number;
+      other += number;
+    }
+    if (!Number.isSafeInteger(other) || other > value.likes) return null;
+    counts.heart = value.likes - other;
+    return counts;
+  }
+  function validStats(value) {
+    return value && [value.views, value.likes].every((number) => Number.isSafeInteger(number) && number >= 0)
+      && reactionCounts(value);
+  }
   if (enabled) {
     const snapshot = window.LOTARGO_ENGAGEMENT_SNAPSHOT;
     if (mode === 'live' && snapshot?.version === 1 && snapshot.projectId === config.firebaseConfig.projectId
       && Number.isFinite(Date.parse(snapshot.capturedAt)) && snapshot.counts && typeof snapshot.counts === 'object') {
       for (const [scope, value] of Object.entries(snapshot.counts)) {
-        if (!(scope === '_site' || /^[a-z0-9][a-z0-9-]{0,79}$/.test(scope)) || !value) continue;
-        if (![value.views, value.likes].every((number) => Number.isSafeInteger(number) && number >= 0)) continue;
-        cached.set(scope, { views: value.views, likes: value.likes });
+        if (!(scope === '_site' || /^[a-z0-9][a-z0-9-]{0,79}$/.test(scope)) || !validStats(value)) continue;
+        cached.set(scope, value);
         savedTimes.set(scope, Date.parse(snapshot.capturedAt));
       }
     }
     try {
-      const saved = JSON.parse(localStorage.getItem(`lotargo-stats-v1:${mode}:${config.firebaseConfig.projectId}`));
+      const saved = JSON.parse(localStorage.getItem('lotargo-stats-v1:' + mode + ':' + config.firebaseConfig.projectId));
       if (saved?.version === 1 && Array.isArray(saved.entries)) {
         for (const entry of saved.entries) {
           if (!Array.isArray(entry) || entry.length !== 2) continue;
           const [scope, value] = entry;
-          if (!(scope === '_site' || /^[a-z0-9][a-z0-9-]{0,79}$/.test(scope)) || !value) continue;
-          if (![value.views, value.likes].every((number) => Number.isSafeInteger(number) && number >= 0)) continue;
+          if (!(scope === '_site' || /^[a-z0-9][a-z0-9-]{0,79}$/.test(scope)) || !validStats(value)) continue;
           if (!Number.isSafeInteger(value.savedAt) || value.savedAt > Date.now()
             || Date.now() - value.savedAt >= 24 * 60 * 60 * 1000) continue;
           if (value.savedAt >= (savedTimes.get(scope) || 0)) cached.set(scope, value);
@@ -60,7 +80,9 @@
     const value = counter.querySelector('.engagement-value');
     if (!value || value.dataset.state === 'fresh') return;
     if (cached.has(scope)) {
-      value.textContent = new Intl.NumberFormat(lang).format(cached.get(scope)[field]);
+      const stats = cached.get(scope);
+      const number = field.startsWith('reaction-') ? reactionCounts(stats)[field.slice(9)] : stats[field];
+      value.textContent = new Intl.NumberFormat(lang).format(number);
       value.dataset.state = 'cached';
       value.title = copy[lang].cached;
     } else {
@@ -69,29 +91,108 @@
       value.title = copy[lang].unknown;
     }
   }
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '20'); svg.setAttribute('height', '20');
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.6'); svg.setAttribute('aria-hidden', 'true');
+    const paths = name === 'views'
+      ? ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z']
+      : ['M19 11a8 8 0 1 0-8 8', 'M7.5 12.5c1.3 2.3 4.3 2.7 6.3 1', 'M8 8h.01M14 8h.01', 'M18 14v8M14 18h8'];
+    for (const d of paths) {
+      const path = document.createElementNS(svg.namespaceURI, 'path');
+      path.setAttribute('d', d); svg.appendChild(path);
+    }
+    return svg;
+  }
   function createCounter(scope, field, label) {
     const counter = document.createElement('span');
     counter.className = 'engagement-counter';
     counter.dataset.engagementScope = scope;
     counter.dataset.engagementField = field;
-    const title = document.createElement('span');
-    title.dataset.engagementLabel = label;
+    if (field === 'views') counter.appendChild(icon('views'));
+    if (field === 'likes') {
+      const icons = document.createElement('span');
+      icons.className = 'engagement-reaction-preview';
+      icons.dataset.engagementIcons = '';
+      icons.setAttribute('aria-hidden', 'true');
+      counter.appendChild(icons);
+    }
+    if (label) {
+      const title = document.createElement('span');
+      title.className = 'engagement-sr-only';
+      title.dataset.engagementLabel = label;
+      counter.appendChild(title);
+    }
     const value = document.createElement('span');
     value.className = 'engagement-value';
-    counter.append(title, document.createTextNode(' '), value);
+    counter.appendChild(value);
     hydrate(counter);
     return counter;
+  }
+  function paintReactions(row, stats, selected = null) {
+    const counts = reactionCounts(stats);
+    if (!counts) return;
+    const active = reactions.filter(([id]) => counts[id] > 0).sort((a, b) => counts[b[0]] - counts[a[0]]);
+    row.querySelectorAll('[data-reaction-id]').forEach((button) => {
+      const id = button.dataset.reactionId;
+      button.hidden = counts[id] === 0 && selected !== id && !(id === 'heart' && stats.likes === 0);
+    });
+    row.querySelectorAll('[data-engagement-icons]').forEach((node) => {
+      node.textContent = (active.length ? active : reactions.slice(0, 1)).slice(0, 3).map((item) => item[1]).join('');
+    });
+  }
+  function discussionLink(href) {
+    const link = document.createElement('a');
+    link.dataset.engagementCopy = 'comments';
+    link.textContent = copy[language()].comments;
+    link.href = href;
+    return link;
   }
   function createCardSummary(scope, href) {
     if (!enabled) return null;
     const row = document.createElement('div');
-    row.className = 'engagement-summary';
+    row.className = 'engagement-summary engagement-summary--card';
     row.dataset.realtimeScope = scope;
-    const discussion = document.createElement('a');
-    discussion.dataset.engagementCopy = 'comments';
-    discussion.textContent = copy[language()].comments;
-    discussion.href = new URL(href, location.href).pathname + '#comments';
-    row.append(createCounter(scope, 'views', 'views'), createCounter(scope, 'likes', 'likes'), discussion);
+    const total = document.createElement('a');
+    total.href = new URL(href, location.href).pathname + '#feedback';
+    total.appendChild(createCounter(scope, 'likes', 'reactions'));
+    row.append(total, createCounter(scope, 'views', 'views'), discussionLink(new URL(href, location.href).pathname + '#comments'));
+    paintReactions(row, cached.get(scope) || { views: 0, likes: 0 });
+    return row;
+  }
+  function createArticleSummary(scope) {
+    const row = document.createElement('div');
+    row.id = 'feedback';
+    row.className = 'engagement-summary engagement-summary--article';
+    row.dataset.engagementShell = '';
+    row.dataset.realtimeScope = scope;
+    const group = document.createElement('div');
+    group.className = 'engagement-reactions';
+    group.setAttribute('role', 'group'); group.dataset.engagementAria = 'reactions';
+    const chips = document.createElement('div'); chips.className = 'engagement-reaction-chips';
+    for (const [id, emoji, en, ru] of reactions) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'engagement-reaction';
+      button.dataset.reactionId = id; button.disabled = true; button.hidden = id !== 'heart';
+      button.setAttribute('aria-pressed', 'false'); button.setAttribute('aria-label', language() === 'ru' ? ru : en);
+      const symbol = document.createElement('span');
+      symbol.className = 'engagement-emoji'; symbol.setAttribute('aria-hidden', 'true'); symbol.textContent = emoji;
+      button.append(symbol, createCounter(scope, 'reaction-' + id)); chips.appendChild(button);
+    }
+    const picker = document.createElement('div'); picker.className = 'engagement-picker';
+    const toggle = document.createElement('button');
+    toggle.type = 'button'; toggle.className = 'engagement-picker-toggle'; toggle.disabled = true;
+    toggle.dataset.engagementAria = 'choose';
+    toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', 'reaction-picker');
+    toggle.appendChild(icon('choose'));
+    const panel = document.createElement('div');
+    panel.id = 'reaction-picker'; panel.className = 'engagement-picker-panel'; panel.hidden = true;
+    panel.setAttribute('role', 'group'); panel.dataset.engagementAria = 'choose';
+    picker.append(toggle, panel); group.append(chips, picker);
+    row.append(group, createCounter(scope, 'views', 'views'), discussionLink('#comments'));
+    paintReactions(row, cached.get(scope) || { views: 0, likes: 0 });
     return row;
   }
   function localize() {
@@ -99,9 +200,20 @@
     document.querySelectorAll('[data-engagement-copy]').forEach((node) => {
       node.textContent = copy[language()][node.dataset.engagementCopy];
     });
+    document.querySelectorAll('[data-engagement-aria]').forEach((node) => {
+      node.setAttribute('aria-label', copy[language()][node.dataset.engagementAria]);
+    });
+    document.querySelectorAll('[data-reaction-id]').forEach((node) => {
+      if (node.closest('[data-reaction-interactive]')) return;
+      const reaction = reactions.find(([id]) => id === node.dataset.reactionId);
+      if (reaction) node.setAttribute('aria-label', reaction[language() === 'ru' ? 3 : 2]);
+    });
   }
   document.querySelectorAll('[data-engagement-shell]').forEach((node) => { node.hidden = !enabled; });
+  document.querySelectorAll('.engagement-summary[data-realtime-scope]').forEach((row) => {
+    const stats = cached.get(row.dataset.realtimeScope); if (stats) paintReactions(row, stats);
+  });
   localize();
   new MutationObserver(localize).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  window.LOTARGO_ENGAGEMENT_SHELL = Object.freeze({ createCardSummary });
+  window.LOTARGO_ENGAGEMENT_SHELL = Object.freeze({ createCardSummary, createArticleSummary, paintReactions });
 })();

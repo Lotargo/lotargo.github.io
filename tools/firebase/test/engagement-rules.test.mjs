@@ -5,6 +5,7 @@ import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebas
 import * as sdk from 'firebase/firestore';
 import { createEngagementStore, normalizeComment } from '../../../assets/js/engagement/store.js';
 import { getFirebaseMode } from '../../../assets/js/engagement/client.js';
+import { REACTIONS, reactionCounts } from '../../../assets/js/engagement/reactions.js';
 
 sdk.setLogLevel('silent');
 
@@ -162,6 +163,95 @@ test('concurrent likes from independent visitors add up without lost writes', as
   const results = await Promise.allSettled(['a', 'b', 'c'].map((uid) => storeFor(uid).toggleLike('example-post')));
   results.forEach((result) => assert.equal(result.status, 'fulfilled', result.reason?.message));
   assert.equal((await sdk.getDoc(stats(dbFor(null)))).data().likes, 3);
+});
+
+test('legacy hearts are preserved when a reader changes to another emoji', async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const parent = stats(context.firestore());
+    await sdk.setDoc(parent, { views: 7, likes: 3, updatedAt: sdk.Timestamp.now() });
+    await sdk.setDoc(sdk.doc(parent, 'likes', 'legacy-reader'), { at: sdk.Timestamp.now() });
+  });
+  const store = storeFor('legacy-reader');
+  assert.equal(await store.getReaction('example-post'), 'heart');
+  const changed = await store.setReaction('example-post', 'fire');
+  assert.deepEqual(changed, { views: 7, likes: 3, reactions: { fire: 1 }, reaction: 'fire' });
+  assert.equal(reactionCounts(changed).heart, 2);
+  assert.deepEqual(await store.setReaction('example-post', null), { views: 7, likes: 2, reaction: null });
+  assert.equal(reactionCounts((await store.getStats(['example-post'])).get('example-post')).heart, 2);
+});
+
+test('all six emoji can be added, switched and removed without double counting', async () => {
+  for (const { id } of REACTIONS) await storeFor(id).setReaction('example-post', id);
+  const store = storeFor('heart');
+  const before = (await store.getStats(['example-post'])).get('example-post');
+  assert.equal(before.likes, 6);
+  assert.deepEqual(Object.values(reactionCounts(before)), [1, 1, 1, 1, 1, 1]);
+  const changed = await store.setReaction('example-post', 'think');
+  assert.equal(changed.likes, 6);
+  assert.equal(reactionCounts(changed).heart, 0);
+  assert.equal(reactionCounts(changed).think, 2);
+  assert.equal((await store.setReaction('example-post', 'think')).likes, 6, 'same choice is idempotent');
+  for (const { id } of REACTIONS) await storeFor(id).setReaction('example-post', null);
+  assert.deepEqual((await store.getStats(['example-post'])).get('example-post'), { views: 0, likes: 0 });
+});
+
+test('parallel emoji from independent readers do not lose reaction increments', async () => {
+  const results = await Promise.allSettled(REACTIONS.map(({ id }) => storeFor(id).setReaction('example-post', id)));
+  results.forEach((result) => assert.equal(result.status, 'fulfilled', result.reason?.message));
+  const value = (await storeFor('reader').getStats(['example-post'])).get('example-post');
+  assert.equal(value.likes, 6);
+  assert.deepEqual(Object.values(reactionCounts(value)), [1, 1, 1, 1, 1, 1]);
+});
+
+test('a shared guest session sees emoji switches from another tab in realtime', async () => {
+  const reader = storeFor('same-emoji-reader');
+  const writer = storeFor('same-emoji-reader');
+  const stream = observe((next, error) => reader.watchReaction('example-post', next, error));
+  try {
+    await stream.next((value) => value === null);
+    await writer.setReaction('example-post', 'fire');
+    await stream.next((value) => value === 'fire');
+    await writer.setReaction('example-post', 'clap');
+    await stream.next((value) => value === 'clap');
+    const beforeRemove = stream.values.length;
+    await writer.setReaction('example-post', null);
+    await stream.next((value) => value === null, beforeRemove);
+  } finally { stream.stop(); }
+});
+
+test('fake reactions, unrelated counts, and edits to another reader are rejected', async () => {
+  const db = dbFor('attacker');
+  const parent = stats(db);
+  const own = sdk.doc(parent, 'likes', 'attacker');
+  for (const [reaction, reactions, likes] of [
+    ['unknown', {}, 1], ['fire', { fire: 2 }, 1], ['fire', { clap: 1 }, 1],
+    ['heart', { fire: 1 }, 1], ['fire', { fire: 1, private: 9 }, 1], ['fire', { fire: -1 }, 1]
+  ]) {
+    const batch = sdk.writeBatch(db);
+    batch.set(parent, { views: 0, likes, reactions, updatedAt: sdk.serverTimestamp() });
+    batch.set(own, { reaction, at: sdk.serverTimestamp() });
+    await assertFails(batch.commit());
+  }
+  await storeFor('victim').setReaction('example-post', 'fire');
+  await assertFails(sdk.getDoc(sdk.doc(parent, 'likes', 'victim')));
+  await assertFails(sdk.updateDoc(sdk.doc(parent, 'likes', 'victim'), { reaction: 'clap', at: sdk.serverTimestamp() }));
+  await assertFails(sdk.deleteDoc(sdk.doc(parent, 'likes', 'victim')));
+  await assert.rejects(storeFor('attacker').setReaction('example-post', 'unknown'), /invalid-reaction/);
+});
+
+test('an emoji switch cannot increase totals or leave the previous emoji behind', async () => {
+  const store = storeFor('reader-a');
+  await store.setReaction('example-post', 'fire');
+  const db = dbFor('reader-a');
+  for (const [likes, reactions] of [[2, { fire: 0, clap: 1 }], [1, { fire: 1, clap: 0 }]]) {
+    const batch = sdk.writeBatch(db);
+    batch.set(stats(db), { views: 0, likes, reactions, updatedAt: sdk.serverTimestamp() });
+    batch.set(sdk.doc(stats(db), 'likes', 'reader-a'), { reaction: 'clap', at: sdk.serverTimestamp() });
+    await assertFails(batch.commit());
+  }
+  await store.recordView('example-post');
+  const value = (await store.getStats(['example-post'])).get('example-post');
+  assert.deepEqual(value, { views: 1, likes: 1, reactions: { fire: 1 } });
 });
 
 test('unauthenticated writes, arbitrary totals and counter deletion are rejected', async () => {

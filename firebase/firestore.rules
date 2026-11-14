@@ -32,15 +32,63 @@ service cloud.firestore {
           || get(visitPath(scope)).data.at <= request.time - duration.value(30, 'm'));
     }
 
-    function likeDelta(scope) {
-      return !exists(likePath(scope)) && existsAfter(likePath(scope)) ? 1
-        : (exists(likePath(scope)) && !existsAfter(likePath(scope)) ? -1 : 0);
+    function reactionBefore(scope) {
+      return exists(likePath(scope)) ? get(likePath(scope)).data.get('reaction', 'heart') : '';
+    }
+
+    function reactionAfter(scope) {
+      return existsAfter(likePath(scope)) ? getAfter(likePath(scope)).data.get('reaction', 'heart') : '';
+    }
+
+    function validReaction(reaction) {
+      return reaction in ['heart', 'thumbsup', 'fire', 'clap', 'laugh', 'think'];
+    }
+
+    function reactionCount(data, key) {
+      return data.get('reactions', {}).get(key, 0);
+    }
+
+    function validReactionCount(data, key) {
+      return reactionCount(data, key) is int && reactionCount(data, key) >= 0;
+    }
+
+    function reactionDelta(before, after, key, previous, next) {
+      return reactionCount(after, key) == reactionCount(before, key)
+        + (next == key ? 1 : 0) - (previous == key ? 1 : 0);
+    }
+
+    function validReactionTotals(before, after, previous, next) {
+      return reactionDelta(before, after, 'thumbsup', previous, next)
+        && reactionDelta(before, after, 'fire', previous, next)
+        && reactionDelta(before, after, 'clap', previous, next)
+        && reactionDelta(before, after, 'laugh', previous, next)
+        && reactionDelta(before, after, 'think', previous, next);
+    }
+
+    function validReactionChange(scope, after) {
+      let before = oldStats(scope);
+      let previous = reactionBefore(scope);
+      let next = reactionAfter(scope);
+      return scope != '_site' && previous != next
+        && (previous == '' || validReaction(previous)) && (next == '' || validReaction(next))
+        && after.views == before.views
+        && after.likes == before.likes + (next != '' ? 1 : 0) - (previous != '' ? 1 : 0)
+        && validReactionTotals(before, after, previous, next)
+        && after.updatedAt == request.time;
     }
 
     function validStats(data) {
-      return data.keys().hasOnly(['views', 'likes', 'updatedAt'])
+      return data.keys().hasOnly(['views', 'likes', 'reactions', 'updatedAt'])
         && data.views is int && data.views >= 0
         && data.likes is int && data.likes >= 0
+        && data.get('reactions', {}) is map
+        && data.get('reactions', {}).keys().hasOnly(['thumbsup', 'fire', 'clap', 'laugh', 'think'])
+        && validReactionCount(data, 'thumbsup') && validReactionCount(data, 'fire')
+        && validReactionCount(data, 'clap') && validReactionCount(data, 'laugh')
+        && validReactionCount(data, 'think')
+        && reactionCount(data, 'thumbsup') + reactionCount(data, 'fire')
+          + reactionCount(data, 'clap') + reactionCount(data, 'laugh')
+          + reactionCount(data, 'think') <= data.likes
         && data.updatedAt == request.time;
     }
 
@@ -48,9 +96,9 @@ service cloud.firestore {
       let before = oldStats(scope);
       let after = request.resource.data;
       return validStats(after) && (
-        (after.views == before.views + 1 && after.likes == before.likes && freshVisit(scope))
-        || (scope != '_site' && after.views == before.views
-          && likeDelta(scope) != 0 && after.likes == before.likes + likeDelta(scope))
+        (after.views == before.views + 1 && after.likes == before.likes
+          && validReactionTotals(before, after, '', '') && freshVisit(scope))
+        || validReactionChange(scope, after)
       );
     }
 
@@ -74,19 +122,16 @@ service cloud.firestore {
 
       match /likes/{uid} {
         allow get: if signedIn() && uid == request.auth.uid;
-        allow list, update: if false;
-        allow create: if signedIn() && uid == request.auth.uid
+        allow list: if false;
+        allow create, update: if signedIn() && uid == request.auth.uid
           && validScope(scope) && scope != '_site'
-          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.keys().hasOnly(['at', 'reaction'])
+          && validReaction(request.resource.data.get('reaction', 'heart'))
           && request.resource.data.at == request.time
-          && getAfter(statsPath(scope)).data.likes == oldStats(scope).likes + 1
-          && getAfter(statsPath(scope)).data.views == oldStats(scope).views
-          && getAfter(statsPath(scope)).data.updatedAt == request.time;
+          && validReactionChange(scope, getAfter(statsPath(scope)).data);
         allow delete: if signedIn() && uid == request.auth.uid
           && validScope(scope) && scope != '_site'
-          && getAfter(statsPath(scope)).data.likes == oldStats(scope).likes - 1
-          && getAfter(statsPath(scope)).data.views == oldStats(scope).views
-          && getAfter(statsPath(scope)).data.updatedAt == request.time;
+          && validReactionChange(scope, getAfter(statsPath(scope)).data);
       }
     }
 

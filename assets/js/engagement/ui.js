@@ -1,7 +1,8 @@
-import { validSlug } from './store.js?v=20261114-4';
-import { connectFirebase, getFirebaseMode } from './client.js?v=20261114-4';
-import { createStatsCache } from './cache.js?v=20261114-4';
-import { createLiveStatsController } from './realtime.js?v=20261114-4';
+import { validSlug } from './store.js?v=20261114-5';
+import { connectFirebase, getFirebaseMode } from './client.js?v=20261114-5';
+import { createStatsCache } from './cache.js?v=20261114-5';
+import { createLiveStatsController } from './realtime.js?v=20261114-5';
+import { REACTIONS, reactionCounts } from './reactions.js?v=20261114-5';
 
 const config = window.LOTARGO_FIREBASE;
 const mode = config?.enabled ? getFirebaseMode(config, window.location) : null;
@@ -12,7 +13,7 @@ function start() {
   const css = existingCss || document.createElement('link');
   if (!existingCss) {
     css.rel = 'stylesheet';
-    css.href = new URL('../../css/engagement.css?v=20261114-3', import.meta.url).href;
+    css.href = new URL('../../css/engagement.css?v=20261114-5', import.meta.url).href;
     document.head.appendChild(css);
   }
   const stylesReady = css.sheet ? Promise.resolve() : new Promise((resolve) => {
@@ -22,7 +23,8 @@ function start() {
 
   const copy = {
     en: {
-      views: 'Views', visits: 'Visits', likes: 'Likes', like: 'Like', unlike: 'Unlike',
+      views: 'Views', visits: 'Visits', reactions: 'Reactions', choose: 'Choose a reaction',
+      react: 'React:', removeReaction: 'Remove reaction:',
       comments: 'Comments', name: 'Name', text: 'Comment', send: 'Send comment',
       hint: 'No account needed. Comments appear after moderation. Up to 2,000 characters.',
       loading: 'Loading…', empty: 'No comments yet. You can be the first.',
@@ -38,7 +40,8 @@ function start() {
       viewHint: 'Repeat openings in this browser count at most once every 30 minutes.'
     },
     ru: {
-      views: 'Просмотры', visits: 'Визиты', likes: 'Лайки', like: 'Нравится', unlike: 'Убрать лайк',
+      views: 'Просмотры', visits: 'Визиты', reactions: 'Реакции', choose: 'Выбрать реакцию',
+      react: 'Поставить реакцию:', removeReaction: 'Убрать реакцию:',
       comments: 'Комментарии', name: 'Имя', text: 'Комментарий', send: 'Отправить комментарий',
       hint: 'Без регистрации. Комментарии появляются после проверки. До 2000 символов.',
       loading: 'Загрузка…', empty: 'Комментариев пока нет. Можно стать первым.',
@@ -95,13 +98,14 @@ function start() {
   function counter(scope, field, label, hint) {
     const existing = document.querySelector(`[data-engagement-scope="${scope}"][data-engagement-field="${field}"]`);
     const node = existing || element('span', 'engagement-counter');
-    const title = existing?.querySelector('[data-engagement-label]') || element('span');
-    translate(title, label);
+    const title = label ? existing?.querySelector('[data-engagement-label]') || element('span', 'engagement-sr-only') : null;
+    if (title) translate(title, label);
     const value = existing?.querySelector('.engagement-value') || element('span', 'engagement-value');
     if (!existing) {
       node.dataset.engagementScope = scope;
       node.dataset.engagementField = field;
-      node.append(title, document.createTextNode(' '), value);
+      if (title) node.appendChild(title);
+      node.appendChild(value);
     }
     if (hint) translate(node, hint, 'title');
     const item = { scope, field, value };
@@ -113,7 +117,9 @@ function start() {
   function paintCounter({ scope, field, value }) {
     if (counts.has(scope)) {
       const fresh = freshScopes.has(scope);
-      value.textContent = numberFormatter.format(counts.get(scope)[field]);
+      const stats = counts.get(scope);
+      const number = field.startsWith('reaction-') ? reactionCounts(stats)[field.slice(9)] : stats[field];
+      value.textContent = numberFormatter.format(number);
       value.dataset.state = fresh ? 'fresh' : 'cached';
       value.title = fresh ? '' : copy[language][refreshFailed ? 'cachedError' : 'cached'];
       value.removeAttribute('aria-busy');
@@ -132,6 +138,7 @@ function start() {
 
   function paintCounts() {
     counters.forEach(paintCounter);
+    paintReactions();
   }
 
   function updateStats(scope, value) {
@@ -157,64 +164,123 @@ function start() {
     const id = card.dataset.articleSlug || link?.getAttribute('href')?.split('/').pop()?.replace(/\.html(?:\?.*)?$/, '');
     if (!validSlug(id)) return;
     scopes.push(id);
-    const row = card.querySelector('.engagement-summary') || element('div', 'engagement-summary');
+    const row = card.querySelector('.engagement-summary') || window.LOTARGO_ENGAGEMENT_SHELL.createCardSummary(id, link.href);
     row.dataset.realtimeScope = id;
-    row.append(counter(id, 'views', 'views'), counter(id, 'likes', 'likes'));
-    const discussion = row.querySelector('a') || element('a');
+    counter(id, 'views', 'views');
+    counter(id, 'likes', 'reactions');
+    const discussion = row.querySelector('[data-engagement-copy="comments"]');
     translate(discussion, 'comments');
     discussion.href = new URL(link.href).pathname + '#comments';
-    row.appendChild(discussion);
-    if (!row.isConnected) card.querySelector('.post-link')?.before(row);
+    card.appendChild(row);
   });
 
-  let likeButton;
-  let liked = false;
+  let selectedReaction = null;
+  let reactionBusy = false;
+  let interactionsReady = false;
+  let reactionRow;
+  let pickerToggle;
+  let pickerPanel;
+  const reactionButtons = [];
   let feedback;
   if (articleSlug) {
     scopes.push(articleSlug);
-    const row = article.querySelector('#feedback') || element('div', 'engagement-summary engagement-summary--article');
+    const row = article.querySelector('#feedback') || window.LOTARGO_ENGAGEMENT_SHELL.createArticleSummary(articleSlug);
+    reactionRow = row;
+    row.dataset.reactionInteractive = '';
     row.id = 'feedback';
     row.dataset.realtimeScope = articleSlug;
-    row.appendChild(counter(articleSlug, 'views', 'views', 'viewHint'));
-    likeButton = row.querySelector('.engagement-like') || element('button', 'engagement-like');
-    likeButton.type = 'button';
-    likeButton.disabled = true;
-    likeButton.setAttribute('aria-pressed', 'false');
-    translate(likeButton, 'like', 'aria-label');
-    const heart = likeButton.querySelector('.engagement-heart') || element('span', 'engagement-heart', '♡');
-    heart.setAttribute('aria-hidden', 'true');
-    likeButton.append(heart, counter(articleSlug, 'likes', 'likes'));
-    row.appendChild(likeButton);
-    const discussion = row.querySelector('a') || element('a');
+    counter(articleSlug, 'views', 'views', 'viewHint');
+    translate(row.querySelector('.engagement-reactions'), 'reactions', 'aria-label');
+    pickerToggle = row.querySelector('.engagement-picker-toggle');
+    pickerPanel = row.querySelector('.engagement-picker-panel');
+    translate(pickerToggle, 'choose', 'aria-label');
+    translate(pickerToggle, 'choose', 'title');
+    translate(pickerPanel, 'choose', 'aria-label');
+    controls.push(pickerToggle);
+    for (const reaction of REACTIONS) {
+      const button = row.querySelector(`[data-reaction-id="${reaction.id}"]`);
+      counter(articleSlug, 'reaction-' + reaction.id);
+      const choice = element('button', 'engagement-reaction-choice');
+      choice.type = 'button'; choice.disabled = true; choice.dataset.reactionChoice = reaction.id;
+      const emoji = element('span', 'engagement-emoji', reaction.emoji);
+      emoji.setAttribute('aria-hidden', 'true'); choice.appendChild(emoji); pickerPanel.appendChild(choice);
+      for (const control of [button, choice]) {
+        controls.push(control); reactionButtons.push({ control, reaction });
+        control.addEventListener('click', () => chooseReaction(reaction.id, control));
+      }
+    }
+    const discussion = row.querySelector('[data-engagement-copy="comments"]');
     translate(discussion, 'comments');
     discussion.href = '#comments';
-    row.appendChild(discussion);
-    if (!row.isConnected) article.querySelector('.post-toolbar')?.after(row);
+    const pagination = article.querySelector('.post-pagination');
+    if (pagination) pagination.before(row);
+    else article.appendChild(row);
     feedback = element('p', 'engagement-status engagement-status--inline');
     feedback.setAttribute('role', 'status');
     row.after(feedback);
-    controls.push(likeButton);
-    likeButton.addEventListener('click', async () => {
-      likeButton.disabled = true;
-      try {
-        const result = await store.toggleLike(articleSlug);
-        liked = result.liked;
-        updateStats(articleSlug, result);
-        paintLike();
-        feedback.textContent = '';
-      } catch {
-        feedback.textContent = copy[language].countError;
-      } finally {
-        likeButton.disabled = false;
+    pickerToggle.addEventListener('click', () => {
+      const open = pickerPanel.hidden;
+      pickerPanel.hidden = !open; pickerToggle.setAttribute('aria-expanded', String(open));
+      if (open) (pickerPanel.querySelector('[aria-pressed="true"]') || pickerPanel.querySelector('button'))?.focus();
+    });
+    const picker = pickerToggle.parentElement;
+    picker.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !pickerPanel.hidden) {
+        event.preventDefault(); closePicker(true);
       }
+      if (pickerPanel.hidden || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      const options = [...pickerPanel.querySelectorAll('button')];
+      const index = options.indexOf(document.activeElement);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1
+        : (index + (event.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length;
+      event.preventDefault(); options[next].focus();
+    });
+    picker.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !picker.contains(event.relatedTarget)) closePicker();
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!picker.contains(event.target)) closePicker();
     });
   }
 
-  function paintLike() {
-    if (!likeButton) return;
-    likeButton.setAttribute('aria-pressed', String(liked));
-    likeButton.setAttribute('aria-label', copy[language][liked ? 'unlike' : 'like']);
-    likeButton.querySelector('.engagement-heart').textContent = liked ? '♥' : '♡';
+  function closePicker(restoreFocus = false) {
+    if (!pickerPanel) return;
+    pickerPanel.hidden = true; pickerToggle.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) pickerToggle.focus();
+  }
+
+  async function chooseReaction(id, control) {
+    if (!interactionsReady || reactionBusy) return;
+    const focused = document.activeElement === control;
+    const fromPicker = pickerPanel.contains(control);
+    if (fromPicker) closePicker(true);
+    reactionBusy = true; paintReactions();
+    try {
+      const result = await store.setReaction(articleSlug, selectedReaction === id ? null : id);
+      selectedReaction = result.reaction;
+      updateStats(articleSlug, result);
+      feedback.textContent = '';
+    } catch {
+      feedback.textContent = copy[language].countError;
+    } finally {
+      reactionBusy = false; paintReactions();
+      if (focused) (fromPicker || control.hidden ? pickerToggle : control).focus();
+    }
+  }
+
+  function paintReactions() {
+    document.querySelectorAll('.engagement-summary[data-realtime-scope]').forEach((row) => {
+      const stats = counts.get(row.dataset.realtimeScope);
+      if (stats) window.LOTARGO_ENGAGEMENT_SHELL.paintReactions(row, stats, row === reactionRow ? selectedReaction : null);
+    });
+    const values = reactionCounts(counts.get(articleSlug) || { views: 0, likes: 0 });
+    reactionButtons.forEach(({ control, reaction }) => {
+      const selected = selectedReaction === reaction.id;
+      const label = `${copy[language][selected ? 'removeReaction' : 'react']} ${reaction[language]} · ${numberFormatter.format(values[reaction.id])}`;
+      control.setAttribute('aria-pressed', String(selected)); control.setAttribute('aria-label', label);
+      control.title = label; control.disabled = !interactionsReady || reactionBusy;
+    });
+    if (pickerToggle) pickerToggle.disabled = !interactionsReady || reactionBusy;
   }
 
   const commentsUi = articleSlug ? buildComments() : null;
@@ -226,7 +292,7 @@ function start() {
   });
   const visibleScopes = new Set();
   let visibilityTimer;
-  let stopOwnLike;
+  let stopOwnReaction;
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver((items) => {
       items.forEach(({ target, isIntersecting }) => {
@@ -244,15 +310,15 @@ function start() {
   function syncLive() {
     const active = !document.hidden;
     liveStats.setEnabled(active);
-    if (active && articleSlug && store && !stopOwnLike) {
-      stopOwnLike = store.watchLike(articleSlug, (value) => { liked = value; paintLike(); }, () => { stopOwnLike = null; });
-    } else if (!active && stopOwnLike) { stopOwnLike(); stopOwnLike = null; }
+    if (active && articleSlug && store && !stopOwnReaction) {
+      stopOwnReaction = store.watchReaction(articleSlug, (value) => { selectedReaction = value; paintReactions(); }, () => { stopOwnReaction = null; });
+    } else if (!active && stopOwnReaction) { stopOwnReaction(); stopOwnReaction = null; }
     commentsUi?.syncLive();
   }
   document.addEventListener('visibilitychange', syncLive);
   window.addEventListener('pagehide', () => {
     liveStats.setEnabled(false);
-    if (stopOwnLike) { stopOwnLike(); stopOwnLike = null; }
+    if (stopOwnReaction) { stopOwnReaction(); stopOwnReaction = null; }
     commentsUi?.pauseLive();
   });
   window.addEventListener('pageshow', syncLive);
@@ -264,7 +330,7 @@ function start() {
       else node.textContent = copy[language][key];
     });
     paintCounts();
-    paintLike();
+    paintReactions();
     commentsUi?.localize();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
@@ -276,10 +342,11 @@ function start() {
       updateStats('_site', await store.recordView('_site'));
       if (articleSlug) {
         updateStats(articleSlug, await store.recordView(articleSlug));
-        liked = await store.getLike(articleSlug);
-        paintLike();
+        selectedReaction = await store.getReaction(articleSlug);
       }
+      interactionsReady = true;
       controls.forEach((control) => { control.disabled = false; });
+      paintReactions();
       return store;
     })().catch((error) => {
       readyPromise = null;

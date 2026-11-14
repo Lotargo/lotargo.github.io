@@ -118,3 +118,46 @@ test('the builder refuses source output paths and credential files inside public
 test('counter rendering fails when a new scope has no confirmed value', () => {
   assert.throws(() => renderCounterValues(counter('unknown-post', 'views'), sample()), /unmapped/);
 });
+
+test('first-visit emoji counters distinguish legacy hearts and other reactions', () => {
+  const snapshot = sample();
+  snapshot.counts['example-post'] = { views: 12, likes: 4, reactions: { fire: 2, clap: 1 } };
+  const html = renderCounterValues(counter('example-post', 'reaction-heart') + counter('example-post', 'reaction-fire'), snapshot);
+  assert.match(html, /data-state="snapshot">1<\/span>/);
+  assert.match(html, /data-state="snapshot">2<\/span>/);
+  assert.throws(() => normalizeStatsSnapshot({ ...snapshot, counts: {
+    ...snapshot.counts, 'example-post': { views: 1, likes: 1, reactions: { fire: 2 } }
+  } }, { projectId, scopes }));
+});
+
+test('changing emoji with the same total still triggers a snapshot deployment', async () => {
+  const { root, dispose } = await fixture();
+  try {
+    const previous = sample();
+    const snapshot = sample();
+    snapshot.counts['example-post'].reactions = { fire: 1 };
+    const result = await buildPages({ root, snapshot, previousSnapshot: previous, skipUnchanged: true });
+    assert.equal(result.deploy, true);
+    assert.equal(result.snapshot.counts['example-post'].reactions.fire, 1);
+  } finally { await dispose(); }
+});
+
+test('Firestore emoji export selects only public counts and never exports nested private fields', async () => {
+  const result = await fetchLiveSnapshot({ projectId, scopes, token: 'test', fetchImpl: async (url) => Response.json({
+    name: url.replace('https://firestore.googleapis.com/v1/', ''), fields: {
+      views: { integerValue: '12' }, likes: { integerValue: '3' },
+      reactions: { mapValue: { fields: { fire: { integerValue: '1' }, private: { stringValue: 'PRIVATE_UID' } } } }
+    }
+  }) });
+  assert.deepEqual(result.counts['example-post'], { views: 12, likes: 3, reactions: { fire: 1 } });
+  assert.doesNotMatch(JSON.stringify(result), /private|PRIVATE_UID/);
+});
+
+test('an empty Firestore map keeps legacy hearts readable in snapshots', async () => {
+  const result = await fetchLiveSnapshot({ projectId, scopes, token: 'test', fetchImpl: async (url) => Response.json({
+    name: url.replace('https://firestore.googleapis.com/v1/', ''), fields: {
+      views: { integerValue: '12' }, likes: { integerValue: '3' }, reactions: { mapValue: {} }
+    }
+  }) });
+  assert.deepEqual(result.counts['example-post'], { views: 12, likes: 3 });
+});

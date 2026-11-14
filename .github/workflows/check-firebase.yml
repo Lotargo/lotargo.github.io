@@ -59,5 +59,6 @@ jobs:
           node --check assets/js/engagement/store.js
           node --check assets/js/engagement/cache.js
           node --check assets/js/engagement/realtime.js
+          node --check assets/js/engagement/reactions.js
           node --check assets/js/engagement-shell.js
           node --check tools/firebase/scripts/build-pages.mjs

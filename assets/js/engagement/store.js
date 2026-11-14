@@ -1,3 +1,5 @@
+import { ownReaction, publicStats, validReaction } from './reactions.js?v=20261114-5';
+
 export const VISIT_WINDOW_MS = 30 * 60 * 1000;
 export const COMMENT_WINDOW_MS = 60 * 1000;
 export const COMMENT_PAGE_SIZE = 10;
@@ -14,8 +16,7 @@ export function normalizeComment(name, text) {
 }
 
 function plainStats(snapshot) {
-  const value = snapshot.exists() ? snapshot.data() : {};
-  return { views: value.views || 0, likes: value.likes || 0 };
+  return publicStats(snapshot.exists() ? snapshot.data() : {});
 }
 
 // SDK injection keeps the same transactions usable in the browser and rule tests.
@@ -34,10 +35,10 @@ export function createEngagementStore({ db, sdk, uid, now = Date.now }) {
       }, onError);
     },
 
-    watchLike(slug, onValue, onError) {
+    watchReaction(slug, onValue, onError) {
       if (!validSlug(slug)) throw new Error('invalid-scope');
       return onSnapshot(doc(statsRef(slug), 'likes', uid), { includeMetadataChanges: true }, (snapshot) => {
-        if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) onValue(snapshot.exists());
+        if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) onValue(ownReaction(snapshot));
       }, onError);
     },
 
@@ -91,25 +92,46 @@ export function createEngagementStore({ db, sdk, uid, now = Date.now }) {
       return (await getDoc(doc(statsRef(slug), 'likes', uid))).exists();
     },
 
-    async toggleLike(slug) {
+    watchLike(slug, onValue, onError) {
+      return this.watchReaction(slug, (reaction) => onValue(reaction !== null), onError);
+    },
+
+    async getReaction(slug) {
       if (slug === '_site') throw new Error('invalid-scope');
+      return ownReaction(await getDoc(doc(statsRef(slug), 'likes', uid)));
+    },
+
+    async setReaction(slug, reaction) {
+      if (slug === '_site') throw new Error('invalid-scope');
+      if (reaction !== null && !validReaction(reaction)) throw new Error('invalid-reaction');
       const parent = statsRef(slug);
       const ownLike = doc(parent, 'likes', uid);
-      let liked;
       try {
         await runTransaction(db, async (transaction) => {
           const previous = await transaction.get(ownLike);
-          liked = !previous.exists();
-          transaction.set(parent, { views: increment(0), likes: increment(liked ? 1 : -1), updatedAt: serverTimestamp() }, { merge: true });
-          if (liked) transaction.set(ownLike, { at: serverTimestamp() });
+          const before = ownReaction(previous);
+          if (before === reaction) return;
+          const reactions = {};
+          if (before && before !== 'heart') reactions[before] = increment(-1);
+          if (reaction && reaction !== 'heart') reactions[reaction] = increment(1);
+          transaction.set(parent, { views: increment(0),
+            likes: increment(Number(reaction !== null) - Number(before !== null)),
+            ...(Object.keys(reactions).length ? { reactions } : {}), updatedAt: serverTimestamp() }, { merge: true });
+          if (reaction) transaction.set(ownLike, { at: serverTimestamp(), reaction });
           else transaction.delete(ownLike);
         });
       } catch (error) {
         if (!['permission-denied', 'aborted'].includes(error.code)) throw error;
-        const current = (await getDoc(ownLike)).exists();
-        if (current !== liked) throw error;
+        const current = ownReaction(await getDoc(ownLike));
+        if (current !== reaction) throw error;
       }
-      return { ...plainStats(await getDoc(parent)), liked };
+      return { ...plainStats(await getDoc(parent)), reaction };
+    },
+
+    async toggleLike(slug) {
+      const result = await this.setReaction(slug, await this.getReaction(slug) === 'heart' ? null : 'heart');
+      const { reaction, ...stats } = result;
+      return { ...stats, liked: reaction !== null };
     },
 
     async getComments(slug, cursor = null) {

@@ -8,7 +8,7 @@
   <title>When a Tiny Mamba Learns Arithmetic · Lotargo Blog</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
-  <link rel="stylesheet" href="../../assets/css/engagement.css?v=20261114-3" />
+  <link rel="stylesheet" href="../../assets/css/engagement.css?v=20261114-5" />
   <script>
     (function () {
       try {
@@ -49,11 +49,6 @@
           <span data-lang-content="en">AI stability</span>
           <span data-lang-content="ru">Стабильность ИИ</span>
         </div>
-      </div>
-      <div id="feedback" class="engagement-summary engagement-summary--article" data-engagement-shell data-realtime-scope="arithmetic-overfitting">
-        <span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="views"><span data-engagement-label="views">Views</span> <span class="engagement-value" data-state="loading">−</span></span>
-        <button class="engagement-like" type="button" disabled aria-pressed="false" aria-label="Like"><span class="engagement-heart" aria-hidden="true">♡</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="likes"><span data-engagement-label="likes">Likes</span> <span class="engagement-value" data-state="loading">−</span></span></button>
-        <a href="#comments" data-engagement-copy="comments">Comments</a>
       </div>
       <div data-lang-content="en"><h1>When a Tiny Mamba Learns Arithmetic</h1>
 
@@ -149,6 +144,25 @@
 <ul><li>добавить scratchpad-токены, чтобы промежуточная арифметика жила в последовательности;</li><li>включать decay learning rate, когда окно loss становится плоским;</li><li>оценивать генерацию с запасом по длине, чтобы переживать случайный separator-токен;</li><li>отдельно считать off-by-one и truncation ошибки, а не только общий exact match.</li></ul>
 
 <p>Ценность эксперимента именно в том, что он не дошёл до 100%. Запуск показал, что state-space ядро можно стабилизировать, и вывел наружу следующий bottleneck: уже не explosion рекурренса, а протокол обучения вокруг хрупкой символической задачи.</p></div>
+      <div id="feedback" class="engagement-summary engagement-summary--article" data-engagement-shell data-realtime-scope="arithmetic-overfitting">
+        <div class="engagement-reactions" role="group" aria-label="Reactions" data-engagement-aria="reactions">
+          <div class="engagement-reaction-chips">
+            <button class="engagement-reaction" type="button" data-reaction-id="heart" disabled aria-pressed="false" aria-label="Love"><span class="engagement-emoji" aria-hidden="true">❤️</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-heart"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="thumbsup" disabled aria-pressed="false" aria-label="Like" hidden><span class="engagement-emoji" aria-hidden="true">👍</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-thumbsup"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="fire" disabled aria-pressed="false" aria-label="Fire" hidden><span class="engagement-emoji" aria-hidden="true">🔥</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-fire"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="clap" disabled aria-pressed="false" aria-label="Applause" hidden><span class="engagement-emoji" aria-hidden="true">👏</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-clap"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="laugh" disabled aria-pressed="false" aria-label="Funny" hidden><span class="engagement-emoji" aria-hidden="true">😂</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-laugh"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="think" disabled aria-pressed="false" aria-label="Thought-provoking" hidden><span class="engagement-emoji" aria-hidden="true">🤔</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-think"><span class="engagement-value" data-state="loading">−</span></span></button>
+          </div>
+          <div class="engagement-picker">
+            <button class="engagement-picker-toggle" type="button" disabled aria-expanded="false" aria-controls="reaction-picker" aria-label="Choose a reaction" data-engagement-aria="choose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 11a8 8 0 1 0-8 8M7.5 12.5c1.3 2.3 4.3 2.7 6.3 1M8 8h.01M14 8h.01M18 14v8M14 18h8"/></svg></button>
+            <div id="reaction-picker" class="engagement-picker-panel" role="group" aria-label="Choose a reaction" data-engagement-aria="choose" hidden></div>
+          </div>
+        </div>
+        <span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="views"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="engagement-sr-only" data-engagement-label="views">Views</span><span class="engagement-value" data-state="loading">−</span></span>
+        <a href="#comments" data-engagement-copy="comments">Comments</a>
+      </div>
+
       <nav class="post-pagination" aria-label="Post navigation" data-i18n-aria="post-pagination-aria">
         <a class="post-page-link" href="./blog-launch.html"><span data-i18n="post-prev">Previous</span><strong data-lang-content="en">How we added the blog and living updates</strong><strong data-lang-content="ru">Как мы добавили блог и живые уведомления</strong></a>
         <a class="post-page-link" href="./three-sprints.html"><span data-i18n="post-next">Next</span><strong data-lang-content="en">1000× Faster Backward Pass: Three Sprints That Reshaped the Training Pipeline</strong><strong data-lang-content="ru">1000× быстрее backward pass: три спринта, перестроившие пайплайн обучения</strong></a>
@@ -161,8 +175,8 @@
     <span class="engagement-counter" data-engagement-scope="_site" data-engagement-field="views" data-engagement-shell><span data-engagement-label="visits">Visits</span> <span class="engagement-value" data-state="loading">−</span></span>
   </footer>
   <script src="../../assets/js/firebase-config.js?v=20261114-1"></script>
-  <script src="../../assets/js/engagement-shell.js?v=20261114-3"></script>
-  <script src="../../assets/js/main.js?v=20261114-3"></script>
+  <script src="../../assets/js/engagement-shell.js?v=20261114-5"></script>
+  <script src="../../assets/js/main.js?v=20261114-5"></script>
   <script src="../../assets/js/blog-post.js"></script>
 </body>
 </html>

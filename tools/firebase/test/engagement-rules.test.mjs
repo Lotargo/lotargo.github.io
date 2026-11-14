@@ -24,6 +24,17 @@ const storeFor = (uid) => createEngagementStore({ db: dbFor(uid), sdk, uid });
 const stats = (db, slug = 'example-post') => sdk.doc(db, 'siteStats', slug);
 const comment = (db, id) => sdk.doc(db, 'articleComments', 'example-post', 'entries', id);
 
+test('an offline query cannot turn unknown totals into confirmed zeros', async () => {
+  const db = dbFor('offline-reader');
+  await sdk.disableNetwork(db);
+  try {
+    const store = createEngagementStore({ db, sdk, uid: 'offline-reader' });
+    await assert.rejects(store.getStats(['example-post']), /stats-offline/);
+  } finally {
+    await sdk.enableNetwork(db);
+  }
+});
+
 test('a visit persists, reloads are deduplicated, and independent visitors add up', async () => {
   const first = storeFor('reader-a');
   const second = storeFor('reader-b');

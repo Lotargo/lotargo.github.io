@@ -1,5 +1,6 @@
-import { validSlug } from './store.js';
-import { connectFirebase, getFirebaseMode } from './client.js';
+import { validSlug } from './store.js?v=20261114-2';
+import { connectFirebase, getFirebaseMode } from './client.js?v=20261114-2';
+import { createStatsCache } from './cache.js?v=20261114-2';
 
 const config = window.LOTARGO_FIREBASE;
 const mode = config?.enabled ? getFirebaseMode(config, window.location) : null;
@@ -8,7 +9,7 @@ if (mode) start();
 function start() {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('../../css/engagement.css?v=20261114-1', import.meta.url).href;
+  css.href = new URL('../../css/engagement.css?v=20261114-2', import.meta.url).href;
   const stylesReady = new Promise((resolve) => {
     css.addEventListener('load', resolve, { once: true });
     css.addEventListener('error', resolve, { once: true });
@@ -24,6 +25,8 @@ function start() {
       more: 'Load more', retry: 'Try again', sent: 'Your comment was sent for moderation.',
       error: 'Comments are unavailable right now. Please try again later.',
       countError: 'Statistics are temporarily unavailable.',
+      cached: 'Last saved value. Updating in the background.',
+      cachedError: 'Last saved value. The update is temporarily unavailable.',
       invalidName: 'Enter a name, up to 60 characters.',
       invalidText: 'Enter a comment, up to 2,000 characters.',
       cooldown: 'Please wait a minute before sending another comment.',
@@ -38,6 +41,8 @@ function start() {
       more: 'Загрузить ещё', retry: 'Повторить', sent: 'Комментарий отправлен на проверку.',
       error: 'Комментарии сейчас недоступны. Попробуй отправить позже.',
       countError: 'Статистика временно недоступна.',
+      cached: 'Последнее сохранённое значение. Обновляется в фоне.',
+      cachedError: 'Последнее сохранённое значение. Обновление временно недоступно.',
       invalidName: 'Укажи имя, до 60 символов.',
       invalidText: 'Напиши комментарий, до 2000 символов.',
       cooldown: 'Подожди минуту перед следующим комментарием.',
@@ -46,11 +51,18 @@ function start() {
     }
   };
   let language = document.documentElement.lang === 'ru' ? 'ru' : 'en';
+  let numberFormatter = new Intl.NumberFormat(language);
   let store;
   let readyPromise;
+  let refreshFailed = false;
+  let cacheWriteScheduled = false;
+  let storage;
+  try { storage = window.localStorage; } catch {}
+  const cache = createStatsCache({ storage, projectId: config.firebaseConfig.projectId, mode });
   const localized = [];
   const counters = [];
-  const counts = new Map();
+  const counts = cache.snapshot();
+  const freshScopes = new Set();
   const controls = [];
   const article = document.querySelector('.post-article');
   const pathSlug = window.location.pathname.split('/').pop().replace(/\.html$/, '');
@@ -78,22 +90,50 @@ function start() {
   function counter(scope, field, label, hint) {
     const node = element('span', 'engagement-counter');
     const title = translated('span', label);
-    const value = element('span', 'engagement-value', '…');
+    const value = element('span', 'engagement-value');
     node.append(title, document.createTextNode(' '), value);
     if (hint) translate(node, hint, 'title');
-    counters.push({ scope, field, value });
+    const item = { scope, field, value };
+    counters.push(item);
+    paintCounter(item);
     return node;
   }
 
+  function paintCounter({ scope, field, value }) {
+    if (counts.has(scope)) {
+      const fresh = freshScopes.has(scope);
+      value.textContent = numberFormatter.format(counts.get(scope)[field]);
+      value.dataset.state = fresh ? 'fresh' : 'cached';
+      value.title = fresh ? '' : copy[language][refreshFailed ? 'cachedError' : 'cached'];
+      value.removeAttribute('aria-busy');
+    } else if (refreshFailed) {
+      value.textContent = '−';
+      value.dataset.state = 'unavailable';
+      value.title = copy[language].countError;
+      value.removeAttribute('aria-busy');
+    } else {
+      value.dataset.state = 'loading';
+      value.setAttribute('aria-busy', 'true');
+      value.replaceChildren(document.createTextNode('\u00a0'),
+        element('span', 'engagement-loading-label', copy[language].loading));
+    }
+  }
+
   function paintCounts() {
-    const formatter = new Intl.NumberFormat(language);
-    counters.forEach(({ scope, field, value }) => {
-      if (counts.has(scope)) value.textContent = formatter.format(counts.get(scope)[field]);
-    });
+    counters.forEach(paintCounter);
   }
 
   function updateStats(scope, value) {
     counts.set(scope, value);
+    freshScopes.add(scope);
+    cache.set(scope, value);
+    if (!cacheWriteScheduled) {
+      cacheWriteScheduled = true;
+      queueMicrotask(() => {
+        cacheWriteScheduled = false;
+        cache.persist();
+      });
+    }
     paintCounts();
   }
 
@@ -165,6 +205,7 @@ function start() {
   const commentsUi = articleSlug ? buildComments() : null;
   new MutationObserver(() => {
     language = document.documentElement.lang === 'ru' ? 'ru' : 'en';
+    numberFormatter = new Intl.NumberFormat(language);
     localized.forEach(({ node, key, attribute }) => {
       if (attribute) node.setAttribute(attribute, copy[language][key]);
       else node.textContent = copy[language][key];
@@ -195,7 +236,8 @@ function start() {
   }
 
   ensureReady().catch(() => {
-    counters.forEach(({ value }) => { value.textContent = '-'; });
+    refreshFailed = true;
+    paintCounts();
     if (feedback) feedback.textContent = copy[language].countError;
     commentsUi?.failed();
   });

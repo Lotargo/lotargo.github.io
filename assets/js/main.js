@@ -686,7 +686,7 @@
     configScript.src = new URL('firebase-config.js?v=20261114-1', mainScriptUrl).href;
     configScript.async = true;
     configScript.onload = () => {
-      import(new URL('engagement/ui.js?v=20261114-1', mainScriptUrl).href).catch(() => {});
+      import(new URL('engagement/ui.js?v=20261114-2', mainScriptUrl).href).catch(() => {});
     };
     document.head.appendChild(configScript);
   }

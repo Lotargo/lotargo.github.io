@@ -36,6 +36,8 @@ export function createEngagementStore({ db, sdk, uid, now = Date.now }) {
         const chunk = ids.slice(offset, offset + 30);
         const snapshots = await getDocs(query(collection(db, 'siteStats'),
           where(documentId(), 'in', chunk), limit(30)));
+        // An offline empty query must not replace saved public totals with zeros.
+        if (snapshots.metadata.fromCache) throw new Error('stats-offline');
         snapshots.forEach((snapshot) => result.set(snapshot.id, plainStats(snapshot)));
       }
       return result;

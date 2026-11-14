@@ -55,3 +55,4 @@ jobs:
           node --check assets/js/engagement/ui.js
           node --check assets/js/engagement/client.js
           node --check assets/js/engagement/store.js
+          node --check assets/js/engagement/cache.js

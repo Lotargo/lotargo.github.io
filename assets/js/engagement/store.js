@@ -21,13 +21,37 @@ function plainStats(snapshot) {
 // SDK injection keeps the same transactions usable in the browser and rule tests.
 export function createEngagementStore({ db, sdk, uid, now = Date.now }) {
   const { doc, collection, query, where, orderBy, limit, startAfter,
-    documentId, getDoc, getDocs, runTransaction, serverTimestamp, increment } = sdk;
+    documentId, getDoc, getDocs, runTransaction, serverTimestamp, increment, onSnapshot } = sdk;
   const statsRef = (scope) => {
     if (scope !== '_site' && !validSlug(scope)) throw new Error('invalid-scope');
     return doc(db, 'siteStats', scope);
   };
 
   return {
+    watchStats(scope, onValue, onError) {
+      return onSnapshot(statsRef(scope), { includeMetadataChanges: true }, (snapshot) => {
+        if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) onValue(plainStats(snapshot));
+      }, onError);
+    },
+
+    watchLike(slug, onValue, onError) {
+      if (!validSlug(slug)) throw new Error('invalid-scope');
+      return onSnapshot(doc(statsRef(slug), 'likes', uid), { includeMetadataChanges: true }, (snapshot) => {
+        if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) onValue(snapshot.exists());
+      }, onError);
+    },
+
+    watchComments(slug, onValue, onError) {
+      if (!validSlug(slug)) throw new Error('invalid-scope');
+      return onSnapshot(query(collection(db, 'articleComments', slug, 'entries'),
+        where('status', '==', 'approved'), orderBy('createdAt', 'desc'), limit(COMMENT_PAGE_SIZE)),
+      { includeMetadataChanges: true }, (snapshot) => {
+        if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+        onValue({ comments: snapshot.docs.map((item) => ({ id: item.id, ...item.data() })),
+          cursor: snapshot.docs.at(-1) || null, hasMore: snapshot.size === COMMENT_PAGE_SIZE });
+      }, onError);
+    },
+
     async getStats(scopes) {
       const result = new Map();
       const ids = [...new Set(scopes)];

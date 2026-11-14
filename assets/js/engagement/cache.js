@@ -1,4 +1,4 @@
-import { validSlug } from './store.js?v=20261114-2';
+import { validSlug } from './store.js?v=20261114-3';
 
 export const STATS_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const STATS_CACHE_MAX_SCOPES = 200;

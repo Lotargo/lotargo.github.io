@@ -1,20 +1,24 @@
-import { validSlug } from './store.js?v=20261114-2';
-import { connectFirebase, getFirebaseMode } from './client.js?v=20261114-2';
-import { createStatsCache } from './cache.js?v=20261114-2';
+import { validSlug } from './store.js?v=20261114-3';
+import { connectFirebase, getFirebaseMode } from './client.js?v=20261114-3';
+import { createStatsCache } from './cache.js?v=20261114-3';
+import { createLiveStatsController } from './realtime.js?v=20261114-3';
 
 const config = window.LOTARGO_FIREBASE;
 const mode = config?.enabled ? getFirebaseMode(config, window.location) : null;
 if (mode) start();
 
 function start() {
-  const css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = new URL('../../css/engagement.css?v=20261114-2', import.meta.url).href;
-  const stylesReady = new Promise((resolve) => {
+  const existingCss = document.querySelector('link[href*="/css/engagement.css"]');
+  const css = existingCss || document.createElement('link');
+  if (!existingCss) {
+    css.rel = 'stylesheet';
+    css.href = new URL('../../css/engagement.css?v=20261114-3', import.meta.url).href;
+    document.head.appendChild(css);
+  }
+  const stylesReady = css.sheet ? Promise.resolve() : new Promise((resolve) => {
     css.addEventListener('load', resolve, { once: true });
     css.addEventListener('error', resolve, { once: true });
   });
-  document.head.appendChild(css);
 
   const copy = {
     en: {
@@ -88,10 +92,16 @@ function start() {
   }
 
   function counter(scope, field, label, hint) {
-    const node = element('span', 'engagement-counter');
-    const title = translated('span', label);
-    const value = element('span', 'engagement-value');
-    node.append(title, document.createTextNode(' '), value);
+    const existing = document.querySelector(`[data-engagement-scope="${scope}"][data-engagement-field="${field}"]`);
+    const node = existing || element('span', 'engagement-counter');
+    const title = existing?.querySelector('[data-engagement-label]') || element('span');
+    translate(title, label);
+    const value = existing?.querySelector('.engagement-value') || element('span', 'engagement-value');
+    if (!existing) {
+      node.dataset.engagementScope = scope;
+      node.dataset.engagementField = field;
+      node.append(title, document.createTextNode(' '), value);
+    }
     if (hint) translate(node, hint, 'title');
     const item = { scope, field, value };
     counters.push(item);
@@ -114,8 +124,8 @@ function start() {
     } else {
       value.dataset.state = 'loading';
       value.setAttribute('aria-busy', 'true');
-      value.replaceChildren(document.createTextNode('\u00a0'),
-        element('span', 'engagement-loading-label', copy[language].loading));
+      value.textContent = '−';
+      value.title = copy[language].loading;
     }
   }
 
@@ -146,12 +156,14 @@ function start() {
     const id = card.dataset.articleSlug || link?.getAttribute('href')?.split('/').pop()?.replace(/\.html(?:\?.*)?$/, '');
     if (!validSlug(id)) return;
     scopes.push(id);
-    const row = element('div', 'engagement-summary');
+    const row = card.querySelector('.engagement-summary') || element('div', 'engagement-summary');
+    row.dataset.realtimeScope = id;
     row.append(counter(id, 'views', 'views'), counter(id, 'likes', 'likes'));
-    const discussion = translated('a', 'comments');
+    const discussion = row.querySelector('a') || element('a');
+    translate(discussion, 'comments');
     discussion.href = new URL(link.href).pathname + '#comments';
     row.appendChild(discussion);
-    card.querySelector('.post-link')?.before(row);
+    if (!row.isConnected) card.querySelector('.post-link')?.before(row);
   });
 
   let likeButton;
@@ -159,22 +171,24 @@ function start() {
   let feedback;
   if (articleSlug) {
     scopes.push(articleSlug);
-    const row = element('div', 'engagement-summary engagement-summary--article');
+    const row = article.querySelector('#feedback') || element('div', 'engagement-summary engagement-summary--article');
     row.id = 'feedback';
+    row.dataset.realtimeScope = articleSlug;
     row.appendChild(counter(articleSlug, 'views', 'views', 'viewHint'));
-    likeButton = element('button', 'engagement-like');
+    likeButton = row.querySelector('.engagement-like') || element('button', 'engagement-like');
     likeButton.type = 'button';
     likeButton.disabled = true;
     likeButton.setAttribute('aria-pressed', 'false');
     translate(likeButton, 'like', 'aria-label');
-    const heart = element('span', 'engagement-heart', '♡');
+    const heart = likeButton.querySelector('.engagement-heart') || element('span', 'engagement-heart', '♡');
     heart.setAttribute('aria-hidden', 'true');
     likeButton.append(heart, counter(articleSlug, 'likes', 'likes'));
     row.appendChild(likeButton);
-    const discussion = translated('a', 'comments');
+    const discussion = row.querySelector('a') || element('a');
+    translate(discussion, 'comments');
     discussion.href = '#comments';
     row.appendChild(discussion);
-    article.querySelector('.post-toolbar')?.after(row);
+    if (!row.isConnected) article.querySelector('.post-toolbar')?.after(row);
     feedback = element('p', 'engagement-status engagement-status--inline');
     feedback.setAttribute('role', 'status');
     row.after(feedback);
@@ -203,6 +217,44 @@ function start() {
   }
 
   const commentsUi = articleSlug ? buildComments() : null;
+  const liveStats = createLiveStatsController({
+    pinned: articleSlug ? [articleSlug] : [],
+    subscribe: (...args) => store.watchStats(...args),
+    onValue: updateStats,
+    onError(scope) { freshScopes.delete(scope); refreshFailed = true; paintCounts(); }
+  });
+  const visibleScopes = new Set();
+  let visibilityTimer;
+  let stopOwnLike;
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((items) => {
+      items.forEach(({ target, isIntersecting }) => {
+        const scope = target.dataset.realtimeScope;
+        if (isIntersecting) visibleScopes.add(scope);
+        else visibleScopes.delete(scope);
+      });
+      clearTimeout(visibilityTimer);
+      visibilityTimer = setTimeout(() => liveStats.setVisible([...visibleScopes]), 180);
+    });
+    document.querySelectorAll('[data-realtime-scope]').forEach((node) => observer.observe(node));
+    const siteCounter = footer?.querySelector('[data-engagement-scope="_site"]');
+    if (siteCounter) { siteCounter.dataset.realtimeScope = '_site'; observer.observe(siteCounter); }
+  } else liveStats.setVisible(scopes.slice(0, 6));
+  function syncLive() {
+    const active = !document.hidden;
+    liveStats.setEnabled(active);
+    if (active && articleSlug && store && !stopOwnLike) {
+      stopOwnLike = store.watchLike(articleSlug, (value) => { liked = value; paintLike(); }, () => { stopOwnLike = null; });
+    } else if (!active && stopOwnLike) { stopOwnLike(); stopOwnLike = null; }
+    commentsUi?.syncLive();
+  }
+  document.addEventListener('visibilitychange', syncLive);
+  window.addEventListener('pagehide', () => {
+    liveStats.setEnabled(false);
+    if (stopOwnLike) { stopOwnLike(); stopOwnLike = null; }
+    commentsUi?.pauseLive();
+  });
+  window.addEventListener('pageshow', syncLive);
   new MutationObserver(() => {
     language = document.documentElement.lang === 'ru' ? 'ru' : 'en';
     numberFormatter = new Intl.NumberFormat(language);
@@ -218,8 +270,8 @@ function start() {
   async function ensureReady() {
     if (!readyPromise) readyPromise = (async () => {
       store = await connectFirebase(config, mode);
-      const snapshots = await store.getStats(scopes);
-      scopes.forEach((scope) => updateStats(scope, snapshots.get(scope) || { views: 0, likes: 0 }));
+      syncLive();
+      liveStats.setReady();
       updateStats('_site', await store.recordView('_site'));
       if (articleSlug) {
         updateStats(articleSlug, await store.recordView(articleSlug));
@@ -306,6 +358,58 @@ function start() {
     let listMessage = '';
     let formMessage = '';
     const entries = [];
+    let commentsVisible = false;
+    let stopComments;
+    let startingComments = false;
+    let liveSignature = '';
+    let revision = 0;
+
+    function pauseLive() {
+      if (stopComments) { stopComments(); stopComments = null; }
+    }
+
+    function liveFailed() {
+      stopComments = null;
+      listMessage = 'error';
+      listStatus.textContent = copy[language].error;
+      list.removeAttribute('aria-busy');
+      more.hidden = false;
+      more.disabled = false;
+      more.textContent = copy[language].retry;
+    }
+
+    async function syncComments() {
+      if (!commentsVisible || document.hidden) { pauseLive(); return; }
+      if (stopComments || startingComments) return;
+      startingComments = true;
+      if (!loaded) {
+        listMessage = 'loading';
+        listStatus.textContent = copy[language].loading;
+        list.setAttribute('aria-busy', 'true');
+      }
+      try {
+        const client = await ensureReady();
+        if (!commentsVisible || document.hidden) return;
+        stopComments = client.watchComments(articleSlug, (result) => {
+          const signature = JSON.stringify(result.comments.map(({ id, name, text, createdAt }) =>
+            [id, name, text, createdAt.toMillis()]));
+          if (signature !== liveSignature) {
+            liveSignature = signature;
+            revision++;
+            entries.splice(0, entries.length, ...result.comments);
+            cursor = result.cursor;
+            list.replaceChildren(...entries.map(renderEntry));
+            more.hidden = !result.hasMore;
+          }
+          loaded = true;
+          listMessage = entries.length ? '' : 'empty';
+          listStatus.textContent = listMessage ? copy[language][listMessage] : '';
+          list.removeAttribute('aria-busy');
+          more.textContent = copy[language].more;
+        }, liveFailed);
+      } catch { liveFailed(); }
+      finally { startingComments = false; }
+    }
 
     try {
       name.value = localStorage.getItem('lotargo-comment-name') || '';
@@ -390,8 +494,10 @@ function start() {
       listStatus.textContent = copy[language][listMessage];
       list.setAttribute('aria-busy', 'true');
       more.disabled = true;
+      const beforeLoad = revision;
       try {
         const result = await (await ensureReady()).getComments(articleSlug, cursor);
+        if (revision !== beforeLoad) return;
         entries.push(...result.comments);
         list.replaceChildren(...entries.map(renderEntry));
         cursor = result.cursor;
@@ -411,18 +517,21 @@ function start() {
       }
     }
 
-    more.addEventListener('click', load);
+    more.addEventListener('click', () => {
+      if (listMessage === 'error' || !loaded) { pauseLive(); syncComments(); }
+      else load();
+    });
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver((items) => {
-        if (items.some((item) => item.isIntersecting)) {
-          observer.disconnect();
-          if (!loaded) load();
-        }
-      }, { rootMargin: '250px' });
+        commentsVisible = items.some((item) => item.isIntersecting);
+        syncComments();
+      });
       observer.observe(section);
-    } else load();
+    } else { commentsVisible = true; syncComments(); }
 
     return {
+      syncLive: syncComments,
+      pauseLive,
       localize() {
         status.textContent = formMessage ? copy[language][formMessage] : '';
         listStatus.textContent = listMessage ? copy[language][listMessage] : '';

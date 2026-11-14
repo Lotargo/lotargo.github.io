@@ -63,6 +63,9 @@
 
     addLocalizedText(article, 'p', post.description || '');
 
+    const counters = window.LOTARGO_ENGAGEMENT_SHELL?.createCardSummary(post.slug, headingLink.href);
+    if (counters) article.appendChild(counters);
+
     const readLink = document.createElement('a');
     readLink.className = 'post-link';
     readLink.href = headingLink.href;

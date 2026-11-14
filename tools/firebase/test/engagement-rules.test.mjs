@@ -24,6 +24,81 @@ const storeFor = (uid) => createEngagementStore({ db: dbFor(uid), sdk, uid });
 const stats = (db, slug = 'example-post') => sdk.doc(db, 'siteStats', slug);
 const comment = (db, id) => sdk.doc(db, 'articleComments', 'example-post', 'entries', id);
 
+function observe(subscribe) {
+  const values = [];
+  const waiting = new Set();
+  const stop = subscribe((value) => {
+    values.push(value);
+    for (const waiter of waiting) {
+      if (values.length > waiter.after && waiter.predicate(value)) {
+        clearTimeout(waiter.timeout);
+        waiting.delete(waiter);
+        waiter.resolve(value);
+      }
+    }
+  }, (error) => {
+    for (const waiter of waiting) { clearTimeout(waiter.timeout); waiter.reject(error); }
+    waiting.clear();
+  });
+  return { values, stop, next(predicate, after = 0) {
+    const found = values.slice(after).find(predicate);
+    if (found !== undefined) return Promise.resolve(found);
+    return new Promise((resolve, reject) => {
+      const waiter = { predicate, after, resolve, reject };
+      waiter.timeout = setTimeout(() => { waiting.delete(waiter); reject(new Error('live-update-timeout')); }, 5000);
+      waiting.add(waiter);
+    });
+  } };
+}
+
+test('another visitor updates the live view and like totals without a refresh', async () => {
+  const reader = storeFor('live-reader');
+  const writer = storeFor('live-writer');
+  const stream = observe((next, error) => reader.watchStats('example-post', next, error));
+  try {
+    await stream.next((value) => value.views === 0);
+    await writer.recordView('example-post');
+    await stream.next((value) => value.views === 1 && value.likes === 0);
+    await writer.toggleLike('example-post');
+    await stream.next((value) => value.likes === 1);
+    const beforeUnlike = stream.values.length;
+    await writer.toggleLike('example-post');
+    await stream.next((value) => value.likes === 0, beforeUnlike);
+  } finally { stream.stop(); }
+});
+
+test('a shared guest session receives its own like changes from another tab', async () => {
+  const reader = storeFor('same-guest');
+  const writer = storeFor('same-guest');
+  const stream = observe((next, error) => reader.watchLike('example-post', next, error));
+  try {
+    await stream.next((value) => value === false);
+    await writer.toggleLike('example-post');
+    await stream.next((value) => value === true);
+    const beforeUnlike = stream.values.length;
+    await writer.toggleLike('example-post');
+    await stream.next((value) => value === false, beforeUnlike);
+  } finally { stream.stop(); }
+});
+
+test('live comments publish after approval and disappear after rejection', async () => {
+  const stream = observe((next, error) => storeFor('public-reader').watchComments('example-post', next, error));
+  try {
+    await stream.next((value) => value.comments.length === 0);
+    const id = await storeFor('comment-writer').postComment('example-post', 'Reader', 'Live moderation test');
+    assert.equal(stream.values.some((value) => value.comments.some((item) => item.id === id)), false);
+    await env.withSecurityRulesDisabled(async (context) => {
+      await sdk.updateDoc(comment(context.firestore(), id), { status: 'approved' });
+    });
+    await stream.next((value) => value.comments.some((item) => item.id === id));
+    const beforeRejection = stream.values.length;
+    await env.withSecurityRulesDisabled(async (context) => {
+      await sdk.updateDoc(comment(context.firestore(), id), { status: 'rejected' });
+    });
+    await stream.next((value) => value.comments.length === 0, beforeRejection);
+  } finally { stream.stop(); }
+});
+
 test('an offline query cannot turn unknown totals into confirmed zeros', async () => {
   const db = dbFor('offline-reader');
   await sdk.disableNetwork(db);

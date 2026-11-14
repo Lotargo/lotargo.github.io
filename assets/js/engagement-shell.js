@@ -58,8 +58,9 @@
       }
     }
     try {
-      const saved = JSON.parse(localStorage.getItem('lotargo-stats-v1:' + mode + ':' + config.firebaseConfig.projectId));
-      if (saved?.version === 1 && Array.isArray(saved.entries)) {
+      const current = localStorage.getItem('lotargo-stats-v2:' + mode + ':' + config.firebaseConfig.projectId);
+      const saved = JSON.parse(current || localStorage.getItem('lotargo-stats-v1:' + mode + ':' + config.firebaseConfig.projectId));
+      if (saved?.version === (current ? 2 : 1) && Array.isArray(saved.entries)) {
         for (const entry of saved.entries) {
           if (!Array.isArray(entry) || entry.length !== 2) continue;
           const [scope, value] = entry;

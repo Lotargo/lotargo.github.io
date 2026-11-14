@@ -29,7 +29,8 @@ export function normalizeStatsSnapshot(value, { projectId, scopes } = {}) {
 
 // Only public totals belong here. Authentication and comment drafts use separate storage.
 export function createStatsCache({ storage, projectId, mode, publishedSnapshot, now = Date.now }) {
-  const key = `lotargo-stats-v1:${mode}:${projectId}`;
+  const key = `lotargo-stats-v2:${mode}:${projectId}`;
+  const legacyKey = `lotargo-stats-v1:${mode}:${projectId}`;
   const entries = new Map();
   let baseline;
   if (mode === 'live') {
@@ -52,8 +53,9 @@ export function createStatsCache({ storage, projectId, mode, publishedSnapshot, 
   }
 
   try {
-    const saved = JSON.parse(storage?.getItem(key) || 'null');
-    if (saved?.version === 1 && Array.isArray(saved.entries)) {
+    const current = storage?.getItem(key);
+    const saved = JSON.parse(current || storage?.getItem(legacyKey) || 'null');
+    if (saved?.version === (current ? 2 : 1) && Array.isArray(saved.entries)) {
       saved.entries.forEach((entry) => {
         if (!Array.isArray(entry) || entry.length !== 2) return;
         const [scope, value] = entry;
@@ -83,7 +85,7 @@ export function createStatsCache({ storage, projectId, mode, publishedSnapshot, 
     persist() {
       prune();
       try {
-        storage?.setItem(key, JSON.stringify({ version: 1, entries: [...entries] }));
+        storage?.setItem(key, JSON.stringify({ version: 2, entries: [...entries] }));
       } catch {}
     }
   };

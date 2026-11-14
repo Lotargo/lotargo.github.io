@@ -1,6 +1,6 @@
 import { validSlug } from './store.js?v=20261114-5';
 import { connectFirebase, getFirebaseMode } from './client.js?v=20261114-5';
-import { createStatsCache } from './cache.js?v=20261114-5';
+import { createStatsCache } from './cache.js?v=20261114-6';
 import { createLiveStatsController } from './realtime.js?v=20261114-5';
 import { REACTIONS, reactionCounts } from './reactions.js?v=20261114-5';
 

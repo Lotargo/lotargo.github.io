@@ -142,3 +142,14 @@ test('emoji totals survive reload while private fields and impossible totals can
   assert.equal(open().snapshot().has('invalid-post'), false);
   assert.doesNotMatch([...data.values()][0], /PRIVATE_ID|uid|"reaction":/);
 });
+
+test('an old open tab cannot overwrite emoji totals in the new cache format', () => {
+  const { open, data } = fixture();
+  const cache = open();
+  cache.set('example-post', { views: 12, likes: 1, reactions: { fire: 1 } });
+  cache.persist();
+  data.set('lotargo-stats-v1:live:lotargo-blog', JSON.stringify({ version: 1, entries: [
+    ['example-post', { views: 12, likes: 1, savedAt: 1_800_000_000_000 }]
+  ] }));
+  assert.deepEqual(open().snapshot().get('example-post'), { views: 12, likes: 1, reactions: { fire: 1 } });
+});

@@ -7,6 +7,7 @@
     : (config?.allowedHosts?.includes(location.hostname) ? 'live' : null);
   const enabled = Boolean(config?.enabled && mode);
   const cached = new Map();
+  const savedTimes = new Map();
   const copy = {
     en: { views: 'Views', visits: 'Visits', likes: 'Likes', comments: 'Comments', like: 'Like',
       cached: 'Last saved value. Updating in the background.', unknown: 'Waiting for the first update.' },
@@ -25,6 +26,16 @@
   document.documentElement.lang = initialLanguage();
   function language() { return document.documentElement.lang === 'ru' ? 'ru' : 'en'; }
   if (enabled) {
+    const snapshot = window.LOTARGO_ENGAGEMENT_SNAPSHOT;
+    if (mode === 'live' && snapshot?.version === 1 && snapshot.projectId === config.firebaseConfig.projectId
+      && Number.isFinite(Date.parse(snapshot.capturedAt)) && snapshot.counts && typeof snapshot.counts === 'object') {
+      for (const [scope, value] of Object.entries(snapshot.counts)) {
+        if (!(scope === '_site' || /^[a-z0-9][a-z0-9-]{0,79}$/.test(scope)) || !value) continue;
+        if (![value.views, value.likes].every((number) => Number.isSafeInteger(number) && number >= 0)) continue;
+        cached.set(scope, { views: value.views, likes: value.likes });
+        savedTimes.set(scope, Date.parse(snapshot.capturedAt));
+      }
+    }
     try {
       const saved = JSON.parse(localStorage.getItem(`lotargo-stats-v1:${mode}:${config.firebaseConfig.projectId}`));
       if (saved?.version === 1 && Array.isArray(saved.entries)) {
@@ -35,7 +46,7 @@
           if (![value.views, value.likes].every((number) => Number.isSafeInteger(number) && number >= 0)) continue;
           if (!Number.isSafeInteger(value.savedAt) || value.savedAt > Date.now()
             || Date.now() - value.savedAt >= 24 * 60 * 60 * 1000) continue;
-          cached.set(scope, value);
+          if (value.savedAt >= (savedTimes.get(scope) || 0)) cached.set(scope, value);
         }
       }
     } catch {}

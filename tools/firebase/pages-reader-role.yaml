@@ -1,0 +1,5 @@
+title: Pages counter snapshot reader
+description: Read documents by known IDs for the Pages counter snapshot; no list or write permissions.
+stage: GA
+includedPermissions:
+  - datastore.entities.get

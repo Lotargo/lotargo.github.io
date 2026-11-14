@@ -291,6 +291,8 @@ Configuration is in `assets/js/firebase-config.js`; rules and the comment index 
 
 Setup, metric definitions, moderation, free-plan limits, verification and remaining acceptance steps: [Firebase engagement](docs/FIREBASE_ENGAGEMENT.md).
 
+Pages build snapshots, temporary read credentials and scheduled publication: [Pages snapshots](docs/PAGES_SNAPSHOTS.md).
+
 ## Image Galleries
 
 Blog images open in a reusable fullscreen viewer with keyboard controls, captions, counters, and gallery navigation.

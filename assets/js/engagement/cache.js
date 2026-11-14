@@ -1,12 +1,38 @@
-import { validSlug } from './store.js?v=20261114-3';
+import { validSlug } from './store.js?v=20261114-4';
 
 export const STATS_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const STATS_CACHE_MAX_SCOPES = 200;
 
+export function normalizeStatsSnapshot(value, { projectId, scopes } = {}) {
+  const object = (item) => item && typeof item === 'object' && !Array.isArray(item);
+  const only = (item, keys) => Object.keys(item).every((key) => keys.includes(key));
+  if (!object(value) || !only(value, ['version', 'projectId', 'capturedAt', 'counts'])
+    || value.version !== 1 || value.projectId !== projectId || !object(value.counts)
+    || typeof value.capturedAt !== 'string' || !Number.isFinite(Date.parse(value.capturedAt))
+    || new Date(value.capturedAt).toISOString() !== value.capturedAt) throw new Error('invalid-stats-snapshot');
+  const entries = Object.entries(value.counts);
+  if (!entries.length || entries.length > STATS_CACHE_MAX_SCOPES) throw new Error('invalid-stats-snapshot');
+  for (const [scope, stats] of entries) {
+    if (!(scope === '_site' || validSlug(scope)) || !object(stats) || !only(stats, ['views', 'likes'])
+      || ![stats.views, stats.likes].every((number) => Number.isSafeInteger(number) && number >= 0)) {
+      throw new Error('invalid-stats-snapshot');
+    }
+  }
+  if (scopes && (entries.length !== scopes.length || scopes.some((scope) => !Object.hasOwn(value.counts, scope)))) {
+    throw new Error('incomplete-stats-snapshot');
+  }
+  return { version: 1, projectId, capturedAt: value.capturedAt,
+    counts: Object.fromEntries(entries.map(([scope, { views, likes }]) => [scope, { views, likes }])) };
+}
+
 // Only public totals belong here. Authentication and comment drafts use separate storage.
-export function createStatsCache({ storage, projectId, mode, now = Date.now }) {
+export function createStatsCache({ storage, projectId, mode, publishedSnapshot, now = Date.now }) {
   const key = `lotargo-stats-v1:${mode}:${projectId}`;
   const entries = new Map();
+  let baseline;
+  if (mode === 'live') {
+    try { baseline = normalizeStatsSnapshot(publishedSnapshot, { projectId }); } catch {}
+  }
   const validScope = (scope) => scope === '_site' || validSlug(scope);
   const validStats = (value) => value && Number.isSafeInteger(value.views) && value.views >= 0
     && Number.isSafeInteger(value.likes) && value.likes >= 0;
@@ -37,7 +63,12 @@ export function createStatsCache({ storage, projectId, mode, now = Date.now }) {
   return {
     snapshot() {
       prune();
-      return new Map([...entries].map(([scope, { views, likes }]) => [scope, { views, likes }]));
+      const result = new Map(Object.entries(baseline?.counts || {}));
+      const capturedAt = baseline ? Date.parse(baseline.capturedAt) : 0;
+      for (const [scope, { views, likes, savedAt }] of entries) {
+        if (!result.has(scope) || savedAt >= capturedAt) result.set(scope, { views, likes });
+      }
+      return result;
     },
     set(scope, value) {
       if (!validScope(scope) || !validStats(value)) return;

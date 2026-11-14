@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --config ../../firebase.json --project demo-lotargo-blog --only auth,firestore \"node --test --test-concurrency=1 test/engagement-rules.test.mjs test/stats-cache.test.mjs test/realtime.test.mjs\""
+    "test": "firebase emulators:exec --config ../../firebase.json --project demo-lotargo-blog --only auth,firestore \"node --test --test-concurrency=1 test/engagement-rules.test.mjs test/stats-cache.test.mjs test/realtime.test.mjs test/pages-build.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",

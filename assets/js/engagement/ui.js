@@ -1,7 +1,7 @@
-import { validSlug } from './store.js?v=20261114-3';
-import { connectFirebase, getFirebaseMode } from './client.js?v=20261114-3';
-import { createStatsCache } from './cache.js?v=20261114-3';
-import { createLiveStatsController } from './realtime.js?v=20261114-3';
+import { validSlug } from './store.js?v=20261114-4';
+import { connectFirebase, getFirebaseMode } from './client.js?v=20261114-4';
+import { createStatsCache } from './cache.js?v=20261114-4';
+import { createLiveStatsController } from './realtime.js?v=20261114-4';
 
 const config = window.LOTARGO_FIREBASE;
 const mode = config?.enabled ? getFirebaseMode(config, window.location) : null;
@@ -62,7 +62,8 @@ function start() {
   let cacheWriteScheduled = false;
   let storage;
   try { storage = window.localStorage; } catch {}
-  const cache = createStatsCache({ storage, projectId: config.firebaseConfig.projectId, mode });
+  const cache = createStatsCache({ storage, projectId: config.firebaseConfig.projectId, mode,
+    publishedSnapshot: window.LOTARGO_ENGAGEMENT_SNAPSHOT });
   const localized = [];
   const counters = [];
   const counts = cache.snapshot();

@@ -93,3 +93,41 @@ test('cache size stays bounded and keeps the most recently refreshed scopes', ()
   assert.equal(snapshot.has('post-1'), false);
   assert.equal(snapshot.has('new-post'), true);
 });
+
+test('a first-time visitor receives the published snapshot without writing it as fresh browser data', () => {
+  const { open, data } = fixture();
+  const publishedSnapshot = { version: 1, projectId: 'lotargo-blog',
+    capturedAt: new Date(1_800_000_000_000).toISOString(), counts: { _site: { views: 42, likes: 0 } } };
+  const cache = open({ publishedSnapshot });
+  assert.equal(cache.snapshot().get('_site').views, 42);
+  cache.persist();
+  assert.equal(JSON.parse([...data.values()][0]).entries.length, 0);
+  assert.equal(open({ mode: 'emulator', publishedSnapshot }).snapshot().size, 0);
+});
+
+test('the newer of the published snapshot and each browser-cache entry wins', () => {
+  const { open, advance } = fixture();
+  const old = open();
+  old.set('_site', { views: 1, likes: 0 });
+  old.persist();
+  advance(1000);
+  const publishedSnapshot = { version: 1, projectId: 'lotargo-blog',
+    capturedAt: new Date(1_800_000_001_000).toISOString(), counts: { _site: { views: 42, likes: 0 } } };
+  const current = open({ publishedSnapshot });
+  assert.equal(current.snapshot().get('_site').views, 42);
+  advance(1000);
+  current.set('_site', { views: 43, likes: 0 });
+  current.persist();
+  assert.equal(open({ publishedSnapshot }).snapshot().get('_site').views, 43);
+});
+
+test('invalid published data cannot crash counters or replace valid saved values', () => {
+  const { open } = fixture();
+  const cache = open();
+  cache.set('_site', { views: 3, likes: 0 });
+  cache.persist();
+  for (const publishedSnapshot of [null, { uid: 'private' },
+    { version: 1, projectId: 'other-project', capturedAt: new Date().toISOString(), counts: { _site: { views: 99, likes: 0 } } }]) {
+    assert.equal(open({ publishedSnapshot }).snapshot().get('_site').views, 3);
+  }
+});

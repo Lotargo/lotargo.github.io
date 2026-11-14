@@ -1,4 +1,5 @@
 (function () {
+  const mainScriptUrl = document.currentScript?.src;
   const root = document.documentElement;
   const themeToggle = document.querySelector('[data-js="theme-toggle"]');
   const themeLabel = document.querySelector('[data-js="theme-label"]');
@@ -677,4 +678,16 @@
   // 8. Bootstrap i18n
   currentLang = getInitialLanguage();
   translatePage();
+
+  // The optional interaction layer is shared by generated and legacy articles.
+  if (mainScriptUrl && !window.LOTARGO_ENGAGEMENT_LOADING) {
+    window.LOTARGO_ENGAGEMENT_LOADING = true;
+    const configScript = document.createElement('script');
+    configScript.src = new URL('firebase-config.js?v=20261114-1', mainScriptUrl).href;
+    configScript.async = true;
+    configScript.onload = () => {
+      import(new URL('engagement/ui.js?v=20261114-1', mainScriptUrl).href).catch(() => {});
+    };
+    document.head.appendChild(configScript);
+  }
 })();

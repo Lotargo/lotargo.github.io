@@ -43,6 +43,7 @@
   function createPostCard(post) {
     const article = document.createElement('article');
     article.className = 'post-card';
+    article.dataset.articleSlug = post.slug;
 
     const meta = document.createElement('div');
     meta.className = 'post-meta';

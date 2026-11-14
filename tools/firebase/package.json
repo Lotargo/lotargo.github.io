@@ -1,0 +1,13 @@
+{
+  "name": "lotargo-firebase-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --config ../../firebase.json --project demo-lotargo-blog --only auth,firestore \"node --test --test-concurrency=1 test/engagement-rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.3.0",
+    "firebase-tools": "15.36.0"
+  }
+}

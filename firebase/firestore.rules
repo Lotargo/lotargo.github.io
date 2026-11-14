@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validScope(scope) {
+      return scope == '_site' || scope.matches('[a-z0-9][a-z0-9-]{0,79}');
+    }
+
+    function statsPath(scope) {
+      return /databases/$(database)/documents/siteStats/$(scope);
+    }
+
+    function oldStats(scope) {
+      return exists(statsPath(scope)) ? get(statsPath(scope)).data : {'views': 0, 'likes': 0};
+    }
+
+    function visitPath(scope) {
+      return /databases/$(database)/documents/siteStats/$(scope)/visits/$(request.auth.uid);
+    }
+
+    function likePath(scope) {
+      return /databases/$(database)/documents/siteStats/$(scope)/likes/$(request.auth.uid);
+    }
+
+    function freshVisit(scope) {
+      return existsAfter(visitPath(scope))
+        && getAfter(visitPath(scope)).data.at == request.time
+        && (!exists(visitPath(scope))
+          || get(visitPath(scope)).data.at <= request.time - duration.value(30, 'm'));
+    }
+
+    function likeDelta(scope) {
+      return !exists(likePath(scope)) && existsAfter(likePath(scope)) ? 1
+        : (exists(likePath(scope)) && !existsAfter(likePath(scope)) ? -1 : 0);
+    }
+
+    function validStats(data) {
+      return data.keys().hasOnly(['views', 'likes', 'updatedAt'])
+        && data.views is int && data.views >= 0
+        && data.likes is int && data.likes >= 0
+        && data.updatedAt == request.time;
+    }
+
+    function validStatsChange(scope) {
+      let before = oldStats(scope);
+      let after = request.resource.data;
+      return validStats(after) && (
+        (after.views == before.views + 1 && after.likes == before.likes && freshVisit(scope))
+        || (scope != '_site' && after.views == before.views
+          && likeDelta(scope) != 0 && after.likes == before.likes + likeDelta(scope))
+      );
+    }
+
+    match /siteStats/{scope} {
+      allow get: if validScope(scope);
+      allow list: if request.query.limit <= 30;
+      allow create, update: if signedIn() && validScope(scope) && validStatsChange(scope);
+      allow delete: if false;
+
+      match /visits/{uid} {
+        allow get: if signedIn() && uid == request.auth.uid;
+        allow list, delete: if false;
+        allow create, update: if signedIn() && uid == request.auth.uid && validScope(scope)
+          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time
+          && freshVisit(scope)
+          && getAfter(statsPath(scope)).data.views == oldStats(scope).views + 1
+          && getAfter(statsPath(scope)).data.likes == oldStats(scope).likes
+          && getAfter(statsPath(scope)).data.updatedAt == request.time;
+      }
+
+      match /likes/{uid} {
+        allow get: if signedIn() && uid == request.auth.uid;
+        allow list, update: if false;
+        allow create: if signedIn() && uid == request.auth.uid
+          && validScope(scope) && scope != '_site'
+          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time
+          && getAfter(statsPath(scope)).data.likes == oldStats(scope).likes + 1
+          && getAfter(statsPath(scope)).data.views == oldStats(scope).views
+          && getAfter(statsPath(scope)).data.updatedAt == request.time;
+        allow delete: if signedIn() && uid == request.auth.uid
+          && validScope(scope) && scope != '_site'
+          && getAfter(statsPath(scope)).data.likes == oldStats(scope).likes - 1
+          && getAfter(statsPath(scope)).data.views == oldStats(scope).views
+          && getAfter(statsPath(scope)).data.updatedAt == request.time;
+      }
+    }
+
+    function commentPath(slug, id) {
+      return /databases/$(database)/documents/articleComments/$(slug)/entries/$(id);
+    }
+
+    function throttlePath() {
+      return /databases/$(database)/documents/commentLimits/$(request.auth.uid);
+    }
+
+    function commentCooldownPassed() {
+      return !exists(throttlePath())
+        || get(throttlePath()).data.at <= request.time - duration.value(60, 's');
+    }
+
+    match /articleComments/{slug}/entries/{id} {
+      allow get: if resource.data.status == 'approved'
+        || (signedIn() && resource.data.uid == request.auth.uid);
+      allow list: if request.query.limit <= 20 && (resource.data.status == 'approved'
+        || (signedIn() && resource.data.uid == request.auth.uid));
+      allow create: if signedIn() && validScope(slug) && slug != '_site'
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt', 'status'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 60
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 2000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && commentCooldownPassed()
+        && getAfter(throttlePath()).data.at == request.time
+        && getAfter(throttlePath()).data.slug == slug
+        && getAfter(throttlePath()).data.commentId == id;
+      // Moderation is performed by the project owner in Firebase Console.
+      allow update, delete: if false;
+    }
+
+    match /commentLimits/{uid} {
+      allow get: if signedIn() && uid == request.auth.uid;
+      allow list, delete: if false;
+      allow create, update: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['at', 'slug', 'commentId'])
+        && request.resource.data.at == request.time
+        && request.resource.data.slug is string && validScope(request.resource.data.slug)
+        && request.resource.data.commentId is string
+        && request.resource.data.commentId.matches('[A-Za-z0-9]{20}')
+        && commentCooldownPassed()
+        && !exists(commentPath(request.resource.data.slug, request.resource.data.commentId))
+        && getAfter(commentPath(request.resource.data.slug, request.resource.data.commentId)).data.uid == uid
+        && getAfter(commentPath(request.resource.data.slug, request.resource.data.commentId)).data.createdAt == request.time;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -8,7 +8,7 @@ Published site:
 https://lotargo.github.io
 ```
 
-The public runtime remains static-first: plain HTML, CSS, JavaScript, Markdown source copies, and ordinary binary assets served by GitHub Pages. No backend or client-side framework is required.
+The public pages remain static-first: plain HTML, CSS, JavaScript, Markdown source copies, and ordinary binary assets served by GitHub Pages. Article reading does not require a backend or client-side framework. Shared visitor statistics, likes, and guest comments use Firebase Spark through an optional browser module.
 
 The publishing toolchain can now take bilingual Markdown, metadata, and assets, generate deterministic article HTML, package the result, and install it through GitHub Actions.
 
@@ -282,6 +282,14 @@ Manual checklist:
 ```text
 docs/ADDING_BLOG_ARTICLES.md
 ```
+
+## Firebase Engagement
+
+The shared site script loads visits, per-article views, likes, and moderated guest comments from Firebase. Data belongs to the Firebase project and survives website deployments. Anonymous Authentication provides a browser session without a reader registration form.
+
+Configuration is in `assets/js/firebase-config.js`; rules and the comment index are in `firebase/`. The runtime is in `assets/js/engagement/`. `tools/firebase/` contains emulator checks; its GitHub Actions workflow only tests the demo project and does not deploy Firebase changes.
+
+Setup, metric definitions, moderation, free-plan limits, verification and remaining acceptance steps: [Firebase engagement](docs/FIREBASE_ENGAGEMENT.md).
 
 ## Image Galleries
 

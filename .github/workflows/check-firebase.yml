@@ -1,0 +1,57 @@
+name: Check Firebase engagement
+
+on:
+  push:
+    paths:
+      - 'assets/js/engagement/**'
+      - 'assets/js/firebase-config.js'
+      - 'assets/js/main.js'
+      - 'assets/js/blog-index.js'
+      - 'assets/css/engagement.css'
+      - 'firebase/**'
+      - 'firebase.json'
+      - 'tools/firebase/**'
+      - '.github/workflows/check-firebase.yml'
+  pull_request:
+    paths:
+      - 'assets/js/engagement/**'
+      - 'assets/js/firebase-config.js'
+      - 'assets/js/main.js'
+      - 'assets/js/blog-index.js'
+      - 'assets/css/engagement.css'
+      - 'firebase/**'
+      - 'firebase.json'
+      - 'tools/firebase/**'
+      - '.github/workflows/check-firebase.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tools/firebase/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --no-audit --no-fund
+        working-directory: tools/firebase
+      - run: npm test
+        working-directory: tools/firebase
+      - name: Check browser scripts
+        run: |
+          node --check assets/js/main.js
+          node --check assets/js/blog-index.js
+          node --check assets/js/firebase-config.js
+          node --check assets/js/engagement/ui.js
+          node --check assets/js/engagement/client.js
+          node --check assets/js/engagement/store.js

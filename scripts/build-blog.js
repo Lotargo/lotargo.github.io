@@ -328,23 +328,23 @@ function renderInline(source) {
 
 function pageShell({ titleEn, titleRu, body, description }) {
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="${escapeHtml(description)}" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#f4f1e8" />
   <title>${escapeHtml(titleEn)}</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
   <script>
     (function () {
       try {
-        var savedTheme = localStorage.getItem('lotargo-theme');
-        document.documentElement.dataset.theme = savedTheme || 'dark';
-      } catch (error) {
-        document.documentElement.dataset.theme = 'dark';
-      }
+        if (localStorage.getItem('lotargo-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#000000';
+        }
+      } catch {}
     })();
   </script>
 </head>
@@ -428,23 +428,23 @@ function renderIndex(posts) {
           </article>`).join('\n\n');
 
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Lotargo development blog: notes on AI systems, RAG architecture, runtime experiments, verification work, and site updates." />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#f4f1e8" />
   <title>Lotargo Blog</title>
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
   <link rel="stylesheet" href="../assets/css/styles.css" />
   <script>
     (function () {
       try {
-        var savedTheme = localStorage.getItem('lotargo-theme');
-        document.documentElement.dataset.theme = savedTheme || 'dark';
-      } catch (error) {
-        document.documentElement.dataset.theme = 'dark';
-      }
+        if (localStorage.getItem('lotargo-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#000000';
+        }
+      } catch {}
     })();
   </script>
 </head>
@@ -478,14 +478,13 @@ function renderIndex(posts) {
   <main id="top" class="blog-shell">
     <section class="blog-hero" aria-labelledby="blog-title">
       <div class="hero-kicker">
-        <span>05</span>
         <span data-i18n="blog-kicker">Development notes / architecture / releases</span>
       </div>
       <h1 id="blog-title" class="blog-title" data-i18n="blog-title">Lotargo Blog</h1>
       <p class="blog-intro" data-i18n="blog-intro">Notes about AI systems, RAG architecture, runtime experiments, verification work, and the decisions behind public project pages.</p>
     </section>
     <section id="posts" class="section blog-section" aria-labelledby="posts-title">
-      <div class="section-label" data-i18n="blog-posts-label">01 / posts</div>
+      <div class="section-label" data-i18n="blog-posts-label">Posts</div>
       <div class="section-body">
         <div class="section-heading-row">
           <div>

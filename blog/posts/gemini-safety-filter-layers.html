@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="A defensive technical note about input moderation, reasoning traces, final-output filters, and why LLM safety systems should not depend on a single layer." />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#f4f1e8" />
   <title>The Filter Matryoshka: Notes on Gemini Safety Layers · Lotargo Blog</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
@@ -35,11 +35,11 @@
   <script>
     (function () {
       try {
-        var savedTheme = localStorage.getItem('lotargo-theme');
-        document.documentElement.dataset.theme = savedTheme || 'dark';
-      } catch (error) {
-        document.documentElement.dataset.theme = 'dark';
-      }
+        if (localStorage.getItem('lotargo-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#000000';
+        }
+      } catch {}
     })();
   </script>
 </head>
@@ -76,9 +76,9 @@
 
       <figure class="post-figure post-figure-hero">
         <picture>
-          <source media="(max-width: 640px)" srcset="../assets/gemini-safety-filter-layers-mobile-v2.svg" />
-          <source media="(max-width: 1024px)" srcset="../assets/gemini-safety-filter-layers-tablet-v2.svg" />
-          <img src="../assets/gemini-safety-filter-layers.svg" alt="Diagram of input, reasoning, output, and moderation layers" />
+          <source media="(max-width: 640px)" srcset="../assets/gemini-safety-filter-layers-mobile-v2.svg?v=20261202-1" />
+          <source media="(max-width: 1024px)" srcset="../assets/gemini-safety-filter-layers-tablet-v2.svg?v=20261202-1" />
+          <img src="../assets/gemini-safety-filter-layers.svg?v=20261202-1" alt="Diagram of input, reasoning, output, and moderation layers" />
         </picture>
         <figcaption data-lang-content="en">A defensive diagram of the observed mismatch between prompt checks, reasoning traces, and final-output moderation.</figcaption>
         <figcaption data-lang-content="ru">Defensive-схема наблюдаемого рассинхрона между проверкой prompt-а, reasoning-трассой и модерацией финального ответа.</figcaption>

@@ -17,11 +17,13 @@ const counter = (scope, field) => `<span class="engagement-counter" data-engagem
 async function fixture() {
   const root = await mkdtemp(path.join(os.tmpdir(), 'lotargo-pages-test-'));
   await mkdir(path.join(root, 'assets/js'), { recursive: true });
+  await mkdir(path.join(root, 'assets/css'), { recursive: true });
   await mkdir(path.join(root, 'blog/posts'), { recursive: true });
   await mkdir(path.join(root, 'tools/private'), { recursive: true });
   await writeFile(path.join(root, 'assets/js/firebase-config.js'), `window.LOTARGO_FIREBASE = { enabled:true, firebaseConfig:{projectId:'${projectId}'}, allowedHosts:['lotargo.github.io'] };`);
   await writeFile(path.join(root, 'assets/js/blog-posts.js'), 'window.BLOG_POSTS = [{slug:"example-post"}];');
-  await writeFile(path.join(root, 'index.html'), `<script src="./assets/js/firebase-config.js?v=old"></script>${counter('_site', 'views')}`);
+  await writeFile(path.join(root, 'assets/css/styles.css'), 'body { color: black; }');
+  await writeFile(path.join(root, 'index.html'), `<link rel="stylesheet" href="./assets/css/styles.css"><script src="./assets/js/firebase-config.js?v=old"></script>${counter('_site', 'views')}`);
   await writeFile(path.join(root, 'blog/posts/example-post.html'), counter('example-post', 'views') + counter('example-post', 'likes'));
   await writeFile(path.join(root, 'gha-creds-private.json'), 'PRIVATE_CREDENTIAL_SENTINEL');
   await writeFile(path.join(root, 'tools/private/key.json'), 'PRIVATE_TOOL_SENTINEL');
@@ -38,6 +40,7 @@ test('publication contains numeric first-paint counters and no workspace credent
     const html = await readFile(path.join(result.outputDir, 'index.html'), 'utf8');
     assert.match(html, /data-state="snapshot">42<\/span>/);
     assert.match(html, /firebase-config\.js\?v=[a-f0-9]{16}/);
+    assert.match(html, /styles\.css\?v=[a-f0-9]{16}/);
     assert.equal(await readFile(path.join(root, 'index.html'), 'utf8'), before, 'source files stay unchanged');
     const article = await readFile(path.join(result.outputDir, 'blog/posts/example-post.html'), 'utf8');
     assert.doesNotMatch(article, /−/);

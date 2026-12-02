@@ -7,7 +7,6 @@
 window.PORTFOLIO_PROJECTS = [
   {
     "title": "Agentic Circuit",
-    "index": "01",
     "category": "AGENTIC",
     "status": {
       "en": "Active open-source agent runtime",
@@ -28,7 +27,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "Sonata AI",
-    "index": "02",
     "category": "AI",
     "status": {
       "en": "Research platform / public technical dossier",
@@ -52,7 +50,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "memory_plugin",
-    "index": "03",
     "category": "RAG",
     "status": {
       "en": "Open source / local tools for AI coding agents",
@@ -73,7 +70,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "3D Face Reconstruction",
-    "index": "04",
     "category": "3D",
     "status": {
       "en": "R&D prototype / browser 3D demo",
@@ -94,7 +90,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "Nexus API Balancer",
-    "index": "05",
     "category": "INFRA",
     "status": {
       "en": "Infrastructure project",
@@ -115,7 +110,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "Academic Pipeline Engine",
-    "index": "06",
     "category": "AGENTIC",
     "status": {
       "en": "Local agentic workspace",
@@ -136,7 +130,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "CSS-Server",
-    "index": "07",
     "category": "RUNTIME",
     "status": {
       "en": "Browser runtime experiment",
@@ -157,7 +150,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "ComfyUI Meta Viewer",
-    "index": "08",
     "category": "UI",
     "status": {
       "en": "Local tool",
@@ -178,7 +170,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "Necromancer",
-    "index": "09",
     "category": "AI",
     "status": {
       "en": "Experimental application",
@@ -199,7 +190,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "Verification Lab",
-    "index": "10",
     "category": "VERIFY",
     "status": {
       "en": "Reproducibility lab",
@@ -223,7 +213,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "Search Routers",
-    "index": "11",
     "category": "RUNTIME",
     "status": {
       "en": "Proof of concept",
@@ -247,7 +236,6 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "title": "The Living Bunker",
-    "index": "12",
     "category": "AGENTIC",
     "status": {
       "en": "Active prototype",

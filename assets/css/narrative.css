@@ -152,10 +152,6 @@ body {
   align-self: start;
 }
 
-.panel-line {
-  grid-template-columns: 58px 1fr;
-}
-
 .panel-line p strong {
   display: block;
   margin-bottom: 8px;
@@ -262,10 +258,6 @@ body {
   .projects-section #projects-title {
     font-size: clamp(32px, 10.6vw, 50px);
     line-height: 1.06;
-  }
-
-  .panel-line {
-    grid-template-columns: 1fr;
   }
 }
 

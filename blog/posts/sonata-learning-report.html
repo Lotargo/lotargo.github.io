@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,7 +18,7 @@
   <meta name="twitter:title" content="Sonata: A Neural Engine Built from Scratch in Free Pascal and CUDA" />
   <meta name="twitter:description" content="A neural engine, layers and training implemented from scratch in Free Pascal/CUDA, with self-trained models. Implementation and weight provenance, results and verification." />
   <meta name="twitter:image" content="https://lotargo.github.io/blog/assets/sonata-learning-report/architecture-preview.jpg" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#f4f1e8" />
   <title>Sonata: A Neural Engine Built from Scratch in Free Pascal and CUDA · Lotargo Blog</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
@@ -27,15 +27,16 @@
   <script>
     (function () {
       try {
-        document.documentElement.dataset.theme = localStorage.getItem('lotargo-theme') || 'dark';
+        if (localStorage.getItem('lotargo-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#000000';
+        }
         var requestedLanguage = new URLSearchParams(window.location.search).get('lang');
         if (requestedLanguage === 'ru' || requestedLanguage === 'en') {
           localStorage.setItem('lotargo-lang', requestedLanguage);
           document.documentElement.lang = requestedLanguage;
         }
-      } catch (error) {
-        document.documentElement.dataset.theme = 'dark';
-      }
+      } catch {}
     })();
   </script>
 </head>

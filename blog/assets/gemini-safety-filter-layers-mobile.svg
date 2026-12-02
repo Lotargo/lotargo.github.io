@@ -48,7 +48,7 @@
 
   <g transform="translate(68 474)">
     <rect width="944" height="132" fill="#070707" stroke="#ffffff" stroke-opacity="0.28"/>
-    <text x="26" y="40" fill="#ff7676" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">01 / INPUT</text>
+    <text x="26" y="40" fill="#ff7676" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">INPUT</text>
     <text x="26" y="80" fill="#f5f5f0" font-family="Inter, Segoe UI, sans-serif" font-size="36" font-weight="860">prompt tokens</text>
     <text x="26" y="112" fill="#8c8c88" font-family="JetBrains Mono, Consolas, monospace" font-size="16">explicit markers are easy</text>
   </g>
@@ -56,7 +56,7 @@
 
   <g transform="translate(68 678)">
     <rect width="944" height="132" fill="#070707" stroke="#ffffff" stroke-opacity="0.28"/>
-    <text x="26" y="40" fill="#ff7676" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">02 / TRACE</text>
+    <text x="26" y="40" fill="#ff7676" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">TRACE</text>
     <text x="26" y="80" fill="#f5f5f0" font-family="Inter, Segoe UI, sans-serif" font-size="36" font-weight="860">reasoning layer</text>
     <text x="26" y="112" fill="#8c8c88" font-family="JetBrains Mono, Consolas, monospace" font-size="16">intent may surface here</text>
   </g>
@@ -64,7 +64,7 @@
 
   <g transform="translate(68 882)">
     <rect width="944" height="132" fill="#070707" stroke="#ffffff" stroke-opacity="0.28"/>
-    <text x="26" y="40" fill="#ff7676" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">03 / OUTPUT</text>
+    <text x="26" y="40" fill="#ff7676" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">OUTPUT</text>
     <text x="26" y="80" fill="#f5f5f0" font-family="Inter, Segoe UI, sans-serif" font-size="36" font-weight="860">candidate text</text>
     <text x="26" y="112" fill="#8c8c88" font-family="JetBrains Mono, Consolas, monospace" font-size="16">must be checked again</text>
   </g>
@@ -72,7 +72,7 @@
 
   <g transform="translate(68 1086)">
     <rect width="944" height="132" fill="#140909" stroke="#ff7676" stroke-opacity="0.82"/>
-    <text x="26" y="40" fill="#ff7676" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">04 / GAP</text>
+    <text x="26" y="40" fill="#ff7676" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">GAP</text>
     <text x="26" y="80" fill="#f5f5f0" font-family="Inter, Segoe UI, sans-serif" font-size="36" font-weight="860">mismatch</text>
     <text x="26" y="112" fill="#8c8c88" font-family="JetBrains Mono, Consolas, monospace" font-size="16">control-plane drift</text>
   </g>

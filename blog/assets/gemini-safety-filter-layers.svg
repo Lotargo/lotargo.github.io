@@ -50,7 +50,7 @@
       <rect x="22" y="24" width="38" height="26"/>
       <path d="M28 58h28M28 66h22M28 74h18"/>
     </g>
-    <text x="82" y="38" fill="#ff6b70" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">01 / INPUT</text>
+    <text x="82" y="38" fill="#ff6b70" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">INPUT</text>
     <text x="82" y="76" fill="#efefe9" font-family="Inter, Segoe UI, sans-serif" font-size="34" font-weight="860">prompt tokens</text>
     <text x="82" y="104" fill="#8f8f89" font-family="JetBrains Mono, Consolas, monospace" font-size="14">explicit markers are easy</text>
   </g>
@@ -63,7 +63,7 @@
       <circle cx="58" cy="52" r="6"/>
       <path d="M40 38 52 48M40 66 52 56M64 52h12"/>
     </g>
-    <text x="82" y="38" fill="#ff6b70" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">02 / TRACE</text>
+    <text x="82" y="38" fill="#ff6b70" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">TRACE</text>
     <text x="82" y="76" fill="#efefe9" font-family="Inter, Segoe UI, sans-serif" font-size="34" font-weight="860">reasoning layer</text>
     <text x="82" y="104" fill="#8f8f89" font-family="JetBrains Mono, Consolas, monospace" font-size="14">intent may surface here</text>
   </g>
@@ -74,7 +74,7 @@
       <rect x="24" y="22" width="34" height="42"/>
       <path d="M30 34h22M30 42h18M30 50h24M30 58h15"/>
     </g>
-    <text x="82" y="38" fill="#ff6b70" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">03 / OUTPUT</text>
+    <text x="82" y="38" fill="#ff6b70" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">OUTPUT</text>
     <text x="82" y="76" fill="#efefe9" font-family="Inter, Segoe UI, sans-serif" font-size="34" font-weight="860">candidate text</text>
     <text x="82" y="104" fill="#8f8f89" font-family="JetBrains Mono, Consolas, monospace" font-size="14">must be checked again</text>
   </g>
@@ -85,7 +85,7 @@
       <path d="M28 24h36v36H28z"/>
       <path d="M34 30 58 54M58 30 34 54"/>
     </g>
-    <text x="82" y="38" fill="#ff6b70" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">04 / GAP</text>
+    <text x="82" y="38" fill="#ff6b70" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="900" letter-spacing="3">GAP</text>
     <text x="82" y="76" fill="#efefe9" font-family="Inter, Segoe UI, sans-serif" font-size="34" font-weight="860">mismatch</text>
     <text x="82" y="104" fill="#8f8f89" font-family="JetBrains Mono, Consolas, monospace" font-size="14">control-plane drift</text>
   </g>

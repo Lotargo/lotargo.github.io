@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Projects by Oleg Boiko / Lotargo: practical AI systems, RAG and retrieval infrastructure, experimental runtimes, developer tools, and research prototypes." />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#f4f1e8" />
   <meta property="og:title" content="Oleg Boiko / Lotargo — Projects & Experiments" />
   <meta property="og:description" content="Practical AI systems, experimental runtimes, retrieval infrastructure, developer tools, and projects grown from technical curiosity." />
   <meta property="og:type" content="website" />
@@ -21,12 +21,11 @@
   <script>
     (function () {
       try {
-        var savedTheme = localStorage.getItem('lotargo-theme');
-        var theme = savedTheme || 'dark';
-        document.documentElement.dataset.theme = theme;
-      } catch (error) {
-        document.documentElement.dataset.theme = 'dark';
-      }
+        if (localStorage.getItem('lotargo-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#000000';
+        }
+      } catch {}
     })();
   </script>
 </head>
@@ -143,40 +142,28 @@
 
         <div class="capabilities" aria-label="Capabilities" data-i18n-aria="capabilities-aria">
           <article class="cap-card">
-            <div class="cap-index">
-              <span class="cap-num">01</span>
-              <span class="cap-tag" data-i18n="cap-rag-span">RAG</span>
-            </div>
+            <span class="cap-tag" data-i18n="cap-rag-span">RAG</span>
             <div class="cap-content">
               <h3 data-i18n="cap-rag-title">Search and knowledge</h3>
               <p data-i18n="cap-rag-desc">When ordinary search stops being enough, the problem becomes not only the data itself, but how a system understands its relationships, origin, and context. RAG, vector search, indexing, metadata, and document processing become parts of one mechanism rather than goals of their own.</p>
             </div>
           </article>
           <article class="cap-card">
-            <div class="cap-index">
-              <span class="cap-num">02</span>
-              <span class="cap-tag" data-i18n="cap-ai-span">SYS</span>
-            </div>
+            <span class="cap-tag" data-i18n="cap-ai-span">SYS</span>
             <div class="cap-content">
               <h3 data-i18n="cap-ai-title">Infrastructure and runtimes</h3>
               <p data-i18n="cap-ai-desc">Sometimes the hardest problem is not inside the model at all, but around it: routing, state, service boundaries, call cost, local execution, or performance. Those are the moments when it becomes useful to go below familiar abstractions and see what the system truly needs.</p>
             </div>
           </article>
           <article class="cap-card">
-            <div class="cap-index">
-              <span class="cap-num">03</span>
-              <span class="cap-tag" data-i18n="cap-lab-span">LAB</span>
-            </div>
+            <span class="cap-tag" data-i18n="cap-lab-span">LAB</span>
             <div class="cap-content">
               <h3 data-i18n="cap-lab-title">Testing and experiments</h3>
               <p data-i18n="cap-lab-desc">A good idea does not stop being an experiment just because it worked once. That is why implementations are followed by tests, reproducible scenarios, benchmarks, and deliberate attempts to find the conditions under which everything breaks.</p>
             </div>
           </article>
           <article class="cap-card">
-            <div class="cap-index">
-              <span class="cap-num">04</span>
-              <span class="cap-tag" data-i18n="cap-ui-span">UI</span>
-            </div>
+            <span class="cap-tag" data-i18n="cap-ui-span">UI</span>
             <div class="cap-content">
               <h3 data-i18n="cap-ui-title">Interfaces</h3>
               <p data-i18n="cap-ui-desc">Even the most complicated system eventually meets a person. At that point architecture has to become a clear interface: a gallery, dashboard, local tool, demo, or simply a page that does not require reading the documentation first.</p>
@@ -196,7 +183,7 @@
               Finished tools, research systems, and small experiments live side by side here. They started for different reasons and solve very different problems, but each of them once began with one simple question: “will this work?”
             </p>
           </div>
-          <div class="filter-bar" role="list" aria-label="Project filters" data-js="filters" data-i18n-aria="filters-aria"></div>
+          <div class="filter-bar" role="group" aria-label="Project filters" data-js="filters" data-i18n-aria="filters-aria"></div>
         </div>
 
         <div class="project-grid" data-js="project-grid"></div>
@@ -215,19 +202,15 @@
 
         <div class="evidence-panel">
           <div class="panel-line">
-            <span>01</span>
             <p data-i18n-html="evidence-p1"><strong>Show what actually works.</strong> Project status and the boundaries of the current implementation should be clear without having to read between the lines.</p>
           </div>
           <div class="panel-line">
-            <span>02</span>
             <p data-i18n-html="evidence-p2"><strong>Do not hide the limits.</strong> Every experiment has conditions where it stops working. That can be just as useful as a successful result.</p>
           </div>
           <div class="panel-line">
-            <span>03</span>
             <p data-i18n-html="evidence-p3"><strong>Explain the architecture when it matters.</strong> Sometimes one diagram or technical note says more about a system than ten polished screenshots.</p>
           </div>
           <div class="panel-line">
-            <span>04</span>
             <p data-i18n-html="evidence-p4"><strong>Test ideas in practice.</strong> If a result depends on performance, accuracy, or reproducibility, it is better to measure it than describe it with adjectives.</p>
           </div>
         </div>

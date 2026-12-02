@@ -187,16 +187,26 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
   await mkdir(path.join(outputDir, 'assets/data'), { recursive: true });
   await writeFile(path.join(outputDir, SNAPSHOT_PATH), payload + '\n');
   const assetVersions = new Map();
-  for (const asset of ['firebase-config', 'engagement-shell', 'main', 'blog-index']) {
+  for (const asset of [
+    'assets/css/styles.css',
+    'assets/css/narrative.css',
+    'assets/js/firebase-config.js',
+    'assets/js/engagement-shell.js',
+    'assets/js/main.js',
+    'assets/js/projects.js',
+    'assets/js/blog-index.js'
+  ]) {
     try {
-      const content = await readFile(path.join(outputDir, `assets/js/${asset}.js`));
+      const content = await readFile(path.join(outputDir, asset));
       assetVersions.set(asset, createHash('sha256').update(content).digest('hex').slice(0, 16));
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   for (const file of await htmlFiles(outputDir)) {
     let html = renderCounterValues(await readFile(file, 'utf8'), current);
-    html = html.replace(/(assets\/js\/(firebase-config|engagement-shell|main|blog-index)\.js)(?:\?[^"']*)?/g,
-      (match, assetPath, name) => `${assetPath}?v=${assetVersions.get(name)}`);
+    html = html.replace(/(assets\/(?:css|js)\/[a-z-]+\.(?:css|js))(?:\?[^"']*)?/g, (match, assetPath) => {
+      const assetVersion = assetVersions.get(assetPath);
+      return assetVersion ? `${assetPath}?v=${assetVersion}` : match;
+    });
     await writeFile(file, html);
   }
   return { deploy: true, source, snapshot: current, version, outputDir };

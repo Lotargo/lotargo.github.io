@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="A public concept note about Visual Novel: an AI-powered game combining free dialogue, persistent memory, dynamic scenes, ComfyUI generation, adaptive music, and local or cloud inference." />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#f4f1e8" />
   <title>Visual Novel: Starting an AI Game That Breaks the Fourth Wall · Lotargo Blog</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
@@ -12,11 +12,11 @@
   <script>
     (function () {
       try {
-        var savedTheme = localStorage.getItem('lotargo-theme');
-        document.documentElement.dataset.theme = savedTheme || 'dark';
-      } catch (error) {
-        document.documentElement.dataset.theme = 'dark';
-      }
+        if (localStorage.getItem('lotargo-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#000000';
+        }
+      } catch {}
     })();
   </script>
 </head>

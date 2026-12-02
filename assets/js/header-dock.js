@@ -263,11 +263,11 @@ export function mountHeaderDock(header, { menuLabel, closeNotifications }) {
       gesture.viewport = viewportSize();
       gesture.dragging = true;
       header.setPointerCapture(event.pointerId);
-      if (!gesture.touch) window.getSelection()?.removeAllRanges();
+      window.getSelection()?.removeAllRanges();
     }
 
     updateDrag({ x: event.clientX, y: event.clientY });
-    if (!gesture.touch) event.preventDefault();
+    event.preventDefault();
   }
 
   function finishPointer(commit, event) {
@@ -380,7 +380,7 @@ export function mountHeaderDock(header, { menuLabel, closeNotifications }) {
     if (gesture) event.preventDefault();
   });
   header.addEventListener('contextmenu', (event) => {
-    if (gesture?.dragging || (gesture?.touch && !event.target.closest('a, button'))) event.preventDefault();
+    if (gesture?.dragging || gesture?.touch) event.preventDefault();
   });
   window.addEventListener('click', (event) => {
     if (event.detail === 0 || event.timeStamp > suppressClickUntil) return;

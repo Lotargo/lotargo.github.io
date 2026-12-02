@@ -686,7 +686,7 @@
 
   const siteHeader = document.querySelector('[data-js="header"]');
   if (siteHeader && mainScriptUrl) {
-    import(new URL('header-dock.js?v=20261202-2', mainScriptUrl).href)
+    import(new URL('header-dock.js?v=20261202-3', mainScriptUrl).href)
       .then(({ mountHeaderDock }) => mountHeaderDock(siteHeader, {
         menuLabel: TRANSLATIONS[currentLang]["nav-menu"],
         closeNotifications: closeNotificationPanel

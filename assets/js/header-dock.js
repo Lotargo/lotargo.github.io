@@ -25,6 +25,27 @@ function nearbyEdge({ x, y }, { width, height }, previousEdge) {
   return closest <= edgeZone ? edges[distances.indexOf(closest)] : null;
 }
 
+function touchSwipeEdge({ x, y }, drag) {
+  const dx = x - drag.x;
+  const dy = y - drag.y;
+  const horizontal = Math.abs(dx) > Math.abs(dy);
+  const along = horizontal ? dx : dy;
+  const across = horizontal ? dy : dx;
+  if (Math.abs(along) < 28) return null;
+
+  const towardStart = along < 0;
+  const next = horizontal ? (towardStart ? 'left' : 'right') : (towardStart ? 'top' : 'bottom');
+  const alreadySelected = drag.candidate === next;
+  if (Math.abs(across) > Math.abs(along) * (alreadySelected ? 1 : 0.8)) return null;
+
+  // Let a deliberate swipe reach the destination from inside the screen, even near a corner.
+  const axisSize = horizontal ? drag.viewport.width : drag.viewport.height;
+  const position = horizontal ? x : y;
+  const distance = towardStart ? position : axisSize - position;
+  const zone = Math.min(144, axisSize * 0.36);
+  return distance <= zone + (alreadySelected ? 12 : 0) ? next : null;
+}
+
 function grabPoint(rect, { x, y }, edge) {
   const horizontal = (x - rect.left) / rect.width;
   const vertical = (y - rect.top) / rect.height;
@@ -146,7 +167,8 @@ export function mountHeaderDock(header, { menuLabel, closeNotifications }) {
 
   function updateDrag(point) {
     const drag = gesture;
-    const candidate = nearbyEdge(point, drag.viewport, drag.candidate);
+    const swipeEdge = drag.touch ? touchSwipeEdge(point, drag) : null;
+    const candidate = swipeEdge || nearbyEdge(point, drag.viewport, drag.candidate);
     const floatingEdge = candidate || edge;
     const movedDock = !drag.dock || drag.floatingEdge !== floatingEdge;
     const wasMagnetic = drag.magnetic;
@@ -222,6 +244,7 @@ export function mountHeaderDock(header, { menuLabel, closeNotifications }) {
       start: header.getBoundingClientRect(),
       time: event.timeStamp,
       tap: recoverTap ? event.target.closest('a, button') : null,
+      leftStart: false,
       dragging: false
     };
   }

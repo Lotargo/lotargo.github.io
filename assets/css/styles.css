@@ -776,6 +776,12 @@ html[data-header-edge="left"] body { padding-left: var(--dock-space); }
   justify-items: center;
 }
 
+@media (any-pointer: coarse) {
+  .site-header[data-docked][data-compact]:is([data-dock-edge="left"], [data-dock-edge="right"]) .header-menu-toggle {
+    place-self: stretch;
+  }
+}
+
 .site-header[data-docked][data-compact]:is([data-dock-edge="left"], [data-dock-edge="right"]) .header-panel { translate: 0 -50%; }
 .site-header[data-docked][data-dock-edge="left"][data-compact] .header-panel { inset: 50% auto auto calc(100% + 8px); }
 .site-header[data-docked][data-dock-edge="right"][data-compact] .header-panel { inset: 50% calc(100% + 8px) auto auto; }

@@ -189,12 +189,14 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
   const assetVersions = new Map();
   for (const asset of [
     'assets/css/styles.css',
-    'assets/css/narrative.css',
+    'assets/css/image-viewer.css',
     'assets/js/firebase-config.js',
     'assets/js/engagement-shell.js',
+    'assets/js/site-preferences.js',
     'assets/js/main.js',
     'assets/js/projects.js',
-    'assets/js/blog-index.js'
+    'assets/js/blog-index.js',
+    'assets/js/blog-post.js'
   ]) {
     try {
       const content = await readFile(path.join(outputDir, asset));

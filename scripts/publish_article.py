@@ -52,8 +52,10 @@ def read_raw_manifest(bundle_root: Path) -> dict:
     return value
 
 
-def validate_telegram_editions(bundle_root: Path) -> None:
+def validate_telegram_editions(bundle_root: Path, *, verbose: bool = True) -> None:
     editions = validate_bundle_telegram_editions(bundle_root)
+    if not verbose:
+        return
     for edition in editions:
         print(
             "Valid Telegram edition: "
@@ -62,7 +64,7 @@ def validate_telegram_editions(bundle_root: Path) -> None:
         )
 
 
-def prepare_bundle(bundle_root: Path, force: bool = False) -> Path:
+def prepare_bundle(bundle_root: Path, force: bool = False, *, verbose: bool = True) -> Path:
     raw = read_raw_manifest(bundle_root)
     html_value = raw.get("html", "article.html")
     if not isinstance(html_value, str) or not html_value:
@@ -71,7 +73,7 @@ def prepare_bundle(bundle_root: Path, force: bool = False) -> Path:
     should_render = force or "render" in raw or not html_path.is_file()
     if should_render:
         html_path = render_bundle(bundle_root)
-    validate_telegram_editions(bundle_root)
+    validate_telegram_editions(bundle_root, verbose=verbose)
     return html_path
 
 

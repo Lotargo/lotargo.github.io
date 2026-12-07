@@ -88,6 +88,8 @@ The renderer uses the pinned Python-Markdown package with its maintained extensi
 
 ## Article Bundle Standard
 
+Use the [Blog Publishing CLI and MCP](docs/BLOG_PUBLISHING_MCP.md) to preview bundles, publish articles with assets, and send Rich Messages to the Telegram channel.
+
 A complete article can be transported as:
 
 ```text

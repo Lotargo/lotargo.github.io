@@ -2,6 +2,7 @@ node_modules/
 .firebase/
 *-debug.log
 __pycache__/
+.venv-publishing/
 *.pyc
 firebase-emulator-data/
 .pages-build/

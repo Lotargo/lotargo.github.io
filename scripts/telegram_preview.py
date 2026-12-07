@@ -22,6 +22,7 @@ DEFAULT_SOURCES = {
 PRESENTATION_LIMITS = {
     "link-preview": (PROJECT_TEXT_LIMIT, TELEGRAM_TEXT_HARD_LIMIT),
     "photo-caption": (PROJECT_CAPTION_LIMIT, TELEGRAM_CAPTION_HARD_LIMIT),
+    "rich-html": (PROJECT_TEXT_LIMIT, PROJECT_TEXT_LIMIT),
 }
 LANGUAGE_RE = re.compile(r"^[a-z]{2}(?:-[A-Z]{2})?$")
 FRONTMATTER_RE = re.compile(r"\A---\s*\n.*?\n---\s*(?:\n|\Z)", re.DOTALL)

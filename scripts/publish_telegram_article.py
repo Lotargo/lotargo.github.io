@@ -28,6 +28,7 @@ from scripts import publish_telegram as legacy
 from scripts.telegram_preview import (
     PROJECT_CAPTION_LIMIT,
     PROJECT_TEXT_LIMIT,
+    PRESENTATION_LIMITS,
     markdown_to_visible_text,
 )
 
@@ -36,7 +37,7 @@ TG_SOURCE_CANDIDATES = (
     "{slug}.telegram.ru.md",
     "{slug}.ru.tg.md",
 )
-PRESENTATIONS = {"link-preview", "photo-caption"}
+PRESENTATIONS = PRESENTATION_LIMITS.keys()
 FRONTMATTER_RE = re.compile(r"\A---\s*\n.*?\n---\s*(?:\n|\Z)", re.DOTALL)
 IMAGE_LINE_RE = re.compile(r"^\s*!\[[^\]]*\]\([^)]*\)\s*$")
 FENCE_RE = re.compile(r"^\s*```")
@@ -66,6 +67,7 @@ class TelegramArticle:
     message_html: str
     visible_characters: int
     source_hash: str
+    enabled: bool = True
 
 
 def fail(message: str) -> "NoReturn":
@@ -110,7 +112,7 @@ def inline_markdown_to_html(value: str) -> str:
     return value
 
 
-def markdown_to_telegram_html(markdown: str) -> str:
+def markdown_to_telegram_html(markdown: str, *, rich: bool = False) -> str:
     """Render a compact Markdown subset into one valid Telegram HTML message."""
 
     source = FRONTMATTER_RE.sub(
@@ -151,7 +153,8 @@ def markdown_to_telegram_html(markdown: str) -> str:
 
         heading = HEADING_RE.match(raw_line)
         if heading:
-            output.append(f"<b>{inline_markdown_to_html(heading.group(2))}</b>")
+            tag = f"h{len(heading.group(1))}" if rich else "b"
+            output.append(f"<{tag}>{inline_markdown_to_html(heading.group(2))}</{tag}>")
             continue
 
         quote = BLOCKQUOTE_RE.match(raw_line)
@@ -163,17 +166,18 @@ def markdown_to_telegram_html(markdown: str) -> str:
 
         bullet = BULLET_RE.match(raw_line)
         if bullet:
-            output.append(f"• {inline_markdown_to_html(bullet.group(1))}")
+            line = f"• {inline_markdown_to_html(bullet.group(1))}"
+            output.append(f"<p>{line}</p>" if rich else line)
             continue
 
         ordered = ORDERED_RE.match(raw_line)
         if ordered:
-            output.append(
-                f"{ordered.group(1)}. {inline_markdown_to_html(ordered.group(2))}"
-            )
+            line = f"{ordered.group(1)}. {inline_markdown_to_html(ordered.group(2))}"
+            output.append(f"<p>{line}</p>" if rich else line)
             continue
 
-        output.append(inline_markdown_to_html(stripped))
+        line = inline_markdown_to_html(stripped)
+        output.append(f"<p>{line}</p>" if rich else line)
 
     if in_fence:
         output.append(
@@ -302,6 +306,9 @@ def load_article(root: Path, manifest_path: Path, site_url: str) -> TelegramArti
     default_cover = legacy.resolve_cover_path(root, slug, markdown_path)
     telegram_path = resolve_telegram_path(root, slug)
     config = telegram_config(manifest)
+    enabled = config.get("enabled", True)
+    if not isinstance(enabled, bool):
+        fail("distribution.telegram.ru.enabled must be true or false")
 
     configured_presentation = config.get("presentation")
     if configured_presentation is not None and configured_presentation not in PRESENTATIONS:
@@ -318,12 +325,18 @@ def load_article(root: Path, manifest_path: Path, site_url: str) -> TelegramArti
         presentation = configured_presentation or "link-preview"
         cover_path = (
             resolve_configured_cover(root, slug, config, default_cover)
-            if presentation == "photo-caption"
+            if presentation in ("photo-caption", "rich-html")
             or config.get("cover") not in (None, False, "auto")
             else None
         )
         if presentation == "photo-caption" and cover_path is None:
             fail("photo-caption presentation requires a Telegram cover")
+        if presentation == "rich-html":
+            telegram_source = (
+                f"<h1>{html.escape(title)}</h1>\n"
+                f"<p>{html.escape(description)}</p>\n"
+                f"<footer>{html.escape(date)}</footer>"
+            )
         return TelegramArticle(
             slug=slug,
             date=date,
@@ -343,6 +356,7 @@ def load_article(root: Path, manifest_path: Path, site_url: str) -> TelegramArti
                 presentation,
                 cover_path,
             ),
+            enabled=enabled,
         )
 
     telegram_markdown = telegram_path.read_text(encoding="utf-8")
@@ -350,7 +364,7 @@ def load_article(root: Path, manifest_path: Path, site_url: str) -> TelegramArti
     presentation = configured_presentation or "link-preview"
     cover_path = (
         resolve_configured_cover(root, slug, config, default_cover)
-        if presentation == "photo-caption"
+        if presentation in ("photo-caption", "rich-html")
         or config.get("cover") not in (None, False, "auto")
         else None
     )
@@ -368,7 +382,9 @@ def load_article(root: Path, manifest_path: Path, site_url: str) -> TelegramArti
             f"{visible_characters} characters, limit is {project_limit}"
         )
 
-    message_html = markdown_to_telegram_html(telegram_markdown)
+    message_html = markdown_to_telegram_html(
+        telegram_markdown, rich=presentation == "rich-html"
+    )
     if not message_html:
         fail(f"Telegram edition is empty after rendering: {telegram_path}")
 
@@ -391,6 +407,7 @@ def load_article(root: Path, manifest_path: Path, site_url: str) -> TelegramArti
             presentation,
             cover_path,
         ),
+        enabled=enabled,
     )
 
 
@@ -427,11 +444,56 @@ def text_payload(chat_id: str, article: TelegramArticle) -> dict[str, Any]:
     }
 
 
+def rich_article_payload(article: TelegramArticle) -> dict[str, Any]:
+    body = article.message_html
+    payload: dict[str, Any] = {}
+    if article.cover_path is not None:
+        body = '<figure><img src="tg://photo?id=cover"/></figure>\n' + body
+        payload["media"] = [
+            {"id": "cover", "media": {"type": "photo", "media": "attach://cover"}}
+        ]
+    url = html.escape(article.article_url, quote=True)
+    payload["html"] = (
+        f'{body}\n<tg-button-row><tg-button type="url" url="{url}" '
+        'style="primary">Полная версия в блоге</tg-button></tg-button-row>'
+    )
+    return payload
+
+
+def send_rich_article(
+    token: str,
+    chat_id: str,
+    article: TelegramArticle,
+    message_id: int | None = None,
+) -> dict[str, Any]:
+    method = "sendRichMessage" if message_id is None else "editMessageText"
+    fields: dict[str, Any] = {"chat_id": chat_id, "rich_message": rich_article_payload(article)}
+    if message_id is not None:
+        fields["message_id"] = message_id
+    if article.cover_path is None:
+        return legacy.telegram_request_json(token, method, fields)
+
+    form = {
+        key: value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+        for key, value in fields.items()
+    }
+    body, boundary = legacy.encode_multipart(form, "cover", article.cover_path)
+    request = urllib.request.Request(
+        f"https://api.telegram.org/bot{token}/{method}",
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    return legacy.read_telegram_response(request, method)
+
+
 def publish_article(
     token: str,
     chat_id: str,
     article: TelegramArticle,
 ) -> dict[str, Any]:
+    if article.presentation == "rich-html":
+        return send_rich_article(token, chat_id, article)
     if article.presentation == "photo-caption":
         if article.cover_path is None:
             fail("photo-caption publication has no cover")
@@ -564,6 +626,10 @@ def publication_action(
     if existing.get("source_hash") == article.source_hash:
         return "skip"
     old_presentation = existing.get("presentation", "link-preview")
+    if old_presentation != article.presentation and "rich-html" in (
+        old_presentation, article.presentation
+    ):
+        fail("Changing an existing Telegram post to or from rich-html requires --force")
     if old_presentation == "photo-caption" and article.presentation == "link-preview":
         return "replace"
     return "edit"
@@ -583,6 +649,8 @@ def edit_existing_article(
     existing: dict[str, Any],
 ) -> dict[str, Any]:
     message_id = existing_message_id(existing)
+    if article.presentation == "rich-html":
+        return send_rich_article(token, chat_id, article, message_id)
     if article.presentation == "photo-caption":
         return edit_photo_article(token, chat_id, message_id, article)
     return edit_text_article(token, chat_id, message_id, article)
@@ -637,6 +705,10 @@ def publish_articles(
 
     for manifest_path in manifests:
         article = load_article(root, manifest_path, site_url)
+        if not article.enabled:
+            counters["skip"] += 1
+            print(f"Skipping {article.slug}: Telegram publication is disabled")
+            continue
         existing = state["posts"].get(article.slug)
         action = publication_action(existing, article, force)
 
@@ -650,7 +722,12 @@ def publish_articles(
         print(f"Cover: {article.cover_path or '<link preview>'}")
         print(f"Action: {action}")
         print("Message preview:")
-        print(article.message_html)
+        preview = (
+            rich_article_payload(article)["html"]
+            if article.presentation == "rich-html"
+            else article.message_html
+        )
+        print(preview)
 
         if action == "skip":
             counters["skip"] += 1
@@ -693,6 +770,8 @@ def publish_articles(
                     existing,
                 )
             except legacy.TelegramPublishError as exc:
+                if article.presentation == "rich-html":
+                    raise
                 print(
                     f"::warning title=Telegram edit failed; publishing replacement::{exc}",
                     file=sys.stderr,

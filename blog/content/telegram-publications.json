@@ -1,6 +1,17 @@
 {
   "format_version": 1,
   "posts": {
+    "adlens": {
+      "article_url": "https://lotargo.github.io/blog/posts/adlens.html",
+      "channel_id": -1004375080506,
+      "channel_username": "lotargo_blog",
+      "last_action": "publish",
+      "message_id": 19,
+      "post_url": "https://t.me/lotargo_blog/19",
+      "presentation": "rich-html",
+      "source_hash": "sha256:ca55aa880dfaa9c40688b0b5c36a88e39524bd1d5275c4b4e23b6f4a76782de1",
+      "telegram_source": "adlens.tg-RU.md"
+    },
     "agent-memory-runtime-state": {
       "article_url": "https://lotargo.github.io/blog/posts/agent-memory-runtime-state.html",
       "channel_id": -1004375080506,

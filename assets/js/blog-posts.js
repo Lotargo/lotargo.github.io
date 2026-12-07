@@ -527,6 +527,29 @@ window.BLOG_POSTS = [
       "en": "Why tech hiring demands credentials and deep technical skills, then expects results at coding-agent speed with almost no time to verify them."
     },
     "notify": false
+  },
+  {
+    "slug": "adlens",
+    "date": "2026-12-07",
+    "href": "./adlens.html",
+    "url": "./blog/posts/adlens.html",
+    "type": {
+      "ru": "Проекты",
+      "en": "Projects"
+    },
+    "title": {
+      "ru": "Убрать рекламу. Оставить страницу",
+      "en": "Hide the Ads. Keep the Page Working"
+    },
+    "shortTitle": {
+      "ru": "Как работает AdLens",
+      "en": "How AdLens Works"
+    },
+    "description": {
+      "ru": "Как из лени установить привычное расширение вырос AdLens, свой блокировщик рекламы для Chrome.",
+      "en": "How being too lazy to reinstall my usual ad blocker led me to build AdLens for Chrome."
+    },
+    "notify": false
   }
 
 ];

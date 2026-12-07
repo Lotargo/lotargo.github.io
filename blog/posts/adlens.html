@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="How being too lazy to reinstall my usual ad blocker led me to build AdLens for Chrome." />
+  <meta name="theme-color" content="#f4f1e8" />
+  <title>Hide the Ads. Keep the Page Working · Lotargo Blog</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
+  <link rel="stylesheet" href="../../assets/css/styles.css?v=20261207-typography" />
+  <link rel="stylesheet" href="../../assets/css/engagement.css?v=20261114-5" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('lotargo-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#000000';
+        }
+      } catch {}
+    })();
+  </script>
+</head>
+<body data-title-en="Hide the Ads. Keep the Page Working · Lotargo Blog" data-title-ru="Убрать рекламу. Оставить страницу · Блог Lotargo">
+  <header class="site-header" data-js="header">
+    <a class="brand" href="../../" aria-label="Back to landing">
+      <span class="brand-mark" aria-hidden="true">LØ</span>
+      <span class="brand-text">Lotargo</span>
+    </a>
+    <div class="header-controls">
+      <nav class="nav" aria-label="Post navigation">
+        <a href="../../" data-i18n="blog-nav-home">Home</a>
+        <a href="../" data-i18n="nav-blog">Blog</a>
+        <a href="../../#projects" data-i18n="nav-projects">Projects</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-js="theme-toggle" aria-label="Switch color theme">
+        <span data-js="theme-label">Theme</span>
+      </button>
+      <button class="lang-toggle" type="button" data-js="lang-toggle" aria-label="Switch language">
+        <span data-js="lang-label">EN</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="post-shell">
+    <article class="post-article" data-generated-from-markdown="true" data-article-slug="adlens">
+      <div class="post-toolbar">
+        <a class="post-back" href="../" data-i18n="post-back-blog">Back to blog</a>
+        <div class="post-meta">
+          <span>2026-12-07</span>
+          <span data-lang-content="en">Projects</span>
+          <span data-lang-content="ru">Проекты</span>
+        </div>
+      </div>
+
+      <div data-lang-content="en">
+        <h1>Hide the Ads. Keep the Page Working</h1>
+        <p class="post-lead">I opened a new browser. The ads were already there. To get rid of them, I'd have to go to the extension store and reinstall my usual AdBlock. I couldn't be bothered. Then I got curious about whether I could write my own. I wanted something better and faster on the sites I use, something of my own that wouldn't ask me for money or send usage statistics. That's how I saved myself a couple of clicks and took on an entire extension.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="adlens-en-images"><img alt="A hand gives the middle finger to the red AdBlock icon with its white stop hand" src="../assets/adlens/cover.jpg" data-full-src="../assets/adlens/cover.jpg" loading="lazy" decoding="async" data-caption-en="A hand gives the middle finger to the red AdBlock icon with its white stop hand"><figcaption data-lang-content="en">A hand gives the middle finger to the red AdBlock icon with its white stop hand</figcaption></figure>
+        <p>AdBlock can open a page asking you to pay after you install it. Its privacy policy describes usage statistics, including counts of blocked requests and ads. A payment tab from an ad blocker still strikes me as a good joke. For mine, I wanted a counter that shows what was hidden on the page I have open. <a href="https://helpcenter.getadblock.com/adblock-help-center/install-adblock">Installing AdBlock</a> · <a href="https://getadblock.com/en/privacy/">AdBlock privacy policy</a></p>
+
+        <p>The first interesting problem showed up in a news feed. There, an ad looks like the neighboring story, with a picture and a headline. You notice “Sponsored content” after you've already started reading. That card can arrive in the same data as the news. Block the whole request and one ad turns into a completely empty feed.</p>
+
+        <h2 id="one-request-can-bring-the-whole-feed">One request can bring the whole feed</h2>
+
+        <p>Network rules are useful when the browser requests an advertising resource separately. AdLens ships Chrome rules based on the AdGuard Base and Russian lists. Chrome applies them through <code>declarativeNetRequest</code>. If a request matches a blocking rule, Chrome can stop it before the resource loads. <a href="https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest">Chrome documentation</a> · <a href="https://github.com/Lotargo/adlens/blob/v0.1.5/extension/rules/sources.json">AdLens filter sources</a></p>
+
+        <p>Once the site has placed a card between the news stories, we have to look at the page itself. What does the little disclosure say? Where does the link go? How is the container marked up? AdLens hides a regular feed card when a short disclosure appears alongside a paid link or signs of an ad container. Clearly marked ad slots have their own rule. An article about advertising can have the word “advertising” right in its headline. That alone settles nothing. <a href="https://github.com/Lotargo/adlens/blob/v0.1.5/extension/detector.js">Card detector</a></p>
+
+        <p>Feeds have another habit. As you scroll, they can reuse the same page element for a different card. In the browser test, I put an ad in a card and then change the label and link in that same spot to an ordinary story. AdLens needs to hide it first and show it again afterward. Otherwise, a few scrolls later, the blocker starts hiding stories for something a previous tenant did. <a href="https://github.com/Lotargo/adlens/blob/v0.1.5/tests/browser.test.mjs">AdLens browser test</a></p>
+
+        <h2 id="a-nod-to-rutube">A nod to RUTUBE</h2>
+
+        <p>Credit where it's due to RUTUBE and other players built for Russian audiences. Your usual blocker can clear everything around the video, and the first thing you see when you press Play is still an ad. RUTUBE can run ads before or during a video, even when its player is embedded on somebody else's site. <a href="https://rutube.ru/info/embed/">RUTUBE player documentation</a></p>
+
+        <p>I closed some of those gaps in AdLens. Network rules catch known ad requests. In embedded Kodik and Aniboom players, AdLens also looks inside the frame. It can hide a marked ad slot while leaving the video and its controls in place. <a href="https://github.com/Lotargo/adlens/blob/v0.1.5/extension/manifest.json">Extension manifest</a></p>
+
+        <h2 id="how-i-use-adlens-on-a-page">How I use AdLens on a page</h2>
+
+        <p>I wanted to know why the extension had hidden something in the first place. The panel shows counts for the open page and the reasons blocks were hidden. If a card slips through, I can select it with the mouse and save a rule for that site. If I hid the wrong thing, I can remove the rule or pause filtering for the site. Chrome keeps the settings locally. <a href="https://github.com/Lotargo/adlens/blob/v0.1.5/README.md">AdLens overview</a></p>
+
+        <p>AdLens v0.1.5 is available as an unpacked extension for Chrome 128 or later. The source and installation instructions are on GitHub. <a href="https://github.com/Lotargo/adlens/releases/tag/v0.1.5">AdLens release</a> · <a href="https://github.com/Lotargo/adlens">Repository</a></p>
+      </div>
+
+      <div data-lang-content="ru">
+        <h1>Убрать рекламу. Оставить страницу</h1>
+        <p class="post-lead">Открыл новый браузер. Реклама уже на месте, за блокировщиком надо идти в каталог расширений. Мне стало лень даже туда заходить и ставить привычный AdBlock. Зато стало интересно, смогу ли я написать свой. Хотелось, чтобы он работал лучше и быстрее на сайтах, которыми я пользуюсь. И главное, чтобы он был мой, без просьб заплатить и без отправки статистики. Так я сэкономил себе пару кликов и взялся за целое расширение.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="adlens-ru-images"><img alt="Рука показывает средний палец красному значку AdBlock с белой ладонью" src="../assets/adlens/cover.jpg" data-full-src="../assets/adlens/cover.jpg" loading="lazy" decoding="async" data-caption-ru="Рука показывает средний палец красному значку AdBlock с белой ладонью"><figcaption data-lang-content="ru">Рука показывает средний палец красному значку AdBlock с белой ладонью</figcaption></figure>
+        <p>У AdBlock после установки может открыться страница с просьбой заплатить. В политике приватности описана статистика работы расширения, среди прочего там фигурирует число заблокированных запросов и объявлений. Платёжная вкладка у блокировщика рекламы мне до сих пор кажется хорошей шуткой. Для своего я хотел один счётчик, который показывает, что убралось на открытой странице. <a href="https://helpcenter.getadblock.com/adblock-help-center/install-adblock">Установка AdBlock</a> · <a href="https://getadblock.com/en/privacy/">Политика приватности AdBlock</a></p>
+
+        <p>До первой интересной задачи я дошёл в ленте новостей. Там реклама выглядит как соседняя статья, с картинкой и заголовком. «Партнёрский материал» замечаешь уже после того, как начал читать. Причём такая карточка может приехать в тех же данных, что и новости. Перекроешь запрос целиком и вместо одной рекламы получишь пустую ленту.</p>
+
+        <h2 id="_1">Один запрос, целая лента</h2>
+
+        <p>Сетевые правила нужны там, где рекламный ресурс запрашивается отдельно. AdLens приносит в Chrome готовые правила на основе списков AdGuard Base и Russian. Браузер применяет их через <code>declarativeNetRequest</code>. Если запрос совпадает с правилом блокировки, Chrome может остановить его ещё до загрузки ресурса. <a href="https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest">Документация Chrome</a> · <a href="https://github.com/Lotargo/adlens/blob/v0.1.5/extension/rules/sources.json">Источники фильтров AdLens</a></p>
+
+        <p>С карточкой, которую сайт уже поставил между новостями, приходится разбираться на самой странице. Здесь интереснее проверить, что написано на маленькой плашке, куда ведёт ссылка и как размечен контейнер. В AdLens обычная карточка скрывается, когда короткая маркировка совпадает с рекламной ссылкой или с признаками рекламного контейнера. Для явно размеченных рекламных слотов есть отдельное правило. Если на странице статья о рекламе, одно лишь слово «реклама» в её заголовке ничего не решает. <a href="https://github.com/Lotargo/adlens/blob/v0.1.5/extension/detector.js">Детектор карточек</a></p>
+
+        <p>У лент есть ещё одна привычка. При прокрутке они могут использовать тот же элемент страницы для другой карточки. В браузерном тесте я сначала помещаю в такой блок рекламу, а потом на том же месте меняю маркировку и ссылку на обычную новость. AdLens должен сначала спрятать карточку, затем вернуть её. Иначе после нескольких прокруток блокировщик начнёт прятать новости за заслуги предыдущего жильца. <a href="https://github.com/Lotargo/adlens/blob/v0.1.5/tests/browser.test.mjs">Браузерный тест AdLens</a></p>
+
+        <h2 id="rutube">Отдельный поклон RUTUBE</h2>
+
+        <p>У RUTUBE и других плееров для российской аудитории есть чему поучиться. Реклама упакована так, что привычный блокировщик уже убрал всё вокруг, а ты нажимаешь «Смотреть» и первым делом всё равно видишь рекламный ролик. У RUTUBE такие вставки могут идти до видео или посреди него, в том числе в плеере на чужом сайте. <a href="https://rutube.ru/info/embed/">Документация плеера RUTUBE</a></p>
+
+        <p>Часть таких лазеек я прикрыл в AdLens. Знакомые рекламные запросы ловят сетевые правила. Во встроенных Kodik и Aniboom расширение ещё и заглядывает внутрь плеера. Там оно может спрятать явно размеченный рекламный блок и оставить на месте видео с кнопками. <a href="https://github.com/Lotargo/adlens/blob/v0.1.5/extension/manifest.json">Настройки расширения</a></p>
+
+        <h2 id="adlens">Как я пользуюсь AdLens на странице</h2>
+
+        <p>Я хотел видеть хотя бы причину, по которой расширение что-то убрало. В панели можно посмотреть, сколько блоков скрыто здесь и сейчас и по каким признакам. Если карточка проскочила, можно выбрать её мышью и сохранить правило для этого сайта. Если убрал лишнее, можно удалить правило или поставить блокировку на паузу для сайта. Настройки хранятся локально в Chrome. Счётчики относятся к открытой странице. <a href="https://github.com/Lotargo/adlens/blob/v0.1.5/README.md">Описание AdLens</a></p>
+
+        <p>AdLens v0.1.5 можно скачать с GitHub и загрузить как распакованное расширение в Chrome 128 или новее. Там же лежат исходники и шаги установки. <a href="https://github.com/Lotargo/adlens/releases/tag/v0.1.5">Релиз AdLens</a> · <a href="https://github.com/Lotargo/adlens">Репозиторий</a></p>
+      </div>
+
+      <div id="feedback" class="engagement-summary engagement-summary--article" data-engagement-shell data-realtime-scope="adlens">
+        <div class="engagement-reactions" role="group" aria-label="Reactions" data-engagement-aria="reactions">
+          <div class="engagement-reaction-chips">
+            <button class="engagement-reaction" type="button" data-reaction-id="heart" disabled aria-pressed="false" aria-label="Love"><span class="engagement-emoji" aria-hidden="true">❤️</span><span class="engagement-counter" data-engagement-scope="adlens" data-engagement-field="reaction-heart"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="thumbsup" disabled aria-pressed="false" aria-label="Like" hidden><span class="engagement-emoji" aria-hidden="true">👍</span><span class="engagement-counter" data-engagement-scope="adlens" data-engagement-field="reaction-thumbsup"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="fire" disabled aria-pressed="false" aria-label="Fire" hidden><span class="engagement-emoji" aria-hidden="true">🔥</span><span class="engagement-counter" data-engagement-scope="adlens" data-engagement-field="reaction-fire"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="clap" disabled aria-pressed="false" aria-label="Applause" hidden><span class="engagement-emoji" aria-hidden="true">👏</span><span class="engagement-counter" data-engagement-scope="adlens" data-engagement-field="reaction-clap"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="laugh" disabled aria-pressed="false" aria-label="Funny" hidden><span class="engagement-emoji" aria-hidden="true">😂</span><span class="engagement-counter" data-engagement-scope="adlens" data-engagement-field="reaction-laugh"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="think" disabled aria-pressed="false" aria-label="Thought-provoking" hidden><span class="engagement-emoji" aria-hidden="true">🤔</span><span class="engagement-counter" data-engagement-scope="adlens" data-engagement-field="reaction-think"><span class="engagement-value" data-state="loading">−</span></span></button>
+          </div>
+          <div class="engagement-picker">
+            <button class="engagement-picker-toggle" type="button" disabled aria-expanded="false" aria-controls="reaction-picker" aria-label="Choose a reaction" data-engagement-aria="choose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 11a8 8 0 1 0-8 8M7.5 12.5c1.3 2.3 4.3 2.7 6.3 1M8 8h.01M14 8h.01M18 14v8M14 18h8"/></svg></button>
+            <div id="reaction-picker" class="engagement-picker-panel" role="group" aria-label="Choose a reaction" data-engagement-aria="choose" hidden></div>
+          </div>
+        </div>
+        <span class="engagement-counter" data-engagement-scope="adlens" data-engagement-field="views"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="engagement-sr-only" data-engagement-label="views">Views</span><span class="engagement-value" data-state="loading">−</span></span>
+        <a href="#comments" data-engagement-copy="comments">Comments</a>
+      </div>
+
+      <nav class="post-pagination" aria-label="Post navigation" data-i18n-aria="post-pagination-aria">
+        <span class="post-page-link is-disabled" aria-disabled="true">
+          <span data-i18n="post-prev">Previous</span>
+          <strong data-i18n="post-prev-none">No earlier post</strong>
+        </span>
+        <span class="post-page-link is-disabled" aria-disabled="true">
+          <span data-i18n="post-next">Next</span>
+          <strong data-i18n="post-next-none">No later post</strong>
+        </span>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <span>Oleg Boyko / Lotargo</span>
+    <span>Blog · AI systems · verification</span>
+    <span class="engagement-counter" data-engagement-scope="_site" data-engagement-field="views" data-engagement-shell><span data-engagement-label="visits">Visits</span> <span class="engagement-value" data-state="loading">−</span></span>
+  </footer>
+  <script src="../../assets/js/firebase-config.js?v=20261114-1"></script>
+  <script src="../../assets/js/engagement-shell.js?v=20261114-5"></script>
+  <script src="../../assets/js/main.js?v=20261114-5"></script>
+  <script src="../../assets/js/blog-post.js"></script>
+</body>
+</html>

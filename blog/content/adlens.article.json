@@ -1,0 +1,44 @@
+{
+  "format_version": 1,
+  "slug": "adlens",
+  "date": "2026-12-07",
+  "html": "article.html",
+  "render": {
+    "engine": "markdown",
+    "template": "default"
+  },
+  "sources": {
+    "ru": "content/ru.md",
+    "en": "content/en.md",
+    "tg-RU": "content/telegram.md"
+  },
+  "assets": "assets",
+  "distribution": {
+    "telegram": {
+      "ru": {
+        "presentation": "rich-html",
+        "cover": "assets/cover.jpg",
+        "article_link": "framed"
+      }
+    }
+  },
+  "post": {
+    "type": {
+      "ru": "Проекты",
+      "en": "Projects"
+    },
+    "title": {
+      "ru": "Убрать рекламу. Оставить страницу",
+      "en": "Hide the Ads. Keep the Page Working"
+    },
+    "shortTitle": {
+      "ru": "Как работает AdLens",
+      "en": "How AdLens Works"
+    },
+    "description": {
+      "ru": "Как из лени установить привычное расширение вырос AdLens, свой блокировщик рекламы для Chrome.",
+      "en": "How being too lazy to reinstall my usual ad blocker led me to build AdLens for Chrome."
+    },
+    "notify": false
+  }
+}

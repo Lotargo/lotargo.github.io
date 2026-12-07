@@ -21,24 +21,11 @@
   <meta name="theme-color" content="#f4f1e8" />
   <title>Sonata: A Neural Engine Built from Scratch in Free Pascal and CUDA · Lotargo Blog</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
+  <script src="../../assets/js/site-preferences.js"></script>
   <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/image-viewer.css?v=20260715-3" />
   <link rel="stylesheet" href="../../assets/css/engagement.css?v=20261114-5" />
   <link rel="stylesheet" href="../../assets/css/sonata-research.css" />
-  <script>
-    (function () {
-      try {
-        if (localStorage.getItem('lotargo-theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]').content = '#000000';
-        }
-        var requestedLanguage = new URLSearchParams(window.location.search).get('lang');
-        if (requestedLanguage === 'ru' || requestedLanguage === 'en') {
-          localStorage.setItem('lotargo-lang', requestedLanguage);
-          document.documentElement.lang = requestedLanguage;
-        }
-      } catch {}
-    })();
-  </script>
 </head>
 <body data-title-en="Sonata: A Neural Engine Built from Scratch in Free Pascal and CUDA · Lotargo Blog" data-title-ru="Sonata: нейросетевой движок с нуля на Free Pascal и CUDA · Блог Lotargo">
   <header class="site-header" data-js="header">
@@ -46,24 +33,27 @@
       <span class="brand-mark" aria-hidden="true">LØ</span>
       <span class="brand-text">Lotargo</span>
     </a>
-    <div class="header-controls">
+    <button class="header-menu-toggle" type="button" aria-controls="site-header-menu" aria-expanded="false"><span data-lang-content="en">Menu</span><span data-lang-content="ru">Меню</span></button>
+    <div class="header-panel" id="site-header-menu">
       <nav class="nav" aria-label="Post navigation">
-        <a href="../../" data-i18n="blog-nav-home">Home</a>
-        <a href="../" data-i18n="nav-blog">Blog</a>
-        <a href="../../#projects" data-i18n="nav-projects">Projects</a>
+        <a href="../../"><span data-lang-content="en">Home</span><span data-lang-content="ru">Главная</span></a>
+        <a href="../"><span data-lang-content="en">Blog</span><span data-lang-content="ru">Блог</span></a>
+        <a href="../../#projects"><span data-lang-content="en">Projects</span><span data-lang-content="ru">Проекты</span></a>
       </nav>
-      <button class="theme-toggle" type="button" data-js="theme-toggle" aria-label="Switch color theme">
-        <span data-js="theme-label">Theme</span>
-      </button>
-      <button class="lang-toggle" type="button" data-js="lang-toggle" aria-label="Switch language">
-        <span data-js="lang-label">EN</span>
-      </button>
+      <div class="header-controls">
+        <button class="theme-toggle" type="button" data-js="theme-toggle" aria-label="Switch color theme">
+          <span data-theme-content="light"><span data-lang-content="en">Dark</span><span data-lang-content="ru">Темная</span></span><span data-theme-content="dark"><span data-lang-content="en">Light</span><span data-lang-content="ru">Светлая</span></span>
+        </button>
+        <button class="lang-toggle" type="button" data-js="lang-toggle" aria-label="Switch language">
+          <span data-lang-content="en">RU</span><span data-lang-content="ru">EN</span>
+        </button>
+      </div>
     </div>
   </header>
   <main id="top" class="post-shell">
     <article class="post-article research-article" data-generated-from-markdown="true" data-article-slug="sonata-learning-report">
       <div class="post-toolbar">
-        <a class="post-back" href="../" data-i18n="post-back-blog">Back to blog</a>
+        <a class="post-back" href="../"><span data-lang-content="en">Back to blog</span><span data-lang-content="ru">Назад в блог</span></a>
         <div class="post-meta"><time datetime="2026-10-30">2026-10-30</time></div>
       </div>
       <div class="research-status" role="note">
@@ -1157,12 +1147,12 @@
 
       <nav class="post-pagination" aria-label="Post navigation" data-i18n-aria="post-pagination-aria">
         <span class="post-page-link is-disabled" aria-disabled="true">
-          <span data-i18n="post-prev">Previous</span>
-          <strong data-i18n="post-prev-none">No earlier post</strong>
+          <span><span data-lang-content="en">Previous</span><span data-lang-content="ru">Предыдущая</span></span>
+          <strong><span data-lang-content="en">No earlier post</span><span data-lang-content="ru">Нет более ранней статьи</span></strong>
         </span>
         <span class="post-page-link is-disabled" aria-disabled="true">
-          <span data-i18n="post-next">Next</span>
-          <strong data-i18n="post-next-none">No later post</strong>
+          <span><span data-lang-content="en">Next</span><span data-lang-content="ru">Следующая</span></span>
+          <strong><span data-lang-content="en">No later post</span><span data-lang-content="ru">Нет более поздней статьи</span></strong>
         </span>
       </nav>
     </article>
@@ -1172,7 +1162,7 @@
   </footer>
   <script src="../../assets/js/firebase-config.js?v=20261114-1"></script>
   <script src="../../assets/js/engagement-shell.js?v=20261114-5"></script>
-  <script src="../../assets/js/main.js?v=20261114-5"></script>
-  <script src="../../assets/js/blog-post.js"></script>
+  <script src="../../assets/js/main.js?v=20261207-1"></script>
+  <script src="../../assets/js/blog-post.js?v=20261207-1"></script>
 </body>
 </html>

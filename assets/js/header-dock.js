@@ -1,15 +1,4 @@
 const edges = ['top', 'right', 'bottom', 'left'];
-const storageKey = 'lotargo-header-edge';
-
-function savedEdge() {
-  try {
-    const edge = localStorage.getItem(storageKey);
-    if (edges.includes(edge)) return edge;
-  } catch {
-    // The header can still be moved when storage is disabled.
-  }
-  return 'top';
-}
 
 function verticalEdge(edge) {
   return edge === 'left' || edge === 'right';
@@ -63,36 +52,25 @@ function withinViewport(position, size, available) {
   return Math.min(Math.max(0, position), Math.max(0, available - size));
 }
 
-export function mountHeaderDock(header, { menuLabel, closeNotifications }) {
+export function mountHeaderDock(header, { closeNotifications }) {
   const nav = header.querySelector('.nav');
-  const controls = header.querySelector('.header-controls');
-  if (!nav || !controls) return;
+  const panel = header.querySelector('.header-panel');
+  const menu = header.querySelector('.header-menu-toggle');
+  if (!nav || !panel || !menu) return;
 
+  const { storageKey, readEdge, showEdge: showDockEdge } = window.LOTARGO_HEADER;
   const root = document.documentElement;
   const updates = header.querySelector('[data-js="notification-panel"]');
   const updatesButton = header.querySelector('[data-js="notification-toggle"]');
-  const compactHorizontal = matchMedia('(max-width: 1080px)');
-  const compactVertical = matchMedia('(max-width: 760px), (max-height: 740px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const panel = document.createElement('div');
-  panel.className = 'header-panel';
-  panel.id = 'site-header-menu';
-  const menu = document.createElement('button');
-  menu.type = 'button';
-  menu.className = 'header-menu-toggle';
-  menu.dataset.i18n = 'nav-menu';
-  menu.textContent = menuLabel;
-  menu.setAttribute('aria-controls', panel.id);
-  menu.setAttribute('aria-expanded', 'false');
-  controls.before(menu, panel);
-  panel.append(nav, controls);
   const dropTarget = document.createElement('div');
   dropTarget.className = 'header-dock-target';
   dropTarget.setAttribute('aria-hidden', 'true');
   header.after(dropTarget);
 
-  let edge = savedEdge();
+  let edge = root.dataset.headerEdge;
+  let compact = root.hasAttribute('data-dock-compact');
   let gesture;
   let settleFrame = 0;
   let suppressClickUntil = 0;
@@ -106,11 +84,11 @@ export function mountHeaderDock(header, { menuLabel, closeNotifications }) {
   }
 
   function showEdge(value) {
-    header.dataset.dockEdge = value;
-    const compact = (verticalEdge(value) ? compactVertical : compactHorizontal).matches;
-    if (compact === header.hasAttribute('data-compact')) return;
     const focusWasInPanel = !gesture?.dragging && panel.contains(document.activeElement);
-    header.toggleAttribute('data-compact', compact);
+    showDockEdge(value);
+    const nextCompact = root.hasAttribute('data-dock-compact');
+    if (compact === nextCompact) return;
+    compact = nextCompact;
     setMenu(false);
     if (compact && focusWasInPanel) menu.focus({ preventScroll: true });
   }
@@ -177,7 +155,7 @@ export function mountHeaderDock(header, { menuLabel, closeNotifications }) {
     if (movedDock) {
       showEdge(floatingEdge);
       dropTarget.dataset.dockEdge = floatingEdge;
-      dropTarget.toggleAttribute('data-compact', header.hasAttribute('data-compact'));
+      dropTarget.toggleAttribute('data-compact', compact);
       dropTarget.toggleAttribute('data-scrolled', header.hasAttribute('data-scrolled'));
       drag.dock = dropTarget.getBoundingClientRect();
     }
@@ -320,7 +298,7 @@ export function mountHeaderDock(header, { menuLabel, closeNotifications }) {
   function syncSavedEdge() {
     syncAfterPointer = !!gesture;
     if (syncAfterPointer) return;
-    const next = savedEdge();
+    const next = readEdge();
     if (edge === next) return;
     stopSettling();
     moveHeader(0, 0);
@@ -337,7 +315,6 @@ export function mountHeaderDock(header, { menuLabel, closeNotifications }) {
 
   applyEdge(edge);
   syncScroll();
-  header.setAttribute('data-docked', '');
   enableScrollMotion();
   window.addEventListener('resize', refreshDock);
   window.addEventListener('scroll', syncScroll, { passive: true });

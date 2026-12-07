@@ -1,23 +1,9 @@
 (function () {
-  if (window.__LOTARGO_TELEGRAM_UI__) return;
-  window.__LOTARGO_TELEGRAM_UI__ = true;
-
   const currentScript = document.currentScript;
   const scriptUrl = currentScript && currentScript.src
     ? currentScript.src
     : new URL('./assets/js/telegram-ui.js', window.location.href).href;
-  const channelUrl = 'https://t.me/lotargo_blog';
   const telegramPostHostnames = new Set(['t.me', 'www.t.me', 'telegram.me', 'www.telegram.me']);
-
-  function loadStyles() {
-    if (document.querySelector('link[data-telegram-ui-styles]')) return;
-
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.dataset.telegramUiStyles = 'true';
-    link.href = new URL('../css/telegram.css?v=20260724-2', scriptUrl).href;
-    document.head.appendChild(link);
-  }
 
   function telegramIcon() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -34,95 +20,6 @@
     );
     svg.appendChild(path);
     return svg;
-  }
-
-  function addLocalizedLabel(parent, en, ru) {
-    const enLabel = document.createElement('span');
-    enLabel.dataset.langContent = 'en';
-    enLabel.textContent = en;
-    parent.appendChild(enLabel);
-
-    const ruLabel = document.createElement('span');
-    ruLabel.dataset.langContent = 'ru';
-    ruLabel.textContent = ru;
-    parent.appendChild(ruLabel);
-  }
-
-  function syncInjectedLanguage() {
-    const lang = document.documentElement.lang === 'ru' ? 'ru' : 'en';
-    document.querySelectorAll('[data-telegram-ui] [data-lang-content]').forEach((node) => {
-      node.hidden = node.dataset.langContent !== lang;
-    });
-  }
-
-  function createChannelLink(className, en, ru, ariaLabel) {
-    const link = document.createElement('a');
-    link.className = className;
-    link.href = channelUrl;
-    link.target = '_blank';
-    link.rel = 'noreferrer';
-    link.setAttribute('aria-label', ariaLabel);
-    link.dataset.telegramUi = 'true';
-    link.appendChild(telegramIcon());
-    addLocalizedLabel(link, en, ru);
-    return link;
-  }
-
-  function addHeaderChannelLink() {
-    const controls = document.querySelector('.header-controls');
-    const githubLink = controls?.querySelector('.github-link');
-    if (!controls || !githubLink || controls.querySelector('[data-telegram-header-link]')) return;
-
-    let socials = controls.querySelector('.header-socials');
-    if (!socials) {
-      socials = document.createElement('div');
-      socials.className = 'header-socials';
-      socials.dataset.telegramUi = 'true';
-      githubLink.before(socials);
-      socials.appendChild(githubLink);
-    }
-
-    const telegramLink = createChannelLink(
-      'telegram-channel-link',
-      'Telegram',
-      'Telegram',
-      'Open the Russian Telegram channel'
-    );
-    telegramLink.dataset.telegramHeaderLink = 'true';
-    socials.appendChild(telegramLink);
-  }
-
-  function addLandingChannelAction() {
-    const actions = document.querySelector('.hero-actions');
-    if (!actions || actions.querySelector('[data-telegram-landing-action]')) return;
-
-    const link = createChannelLink(
-      'button telegram-action',
-      'Telegram RU',
-      'Telegram-канал',
-      'Open the Russian Telegram channel'
-    );
-    link.dataset.telegramLandingAction = 'true';
-    actions.appendChild(link);
-  }
-
-  function addBlogChannelAction() {
-    const hero = document.querySelector('.blog-hero');
-    if (!hero || hero.querySelector('[data-telegram-blog-action]')) return;
-
-    const actions = document.createElement('div');
-    actions.className = 'blog-telegram-actions';
-    actions.dataset.telegramUi = 'true';
-
-    const link = createChannelLink(
-      'button telegram-action',
-      'Follow the Russian Telegram channel',
-      'Подписаться на Telegram-канал',
-      'Open the Russian Telegram channel'
-    );
-    link.dataset.telegramBlogAction = 'true';
-    actions.appendChild(link);
-    hero.appendChild(actions);
   }
 
   function currentArticleSlug(article) {
@@ -199,20 +96,5 @@
     }
   }
 
-  loadStyles();
-  addHeaderChannelLink();
-  addLandingChannelAction();
-  addBlogChannelAction();
-  syncInjectedLanguage();
   loadArticlePostLink();
-
-  const languageObserver = new MutationObserver((mutations) => {
-    if (mutations.some((mutation) => mutation.attributeName === 'lang')) {
-      syncInjectedLanguage();
-    }
-  });
-  languageObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['lang']
-  });
 })();

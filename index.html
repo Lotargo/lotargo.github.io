@@ -11,26 +11,14 @@
   <title>Oleg Boiko / Lotargo — Projects & Experiments</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;display=optional" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg" />
+  <script src="./assets/js/site-preferences.js"></script>
   <link rel="stylesheet" href="./assets/css/styles.css" />
   <link rel="stylesheet" href="./assets/css/engagement.css?v=20261114-5" />
-  <link rel="stylesheet" href="./assets/css/render-fixes.css" />
-  <link rel="stylesheet" href="./assets/css/narrative.css?v=20260903-2" />
-  <link rel="stylesheet" href="./assets/css/telegram.css?v=20260728-2" data-telegram-ui-styles />
-  <script>
-    (function () {
-      try {
-        if (localStorage.getItem('lotargo-theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]').content = '#000000';
-        }
-      } catch {}
-    })();
-  </script>
 </head>
 <body>
-  <a class="skip-link" href="#projects" data-i18n="skip-link">Skip to projects</a>
+  <a class="skip-link" href="#projects"><span data-lang-content="en">Skip to projects</span><span data-lang-content="ru">Перейти к проектам</span></a>
 
   <header class="site-header" data-js="header">
     <a class="brand" href="#top" aria-label="Back to top">
@@ -38,86 +26,86 @@
       <span class="brand-text">Lotargo</span>
     </a>
 
-    <div class="header-controls">
-      <div class="header-socials" data-telegram-ui="true">
-        <a class="github-link" href="https://github.com/Lotargo" target="_blank" rel="noreferrer" aria-label="GitHub Profile">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-          </svg>
-          <span>GitHub</span>
-        </a>
-        <a class="telegram-channel-link" href="https://t.me/lotargo_blog" target="_blank" rel="noreferrer" aria-label="Open the Russian Telegram channel" data-telegram-ui="true" data-telegram-header-link="true">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
-            <path d="M21.7 3.3 18.5 19c-.2 1.1-.8 1.4-1.7.9l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-8c.4-.4-.1-.6-.6-.2L6.3 13l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.7.2 1.5 1.4Z"/>
-          </svg>
-          <span>Telegram</span>
-        </a>
-      </div>
+    <button class="header-menu-toggle" type="button" aria-controls="site-header-menu" aria-expanded="false"><span data-lang-content="en">Menu</span><span data-lang-content="ru">Меню</span></button>
+    <div class="header-panel" id="site-header-menu">
       <nav class="nav" aria-label="Main navigation" data-i18n-aria="nav-aria">
-        <a href="#systems" data-i18n="nav-systems">Systems</a>
-        <a href="#projects" data-i18n="nav-projects">Projects</a>
-        <a href="./blog/" data-i18n="nav-blog">Blog</a>
-        <a href="#evidence" data-i18n="nav-evidence">Approach</a>
-        <a href="#contact" data-i18n="nav-contact">Contact</a>
+        <a href="#systems"><span data-lang-content="en">Systems</span><span data-lang-content="ru">Системы</span></a>
+        <a href="#projects"><span data-lang-content="en">Projects</span><span data-lang-content="ru">Проекты</span></a>
+        <a href="./blog/"><span data-lang-content="en">Blog</span><span data-lang-content="ru">Блог</span></a>
+        <a href="#evidence"><span data-lang-content="en">Approach</span><span data-lang-content="ru">Подход</span></a>
+        <a href="#contact"><span data-lang-content="en">Contact</span><span data-lang-content="ru">Контакты</span></a>
       </nav>
-      <div class="notification-center" data-js="notifications">
-        <button class="notification-toggle" type="button" data-js="notification-toggle" aria-label="Open updates">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7" />
-            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-          </svg>
-          <span class="notification-badge" data-js="notification-badge" hidden>0</span>
-        </button>
-        <div class="notification-panel" data-js="notification-panel" hidden>
-          <div class="notification-panel-head">
-            <span data-i18n="notifications-title">Updates</span>
-            <span data-js="notification-count">0</span>
-          </div>
-          <div class="notification-list" data-js="notification-list"></div>
+      <div class="header-controls">
+        <div class="header-socials">
+          <a class="github-link" href="https://github.com/Lotargo" target="_blank" rel="noreferrer" aria-label="GitHub Profile">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <a class="telegram-channel-link" href="https://t.me/lotargo_blog" target="_blank" rel="noreferrer" aria-label="Open the Russian Telegram channel">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+              <path d="M21.7 3.3 18.5 19c-.2 1.1-.8 1.4-1.7.9l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-8c.4-.4-.1-.6-.6-.2L6.3 13l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.7.2 1.5 1.4Z"/>
+            </svg>
+            <span>Telegram</span>
+          </a>
         </div>
+        <div class="notification-center" data-js="notifications">
+          <button class="notification-toggle" type="button" data-js="notification-toggle" aria-label="Open updates">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="notification-badge" data-js="notification-badge" hidden>0</span>
+          </button>
+          <div class="notification-panel" data-js="notification-panel" hidden>
+            <div class="notification-panel-head">
+              <span><span data-lang-content="en">Updates</span><span data-lang-content="ru">Обновления</span></span>
+              <span data-js="notification-count">0</span>
+            </div>
+            <div class="notification-list" data-js="notification-list"></div>
+          </div>
+        </div>
+        <button class="theme-toggle" type="button" data-js="theme-toggle" aria-label="Switch color theme">
+          <span data-theme-content="light"><span data-lang-content="en">Dark</span><span data-lang-content="ru">Темная</span></span><span data-theme-content="dark"><span data-lang-content="en">Light</span><span data-lang-content="ru">Светлая</span></span>
+        </button>
+        <button class="lang-toggle" type="button" data-js="lang-toggle" aria-label="Switch language">
+          <span data-lang-content="en">RU</span><span data-lang-content="ru">EN</span>
+        </button>
       </div>
-      <button class="theme-toggle" type="button" data-js="theme-toggle" aria-label="Switch color theme">
-        <span data-js="theme-label">Theme</span>
-      </button>
-      <button class="lang-toggle" type="button" data-js="lang-toggle" aria-label="Switch language">
-        <span data-js="lang-label">EN</span>
-      </button>
     </div>
   </header>
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-kicker">
-        <span data-i18n="hero-kicker-text">Ideas / Systems / Experiments / Tools</span>
+        <span><span data-lang-content="en">Ideas / Systems / Experiments / Tools</span><span data-lang-content="ru">Идеи / Системы / Эксперименты / Инструменты</span></span>
       </div>
 
       <h1 id="hero-title" class="hero-title" aria-label="Things worth using" data-i18n-aria="hero-title-aria">
-        <span class="hero-line fill" data-i18n="hero-line-1">THINGS</span>
-        <span class="hero-line outline" data-i18n="hero-line-2">WORTH</span>
-        <span class="hero-line fill" data-i18n="hero-line-3">USING.</span>
+        <span class="hero-line fill"><span data-lang-content="en">THINGS</span><span data-lang-content="ru">ВЕЩИ, КОТОРЫМИ</span></span>
+        <span class="hero-line outline"><span data-lang-content="en">WORTH</span><span data-lang-content="ru">ХОЧЕТСЯ</span></span>
+        <span class="hero-line fill"><span data-lang-content="en">USING.</span><span data-lang-content="ru">ПОЛЬЗОВАТЬСЯ.</span></span>
       </h1>
 
       <div class="hero-meta">
-        <p data-i18n="hero-meta-desc">
-          Projects and experiments shaped by curiosity, practical constraints, and the stubborn work of turning an interesting idea into a system that actually works.
-        </p>
+        <p><span data-lang-content="en">Projects and experiments shaped by curiosity, practical constraints, and the stubborn work of turning an interesting idea into a system that actually works.</span><span data-lang-content="ru">Здесь собраны проекты, эксперименты и системы, выросшие из любопытства, практических задач и желания доводить интересные идеи до работающего состояния.</span></p>
         <div class="hero-actions" aria-label="Primary actions" data-i18n-aria="hero-actions-aria">
-          <a class="button primary" href="#projects" data-i18n="hero-action-view">View projects</a>
-          <a class="button" href="./blog/" data-i18n="hero-action-blog">Read blog</a>
-          <a class="button" href="https://github.com/Lotargo" target="_blank" rel="noreferrer" data-i18n="hero-action-github">GitHub</a>
-          <a class="button telegram-action" href="https://t.me/lotargo_blog" target="_blank" rel="noreferrer" aria-label="Open the Russian Telegram channel" data-telegram-ui="true" data-telegram-landing-action="true">
+          <a class="button primary" href="#projects"><span data-lang-content="en">View projects</span><span data-lang-content="ru">Смотреть проекты</span></a>
+          <a class="button" href="./blog/"><span data-lang-content="en">Read blog</span><span data-lang-content="ru">Читать блог</span></a>
+          <a class="button" href="https://github.com/Lotargo" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="button telegram-action" href="https://t.me/lotargo_blog" target="_blank" rel="noreferrer" aria-label="Open the Russian Telegram channel">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
               <path d="M21.7 3.3 18.5 19c-.2 1.1-.8 1.4-1.7.9l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-8c.4-.4-.1-.6-.6-.2L6.3 13l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.7.2 1.5 1.4Z"/>
             </svg>
-            <span data-lang-content="en">Telegram</span>
-            <span data-lang-content="ru" hidden>Telegram</span>
+            <span>Telegram</span>
           </a>
         </div>
       </div>
 
       <div class="hero-footer" aria-hidden="true">
-        <span data-i18n="hero-footer-evidence">Idea / experiment / implementation</span>
-        <span data-i18n="hero-footer-static">From the first question to a working system</span>
+        <span><span data-lang-content="en">Idea / experiment / implementation</span><span data-lang-content="ru">Идея / эксперимент / реализация</span></span>
+        <span><span data-lang-content="en">From the first question to a working system</span><span data-lang-content="ru">От первого вопроса к работающей системе</span></span>
         <span>2026</span>
       </div>
     </section>
@@ -125,48 +113,46 @@
     <section class="personal-note" aria-label="Personal note" data-i18n-aria="personal-note-aria">
       <div class="personal-note-inner">
         <blockquote class="personal-manifesto">
-          <p data-i18n="personal-p1">Programming has a lot in common with music.</p>
-          <p data-i18n="personal-p2">Here too, composition, rhythm, and style matter. Once you understand the instruments and can use them freely, things that once seemed impossible become achievable — and that makes it possible to go further, trying again for what still seems impossible.</p>
-          <p data-i18n="personal-p3">My path into this profession began after many years centered around creative work. But this is where I unexpectedly found the thing I wanted to give myself to completely.</p>
+          <p><span data-lang-content="en">Programming has a lot in common with music.</span><span data-lang-content="ru">Программирование во многом похоже на музыку.</span></p>
+          <p><span data-lang-content="en">Here too, composition, rhythm, and style matter. Once you understand the instruments and can use them freely, things that once seemed impossible become achievable — and that makes it possible to go further, trying again for what still seems impossible.</span><span data-lang-content="ru">Здесь тоже важно чувствовать композицию, ритм и стиль. Когда начинаешь понимать инструменты и свободно ими пользоваться, вещи, которые раньше казались невозможными, становятся выполнимыми — и это позволяет идти дальше, снова пробуя совершить то, что ещё недавно казалось невозможным.</span></p>
+          <p><span data-lang-content="en">My path into this profession began after many years centered around creative work. But this is where I unexpectedly found the thing I wanted to give myself to completely.</span><span data-lang-content="ru">Мой путь в эту профессию начался после многих лет, связанных с творчеством. Но именно здесь неожиданно нашлось дело, которому захотелось посвятить себя целиком.</span></p>
         </blockquote>
       </div>
     </section>
 
     <section id="systems" class="section split-section" aria-labelledby="systems-title">
-      <div class="section-label" data-i18n="systems-label">Where it begins</div>
+      <div class="section-label"><span data-lang-content="en">Where it begins</span><span data-lang-content="ru">С чего всё начинается</span></div>
       <div class="section-body">
-        <h2 id="systems-title" data-i18n="systems-title">Complex systems rarely begin with a complex solution.</h2>
-        <p class="lead" data-i18n="systems-lead">
-          Sometimes it starts with searching through documents. Sometimes with the need to connect several models, services, and states into one coherent flow. And sometimes a strange technical question simply refuses to go away: “what if this were done completely differently?” Those questions gradually turn into architecture, code, interfaces, and experiments. If an idea survives contact with reality, it becomes a tool someone can actually use.
-        </p>
+        <h2 id="systems-title"><span data-lang-content="en">Complex systems rarely begin with a complex solution.</span><span data-lang-content="ru">Сложные системы редко начинаются со сложного решения.</span></h2>
+        <p class="lead"><span data-lang-content="en">Sometimes it starts with searching through documents. Sometimes with the need to connect several models, services, and states into one coherent flow. And sometimes a strange technical question simply refuses to go away: “what if this were done completely differently?” Those questions gradually turn into architecture, code, interfaces, and experiments. If an idea survives contact with reality, it becomes a tool someone can actually use.</span><span data-lang-content="ru">Иногда всё начинается с поиска по документам. Иногда — с необходимости связать несколько моделей, сервисов и состояний в единый контур. А иногда достаточно странного технического вопроса, который не даёт покоя: «а что, если попробовать сделать это совсем иначе?» Такие вопросы постепенно превращаются в архитектуру, код, интерфейсы и эксперименты. Если идея выдерживает столкновение с реальностью — из неё появляется инструмент, которым уже можно пользоваться.</span></p>
 
         <div class="capabilities" aria-label="Capabilities" data-i18n-aria="capabilities-aria">
           <article class="cap-card">
-            <span class="cap-tag" data-i18n="cap-rag-span">RAG</span>
+            <span class="cap-tag">RAG</span>
             <div class="cap-content">
-              <h3 data-i18n="cap-rag-title">Search and knowledge</h3>
-              <p data-i18n="cap-rag-desc">When ordinary search stops being enough, the problem becomes not only the data itself, but how a system understands its relationships, origin, and context. RAG, vector search, indexing, metadata, and document processing become parts of one mechanism rather than goals of their own.</p>
+              <h3><span data-lang-content="en">Search and knowledge</span><span data-lang-content="ru">Поиск и знания</span></h3>
+              <p><span data-lang-content="en">When ordinary search stops being enough, the problem becomes not only the data itself, but how a system understands its relationships, origin, and context. RAG, vector search, indexing, metadata, and document processing become parts of one mechanism rather than goals of their own.</span><span data-lang-content="ru">Когда информации становится слишком много для обычного поиска, приходится думать уже не только о данных, но и о том, как система понимает их связи, происхождение и контекст. RAG, векторный поиск, индексация, метаданные и обработка документов здесь становятся не целью сами по себе, а деталями одного механизма.</span></p>
             </div>
           </article>
           <article class="cap-card">
-            <span class="cap-tag" data-i18n="cap-ai-span">SYS</span>
+            <span class="cap-tag">SYS</span>
             <div class="cap-content">
-              <h3 data-i18n="cap-ai-title">Infrastructure and runtimes</h3>
-              <p data-i18n="cap-ai-desc">Sometimes the hardest problem is not inside the model at all, but around it: routing, state, service boundaries, call cost, local execution, or performance. Those are the moments when it becomes useful to go below familiar abstractions and see what the system truly needs.</p>
+              <h3><span data-lang-content="en">Infrastructure and runtimes</span><span data-lang-content="ru">Инфраструктура и рантаймы</span></h3>
+              <p><span data-lang-content="en">Sometimes the hardest problem is not inside the model at all, but around it: routing, state, service boundaries, call cost, local execution, or performance. Those are the moments when it becomes useful to go below familiar abstractions and see what the system truly needs.</span><span data-lang-content="ru">Иногда главная проблема находится не в самой модели, а вокруг неё: маршрутизация, состояние, границы сервисов, стоимость вызовов, локальное исполнение или производительность. В таких задачах особенно интересно спускаться ниже привычных абстракций и разбираться, что действительно необходимо системе для работы.</span></p>
             </div>
           </article>
           <article class="cap-card">
-            <span class="cap-tag" data-i18n="cap-lab-span">LAB</span>
+            <span class="cap-tag">LAB</span>
             <div class="cap-content">
-              <h3 data-i18n="cap-lab-title">Testing and experiments</h3>
-              <p data-i18n="cap-lab-desc">A good idea does not stop being an experiment just because it worked once. That is why implementations are followed by tests, reproducible scenarios, benchmarks, and deliberate attempts to find the conditions under which everything breaks.</p>
+              <h3><span data-lang-content="en">Testing and experiments</span><span data-lang-content="ru">Проверка и эксперименты</span></h3>
+              <p><span data-lang-content="en">A good idea does not stop being an experiment just because it worked once. That is why implementations are followed by tests, reproducible scenarios, benchmarks, and deliberate attempts to find the conditions under which everything breaks.</span><span data-lang-content="ru">Хорошая идея не перестаёт быть экспериментом только потому, что однажды успешно запустилась. Поэтому рядом с реализацией появляются тесты, воспроизводимые сценарии, бенчмарки и попытки найти условия, при которых всё сломается.</span></p>
             </div>
           </article>
           <article class="cap-card">
-            <span class="cap-tag" data-i18n="cap-ui-span">UI</span>
+            <span class="cap-tag">UI</span>
             <div class="cap-content">
-              <h3 data-i18n="cap-ui-title">Interfaces</h3>
-              <p data-i18n="cap-ui-desc">Even the most complicated system eventually meets a person. At that point architecture has to become a clear interface: a gallery, dashboard, local tool, demo, or simply a page that does not require reading the documentation first.</p>
+              <h3><span data-lang-content="en">Interfaces</span><span data-lang-content="ru">Интерфейсы</span></h3>
+              <p><span data-lang-content="en">Even the most complicated system eventually meets a person. At that point architecture has to become a clear interface: a gallery, dashboard, local tool, demo, or simply a page that does not require reading the documentation first.</span><span data-lang-content="ru">Даже самая сложная система в какой-то момент встречается с человеком. И тогда архитектура должна превратиться в понятный интерфейс: галерею, панель управления, локальный инструмент, демо или просто страницу, где не приходится сначала читать документацию, чтобы понять, что происходит.</span></p>
             </div>
           </article>
         </div>
@@ -174,56 +160,51 @@
     </section>
 
     <section id="projects" class="section projects-section" aria-labelledby="projects-title">
-      <div class="section-label" data-i18n="projects-label">What came out of it</div>
+      <div class="section-label"><span data-lang-content="en">What came out of it</span><span data-lang-content="ru">То, что получилось в результате</span></div>
       <div class="section-body">
         <div class="section-heading-row">
           <div>
-            <h2 id="projects-title" data-i18n="projects-title">Some ideas are worth taking all the way. Others only need to go far enough to show what they can do.</h2>
-            <p class="lead compact" data-i18n="projects-lead">
-              Finished tools, research systems, and small experiments live side by side here. They started for different reasons and solve very different problems, but each of them once began with one simple question: “will this work?”
-            </p>
+            <h2 id="projects-title"><span data-lang-content="en">Some ideas are worth taking all the way. Others only need to go far enough to show what they can do.</span><span data-lang-content="ru">Некоторые идеи стоит довести до конца. Другие — хотя бы достаточно далеко, чтобы понять, на что они способны.</span></h2>
+            <p class="lead compact"><span data-lang-content="en">Finished tools, research systems, and small experiments live side by side here. They started for different reasons and solve very different problems, but each of them once began with one simple question: “will this work?”</span><span data-lang-content="ru">Здесь соседствуют законченные инструменты, исследовательские системы и небольшие эксперименты. Они появились по разным причинам и решают совершенно разные задачи, но каждый из них когда-то начинался с простого вопроса: «а получится ли?»</span></p>
           </div>
           <div class="filter-bar" role="group" aria-label="Project filters" data-js="filters" data-i18n-aria="filters-aria"></div>
         </div>
 
-        <div class="project-grid" data-js="project-grid"></div>
+        <div class="project-grid" id="project-grid" data-js="project-grid"></div>
+        <button class="button project-more" type="button" aria-controls="project-grid" data-js="project-more" hidden><span data-lang-content="en">Show more projects</span><span data-lang-content="ru">Показать ещё проекты</span></button>
       </div>
     </section>
 
     <section id="evidence" class="section evidence-section" aria-labelledby="evidence-title">
-      <div class="section-label" data-i18n="evidence-label">When the idea already works</div>
+      <div class="section-label"><span data-lang-content="en">When the idea already works</span><span data-lang-content="ru">Когда идея уже заработала</span></div>
       <div class="section-body evidence-grid">
         <div>
-          <h2 id="evidence-title" data-i18n="evidence-title">A working result is more interesting than a beautiful hypothesis.</h2>
-          <p class="lead" data-i18n="evidence-lead">
-            That is why projects keep more than their best screenshots. Architecture decisions, limitations, tests, failed directions, and experimental results are part of the work too — sometimes they explain the final system better than the polished result ever could.
-          </p>
+          <h2 id="evidence-title"><span data-lang-content="en">A working result is more interesting than a beautiful hypothesis.</span><span data-lang-content="ru">Работающий результат интереснее красивой гипотезы.</span></h2>
+          <p class="lead"><span data-lang-content="en">That is why projects keep more than their best screenshots. Architecture decisions, limitations, tests, failed directions, and experimental results are part of the work too — sometimes they explain the final system better than the polished result ever could.</span><span data-lang-content="ru">Поэтому рядом с проектами остаются не только удачные скриншоты. Архитектурные решения, ограничения, тесты, неудачные направления и результаты экспериментов тоже являются частью работы — иногда именно они лучше всего объясняют, почему система получилась такой, какой получилась.</span></p>
         </div>
 
         <div class="evidence-panel">
           <div class="panel-line">
-            <p data-i18n-html="evidence-p1"><strong>Show what actually works.</strong> Project status and the boundaries of the current implementation should be clear without having to read between the lines.</p>
+            <p><span data-lang-content="en"><strong>Show what actually works.</strong> Project status and the boundaries of the current implementation should be clear without having to read between the lines.</span><span data-lang-content="ru"><strong>Показывать то, что действительно работает.</strong> Статус проекта и границы текущей реализации должны быть понятны без необходимости угадывать их между строк.</span></p>
           </div>
           <div class="panel-line">
-            <p data-i18n-html="evidence-p2"><strong>Do not hide the limits.</strong> Every experiment has conditions where it stops working. That can be just as useful as a successful result.</p>
+            <p><span data-lang-content="en"><strong>Do not hide the limits.</strong> Every experiment has conditions where it stops working. That can be just as useful as a successful result.</span><span data-lang-content="ru"><strong>Не прятать ограничения.</strong> У любого эксперимента есть условия, в которых он перестаёт работать. Это не менее полезная информация, чем успешный результат.</span></p>
           </div>
           <div class="panel-line">
-            <p data-i18n-html="evidence-p3"><strong>Explain the architecture when it matters.</strong> Sometimes one diagram or technical note says more about a system than ten polished screenshots.</p>
+            <p><span data-lang-content="en"><strong>Explain the architecture when it matters.</strong> Sometimes one diagram or technical note says more about a system than ten polished screenshots.</span><span data-lang-content="ru"><strong>Объяснять архитектуру, когда она важна.</strong> Иногда одна схема или техническая заметка рассказывает о системе больше, чем десяток красивых скриншотов.</span></p>
           </div>
           <div class="panel-line">
-            <p data-i18n-html="evidence-p4"><strong>Test ideas in practice.</strong> If a result depends on performance, accuracy, or reproducibility, it is better to measure it than describe it with adjectives.</p>
+            <p><span data-lang-content="en"><strong>Test ideas in practice.</strong> If a result depends on performance, accuracy, or reproducibility, it is better to measure it than describe it with adjectives.</span><span data-lang-content="ru"><strong>Проверять идеи на практике.</strong> Если результат действительно зависит от производительности, точности или воспроизводимости, его лучше измерить, чем описывать прилагательными.</span></p>
           </div>
         </div>
       </div>
     </section>
 
     <section id="contact" class="section contact-section" aria-labelledby="contact-title">
-      <div class="section-label" data-i18n="contact-label">If you feel like continuing the conversation</div>
+      <div class="section-label"><span data-lang-content="en">If you feel like continuing the conversation</span><span data-lang-content="ru">Если захочется продолжить разговор</span></div>
       <div class="section-body contact-body">
-        <h2 id="contact-title" data-i18n="contact-title">Let’s discuss the problem, not just the stack.</h2>
-        <p class="lead compact" data-i18n="contact-lead">
-          If something here feels familiar, or there is an idea that would be interesting to try turning into a real system, Telegram or email are the easiest ways to get in touch. For technical context, GitHub usually says more than can fit on a single page.
-        </p>
+        <h2 id="contact-title"><span data-lang-content="en">Let’s discuss the problem, not just the stack.</span><span data-lang-content="ru">Обсудим задачу, а не только стек.</span></h2>
+        <p class="lead compact"><span data-lang-content="en">If something here feels familiar, or there is an idea that would be interesting to try turning into a real system, Telegram or email are the easiest ways to get in touch. For technical context, GitHub usually says more than can fit on a single page.</span><span data-lang-content="ru">Если среди этих проектов нашлось что-то близкое по духу или появилась идея, которую было бы интересно попробовать реализовать, связаться проще всего через Telegram или email. Для технического контекста всегда остаётся GitHub — там обычно можно увидеть гораздо больше, чем помещается на одной странице.</span></p>
         <div class="contact-links">
           <a href="https://t.me/lotargo_blog" target="_blank" rel="noreferrer">Telegram</a>
           <a href="mailto:etot.mir.realen@gmail.com">Email</a>
@@ -235,7 +216,7 @@
 
   <footer class="site-footer">
     <span>Lotargo / Oleg Boiko</span>
-    <span data-i18n="footer-title">Ideas · experiments · working systems</span>
+    <span><span data-lang-content="en">Ideas · experiments · working systems</span><span data-lang-content="ru">Идеи · эксперименты · работающие системы</span></span>
     <span>2026</span>
     <span class="engagement-counter" data-engagement-scope="_site" data-engagement-field="views" data-engagement-shell><span data-engagement-label="visits">Visits</span> <span class="engagement-value" data-state="loading">−</span></span>
   </footer>
@@ -244,8 +225,6 @@
   <script src="./assets/js/notifications.js"></script>
   <script src="./assets/js/firebase-config.js?v=20261114-1"></script>
   <script src="./assets/js/engagement-shell.js?v=20261114-5"></script>
-  <script src="./assets/js/main.js?v=20261114-5"></script>
-  <script src="./assets/js/narrative-runtime.js"></script>
-  <script src="./assets/js/landing-copy.js?v=20260903-1"></script>
+  <script src="./assets/js/main.js?v=20261207-1"></script>
 </body>
 </html>

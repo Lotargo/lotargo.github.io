@@ -4,20 +4,6 @@
 */
 
 (function () {
-  const currentScript = document.currentScript;
-
-  function loadTelegramUi() {
-    if (window.__LOTARGO_TELEGRAM_UI__ || document.querySelector('script[data-telegram-ui-loader]')) return;
-
-    const script = document.createElement('script');
-    script.dataset.telegramUiLoader = 'true';
-    script.src = new URL('telegram-ui.js?v=20260724-1', currentScript?.src || window.location.href).href;
-    script.async = true;
-    document.head.appendChild(script);
-  }
-
-  loadTelegramUi();
-
   const list = document.querySelector('[data-js="blog-post-list"]');
   if (!list) return;
 
@@ -66,8 +52,7 @@
     const readLink = document.createElement('a');
     readLink.className = 'post-link';
     readLink.href = headingLink.href;
-    readLink.dataset.i18n = 'post-read-note';
-    readLink.textContent = 'Read note';
+    addLocalizedText(readLink, 'span', { en: 'Read note', ru: 'Читать заметку' });
     article.appendChild(readLink);
 
     const counters = window.LOTARGO_ENGAGEMENT_SHELL?.createCardSummary(post.slug, headingLink.href);

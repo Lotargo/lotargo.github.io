@@ -7,19 +7,9 @@
   <meta name="theme-color" content="#f4f1e8" />
   <title>Lotargo Blog</title>
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  <script src="../assets/js/site-preferences.js"></script>
   <link rel="stylesheet" href="../assets/css/styles.css" />
   <link rel="stylesheet" href="../assets/css/engagement.css?v=20261114-5" />
-  <link rel="stylesheet" href="../assets/css/render-fixes.css" />
-  <script>
-    (function () {
-      try {
-        if (localStorage.getItem('lotargo-theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]').content = '#000000';
-        }
-      } catch {}
-    })();
-  </script>
 </head>
 <body data-title-i18n="blog-page-title">
   <a class="skip-link" href="#posts">Skip to posts</a>
@@ -28,43 +18,62 @@
       <span class="brand-mark" aria-hidden="true">LØ</span>
       <span class="brand-text">Lotargo</span>
     </a>
-    <div class="header-controls">
-      <a class="github-link" href="https://github.com/Lotargo" target="_blank" rel="noreferrer" aria-label="GitHub Profile">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-          <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-        </svg>
-        <span>GitHub</span>
-      </a>
+    <button class="header-menu-toggle" type="button" aria-controls="site-header-menu" aria-expanded="false"><span data-lang-content="en">Menu</span><span data-lang-content="ru">Меню</span></button>
+    <div class="header-panel" id="site-header-menu">
       <nav class="nav" aria-label="Blog navigation">
-        <a href="../" data-i18n="blog-nav-home">Home</a>
-        <a href="#posts" data-i18n="blog-nav-posts">Posts</a>
-        <a href="../#projects" data-i18n="nav-projects">Projects</a>
+        <a href="../"><span data-lang-content="en">Home</span><span data-lang-content="ru">Главная</span></a>
+        <a href="#posts"><span data-lang-content="en">Posts</span><span data-lang-content="ru">Посты</span></a>
+        <a href="../#projects"><span data-lang-content="en">Projects</span><span data-lang-content="ru">Проекты</span></a>
       </nav>
-      <button class="theme-toggle" type="button" data-js="theme-toggle" aria-label="Switch color theme">
-        <span data-js="theme-label">Theme</span>
-      </button>
-      <button class="lang-toggle" type="button" data-js="lang-toggle" aria-label="Switch language">
-        <span data-js="lang-label">EN</span>
-      </button>
+      <div class="header-controls">
+        <div class="header-socials">
+          <a class="github-link" href="https://github.com/Lotargo" target="_blank" rel="noreferrer" aria-label="GitHub Profile">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <a class="telegram-channel-link" href="https://t.me/lotargo_blog" target="_blank" rel="noreferrer" aria-label="Telegram">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+              <path d="M21.7 3.3 18.5 19c-.2 1.1-.8 1.4-1.7.9l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-8c.4-.4-.1-.6-.6-.2L6.3 13l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.7.2 1.5 1.4Z"/>
+            </svg>
+            <span>Telegram</span>
+          </a>
+        </div>
+        <button class="theme-toggle" type="button" data-js="theme-toggle" aria-label="Switch color theme">
+          <span data-theme-content="light"><span data-lang-content="en">Dark</span><span data-lang-content="ru">Темная</span></span><span data-theme-content="dark"><span data-lang-content="en">Light</span><span data-lang-content="ru">Светлая</span></span>
+        </button>
+        <button class="lang-toggle" type="button" data-js="lang-toggle" aria-label="Switch language">
+          <span data-lang-content="en">RU</span><span data-lang-content="ru">EN</span>
+        </button>
+      </div>
     </div>
   </header>
   <main id="top" class="blog-shell">
     <section class="blog-hero" aria-labelledby="blog-title">
       <div class="hero-kicker">
-        <span data-i18n="blog-kicker">Development notes / architecture / releases</span>
+        <span><span data-lang-content="en">Development notes / architecture / releases</span><span data-lang-content="ru">Заметки о разработке / архитектура / релизы</span></span>
       </div>
-      <h1 id="blog-title" class="blog-title" data-i18n="blog-title">Lotargo Blog</h1>
-      <p class="blog-intro" data-i18n="blog-intro">Notes about AI systems, RAG architecture, runtime experiments, verification work, and the decisions behind public project pages.</p>
+      <h1 id="blog-title" class="blog-title"><span data-lang-content="en">Lotargo Blog</span><span data-lang-content="ru">Блог Lotargo</span></h1>
+      <p class="blog-intro"><span data-lang-content="en">Notes about AI systems, RAG architecture, runtime experiments, verification work, and the decisions behind public project pages.</span><span data-lang-content="ru">Заметки об ИИ-системах, RAG-архитектуре, экспериментах со средами исполнения, верификации и решениях за публичными страницами проектов.</span></p>
+      <div class="blog-telegram-actions">
+        <a class="button telegram-action" href="https://t.me/lotargo_blog" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+            <path d="M21.7 3.3 18.5 19c-.2 1.1-.8 1.4-1.7.9l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-8c.4-.4-.1-.6-.6-.2L6.3 13l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.7.2 1.5 1.4Z"/>
+          </svg>
+          <span data-lang-content="en">Follow the Russian Telegram channel</span><span data-lang-content="ru">Подписаться на Telegram-канал</span>
+        </a>
+      </div>
     </section>
     <section id="posts" class="section blog-section" aria-labelledby="posts-title">
-      <div class="section-label" data-i18n="blog-posts-label">Posts</div>
+      <div class="section-label"><span data-lang-content="en">Posts</span><span data-lang-content="ru">Посты</span></div>
       <div class="section-body">
         <div class="section-heading-row">
           <div>
-            <h2 id="posts-title" data-i18n="blog-posts-title">Latest notes</h2>
-            <p class="lead compact" data-i18n="blog-posts-lead">A static archive that can later grow from markdown sources into generated pages.</p>
+            <h2 id="posts-title"><span data-lang-content="en">Latest notes</span><span data-lang-content="ru">Последние заметки</span></h2>
+            <p class="lead compact"><span data-lang-content="en">A static archive that can later grow from markdown sources into generated pages.</span><span data-lang-content="ru">Статический архив, который позже можно вырастить из markdown-исходников в генерируемые страницы.</span></p>
           </div>
-          <a class="button" href="../" data-i18n="blog-back-home">Back home</a>
+          <a class="button" href="../"><span data-lang-content="en">Back home</span><span data-lang-content="ru">На главную</span></a>
         </div>
         <div class="post-list" data-js="blog-post-list">
           <article class="post-card">
@@ -76,7 +85,7 @@
             <h3><a href="./posts/gemini-safety-filter-layers.html"><span data-lang-content="en">The Filter Matryoshka: Notes on Gemini Safety Layers</span><span data-lang-content="ru">Матрёшка фильтров: заметки о safety-слоях Gemini</span></a></h3>
             <p data-lang-content="en">A defensive note about input moderation, reasoning traces, final-output filters, and why LLM safety systems should not depend on a single layer.</p>
             <p data-lang-content="ru">Defensive-разбор input moderation, reasoning-трасс, финального output-фильтра и того, почему безопасная LLM-система не должна зависеть от одного слоя.</p>
-            <a class="post-link" href="./posts/gemini-safety-filter-layers.html" data-i18n="post-read-note">Read note</a>
+            <a class="post-link" href="./posts/gemini-safety-filter-layers.html"><span data-lang-content="en">Read note</span><span data-lang-content="ru">Читать заметку</span></a>
           </article>
         </div>
       </div>
@@ -90,7 +99,7 @@
   <script src="../assets/js/firebase-config.js?v=20261114-1"></script>
   <script src="../assets/js/engagement-shell.js?v=20261114-5"></script>
   <script src="../assets/js/blog-posts.js"></script>
-  <script src="../assets/js/blog-index.js?v=20261114-5"></script>
-  <script src="../assets/js/main.js?v=20261114-5"></script>
+  <script src="../assets/js/blog-index.js?v=20261207-1"></script>
+  <script src="../assets/js/main.js?v=20261207-1"></script>
 </body>
 </html>

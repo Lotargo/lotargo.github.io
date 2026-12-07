@@ -37,48 +37,7 @@
     });
   }
 
-  function loadRenderFixes() {
-    if (document.querySelector('link[href$="render-fixes.css"]')) return;
-
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = new URL('../css/render-fixes.css', scriptUrl).href;
-    document.head.appendChild(link);
-  }
-
-  function prepareVisualNovelArticle() {
-    if (!window.location.pathname.endsWith('/visual-novel-ai-game.html')) return;
-
-    if (!document.querySelector('link[data-visual-novel-article-styles]')) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.dataset.visualNovelArticleStyles = 'true';
-      link.href = new URL('../css/visual-novel-article.css?v=20260715-1', scriptUrl).href;
-      document.head.appendChild(link);
-    }
-
-    const copy = {
-      en: 'The illustrations below are early visual concepts generated specifically for this project.',
-      ru: 'Иллюстрации ниже — ранние визуальные концепты, сгенерированные специально для этого проекта.'
-    };
-
-    document.querySelectorAll('.post-note--generated').forEach((note) => {
-      const languageBlock = note.closest('[data-lang-content]');
-      const lang = languageBlock?.dataset.langContent === 'ru' ? 'ru' : 'en';
-      note.className = 'post-image-origin-note';
-      note.textContent = copy[lang];
-    });
-  }
-
   function loadImageViewer() {
-    if (!document.querySelector('link[data-image-viewer-styles]')) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.dataset.imageViewerStyles = 'true';
-      link.href = new URL(`../css/image-viewer.css?v=${imageViewerVersion}`, scriptUrl).href;
-      document.head.appendChild(link);
-    }
-
     if (!document.querySelector('[data-lightbox], .post-figure img, [data-gallery] img')) {
       return Promise.resolve();
     }
@@ -111,18 +70,21 @@
     const currentIndex = posts.findIndex((post) => post.slug === currentSlug);
     if (currentIndex === -1) return;
 
-    function addTitleNodes(container, post) {
-      const title = post.shortTitle || post.title || post.slug;
+    function appendLocalized(container, tag, copy) {
+      for (const lang of ['en', 'ru']) {
+        const node = document.createElement(tag);
+        node.dataset.langContent = lang;
+        node.textContent = localized(copy, lang);
+        container.appendChild(node);
+      }
+    }
 
-      const enTitle = document.createElement('strong');
-      enTitle.dataset.langContent = 'en';
-      enTitle.textContent = localized(title, 'en');
-      container.appendChild(enTitle);
-
-      const ruTitle = document.createElement('strong');
-      ruTitle.dataset.langContent = 'ru';
-      ruTitle.textContent = localized(title, 'ru');
-      container.appendChild(ruTitle);
+    function createDirectionLabel(direction) {
+      const label = document.createElement('span');
+      appendLocalized(label, 'span', direction === 'prev'
+        ? { en: 'Previous', ru: 'Предыдущая' }
+        : { en: 'Next', ru: 'Следующая' });
+      return label;
     }
 
     function createEnabledLink(direction, post) {
@@ -130,12 +92,9 @@
       link.className = 'post-page-link';
       link.href = post.href || `./${post.slug}.html`;
 
-      const label = document.createElement('span');
-      label.dataset.i18n = direction === 'prev' ? 'post-prev' : 'post-next';
-      label.textContent = direction === 'prev' ? 'Previous' : 'Next';
-      link.appendChild(label);
+      link.appendChild(createDirectionLabel(direction));
 
-      addTitleNodes(link, post);
+      appendLocalized(link, 'strong', post.shortTitle || post.title || post.slug);
       return link;
     }
 
@@ -144,15 +103,11 @@
       node.className = 'post-page-link is-disabled';
       node.setAttribute('aria-disabled', 'true');
 
-      const label = document.createElement('span');
-      label.dataset.i18n = direction === 'prev' ? 'post-prev' : 'post-next';
-      label.textContent = direction === 'prev' ? 'Previous' : 'Next';
-      node.appendChild(label);
+      node.appendChild(createDirectionLabel(direction));
 
-      const empty = document.createElement('strong');
-      empty.dataset.i18n = direction === 'prev' ? 'post-prev-none' : 'post-next-none';
-      empty.textContent = direction === 'prev' ? 'No earlier post' : 'No later post';
-      node.appendChild(empty);
+      appendLocalized(node, 'strong', direction === 'prev'
+        ? { en: 'No earlier post', ru: 'Нет более ранней статьи' }
+        : { en: 'No later post', ru: 'Нет более поздней статьи' });
       return node;
     }
 
@@ -162,25 +117,12 @@
     );
   }
 
-  loadRenderFixes();
-  prepareVisualNovelArticle();
   loadImageViewer().catch(() => {});
   loadBlogPostsManifest().then(normalizePostPagination).catch(() => {});
   loadScript(
-    new URL('telegram-ui.js?v=20260724-1', scriptUrl).href,
+    new URL('telegram-ui.js?v=20261207-1', scriptUrl).href,
     'Failed to load Telegram UI'
   ).catch(() => {});
-
-  const memoryHero = document.querySelector('.memory-hero');
-  if (memoryHero) {
-    memoryHero.querySelectorAll('text').forEach((node) => {
-      if (node.textContent.trim() === 'CLICKHOUSE') {
-        node.setAttribute('x', '12');
-        node.setAttribute('y', '318');
-        node.setAttribute('style', 'font-size:13px;letter-spacing:.28em');
-      }
-    });
-  }
 
   const mermaidBlocks = document.querySelectorAll('.mermaid');
   if (!mermaidBlocks.length) return;

@@ -21,9 +21,9 @@ blog/posts/                        Generated or legacy static HTML articles
 blog/content/                      Markdown sources and installed article manifests
 blog/assets/                       Per-article images, diagrams, audio, and video
 assets/css/styles.css              Main visual system
-assets/css/render-fixes.css        Rendering compatibility fixes
 assets/css/image-viewer.css        Galleries and fullscreen image viewer
-assets/js/main.js                  Theme, language, notifications, project cards
+assets/js/site-preferences.js      Theme, language, and dock position before first paint
+assets/js/main.js                  Site controls, notifications, and project cards
 assets/js/projects.js              Project card manifest
 assets/js/blog-posts.js            Shared blog metadata manifest
 assets/js/blog-index.js            Blog index renderer

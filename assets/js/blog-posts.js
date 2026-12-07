@@ -504,6 +504,29 @@ window.BLOG_POSTS = [
       "en": "A personal music collection, saving during playback, and rights to generated songs."
     },
     "notify": false
+  },
+  {
+    "slug": "it-hiring-automation",
+    "date": "2026-12-07",
+    "href": "./it-hiring-automation.html",
+    "url": "./blog/posts/it-hiring-automation.html",
+    "type": {
+      "ru": "Заметки",
+      "en": "Essays"
+    },
+    "title": {
+      "ru": "На отклик отвечает бот. В штат ищут суперсеньора",
+      "en": "A Bot Answers Your Application. They're Hiring a Super-Senior"
+    },
+    "shortTitle": {
+      "ru": "На отклик отвечает бот",
+      "en": "A Bot Answers Your Application"
+    },
+    "description": {
+      "ru": "Почему в IT требуют дипломы и глубокие знания, а после найма ждут результата со скоростью кодинг-агента, почти без времени на проверку.",
+      "en": "Why tech hiring demands credentials and deep technical skills, then expects results at coding-agent speed with almost no time to verify them."
+    },
+    "notify": false
   }
 
 ];

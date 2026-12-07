@@ -17,7 +17,8 @@
     "telegram": {
       "ru": {
         "presentation": "rich-html",
-        "cover": "assets/telegram-cover.jpg"
+        "cover": "assets/telegram-cover.jpg",
+        "article_link": "framed"
       }
     }
   },

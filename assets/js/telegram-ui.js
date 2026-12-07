@@ -15,7 +15,7 @@
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.dataset.telegramUiStyles = 'true';
-    link.href = new URL('../css/telegram.css?v=20260724-2', scriptUrl).href;
+    link.href = new URL('../css/telegram.css?v=20261207-typography', scriptUrl).href;
     document.head.appendChild(link);
   }
 

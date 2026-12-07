@@ -61,22 +61,6 @@
   min-width: 0;
 }
 
-.post-article h1 {
-  max-width: 16ch;
-  margin-top: 18px;
-  font-size: clamp(42px, 6vw, 78px);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
-.post-article h2 {
-  max-width: 20ch;
-  line-height: 1.06;
-  text-wrap: balance;
-}
-
 .post-article p,
 .post-article ul,
 .post-article ol,
@@ -151,18 +135,6 @@
   .blog-telegram-actions .telegram-action,
   .post-telegram-action {
     width: 100%;
-  }
-
-  .post-article h1 {
-    max-width: none;
-    font-size: clamp(38px, 12vw, 58px);
-    line-height: 1;
-    letter-spacing: -0.02em;
-  }
-
-  .post-article h2 {
-    max-width: none;
-    font-size: clamp(27px, 8vw, 38px);
   }
 
   .post-article ul,

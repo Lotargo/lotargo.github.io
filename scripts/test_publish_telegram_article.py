@@ -7,6 +7,31 @@ from scripts import publish_telegram_article as publisher
 
 
 class TelegramArticlePublisherTests(unittest.TestCase):
+    def test_rich_article_can_use_a_framed_text_link(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            content = root / "blog" / "content"
+            content.mkdir(parents=True)
+            manifest = content / "sample.article.json"
+            manifest.write_text(json.dumps({
+                "slug": "sample",
+                "date": "2026-12-07",
+                "post": {
+                    "title": {"ru": "A & B"},
+                    "description": {"ru": "Заметка"},
+                },
+                "distribution": {"telegram": {"ru": {
+                    "presentation": "rich-html",
+                    "cover": None,
+                    "article_link": "framed",
+                }}},
+            }), encoding="utf-8")
+            article = publisher.load_article(root, manifest, "https://example.test")
+            html = publisher.rich_article_payload(article)["html"]
+            self.assertIn("<table bordered><tr><th>A &amp; B</th></tr>", html)
+            self.assertIn('<a href="https://example.test/blog/posts/sample.html">', html)
+            self.assertNotIn("<tg-button", html)
+
     def test_markdown_to_telegram_html(self) -> None:
         markdown = (
             "# Заголовок\n\n"

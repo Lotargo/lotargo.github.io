@@ -68,6 +68,7 @@ class TelegramArticle:
     visible_characters: int
     source_hash: str
     enabled: bool = True
+    article_link: str = "button"
 
 
 def fail(message: str) -> "NoReturn":
@@ -309,6 +310,9 @@ def load_article(root: Path, manifest_path: Path, site_url: str) -> TelegramArti
     enabled = config.get("enabled", True)
     if not isinstance(enabled, bool):
         fail("distribution.telegram.ru.enabled must be true or false")
+    article_link = config.get("article_link", "button")
+    if article_link not in ("button", "framed"):
+        fail("distribution.telegram.ru.article_link must be 'button' or 'framed'")
 
     configured_presentation = config.get("presentation")
     if configured_presentation is not None and configured_presentation not in PRESENTATIONS:
@@ -357,6 +361,7 @@ def load_article(root: Path, manifest_path: Path, site_url: str) -> TelegramArti
                 cover_path,
             ),
             enabled=enabled,
+            article_link=article_link,
         )
 
     telegram_markdown = telegram_path.read_text(encoding="utf-8")
@@ -408,6 +413,7 @@ def load_article(root: Path, manifest_path: Path, site_url: str) -> TelegramArti
             cover_path,
         ),
         enabled=enabled,
+        article_link=article_link,
     )
 
 
@@ -453,10 +459,18 @@ def rich_article_payload(article: TelegramArticle) -> dict[str, Any]:
             {"id": "cover", "media": {"type": "photo", "media": "attach://cover"}}
         ]
     url = html.escape(article.article_url, quote=True)
-    payload["html"] = (
-        f'{body}\n<tg-button-row><tg-button type="url" url="{url}" '
-        'style="primary">Полная версия в блоге</tg-button></tg-button-row>'
-    )
+    if article.article_link == "framed":
+        title = html.escape(article.title)
+        link = (
+            f'<table bordered><tr><th>{title}</th></tr><tr><td align="center">'
+            f'<a href="{url}"><b>Полная версия в блоге</b></a></td></tr></table>'
+        )
+    else:
+        link = (
+            f'<tg-button-row><tg-button type="url" url="{url}" '
+            'style="primary">Полная версия в блоге</tg-button></tg-button-row>'
+        )
+    payload["html"] = f"{body}\n{link}"
     return payload
 
 

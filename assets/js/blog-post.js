@@ -167,7 +167,7 @@
   loadImageViewer().catch(() => {});
   loadBlogPostsManifest().then(normalizePostPagination).catch(() => {});
   loadScript(
-    new URL('telegram-ui.js?v=20260724-1', scriptUrl).href,
+    new URL('telegram-ui.js?v=20261207-typography', scriptUrl).href,
     'Failed to load Telegram UI'
   ).catch(() => {});
 

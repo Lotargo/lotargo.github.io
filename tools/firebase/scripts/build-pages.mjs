@@ -192,6 +192,7 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
     'assets/css/narrative.css',
     'assets/js/firebase-config.js',
     'assets/js/engagement-shell.js',
+    'assets/js/blog-post.js',
     'assets/js/main.js',
     'assets/js/projects.js',
     'assets/js/blog-index.js'

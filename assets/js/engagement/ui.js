@@ -13,7 +13,7 @@ function start() {
   const css = existingCss || document.createElement('link');
   if (!existingCss) {
     css.rel = 'stylesheet';
-    css.href = new URL('../../css/engagement.css?v=20261114-5', import.meta.url).href;
+    css.href = new URL('../../css/engagement.css?v=20261210-1', import.meta.url).href;
     document.head.appendChild(css);
   }
   const stylesReady = css.sheet ? Promise.resolve() : new Promise((resolve) => {
@@ -162,16 +162,17 @@ function start() {
   document.querySelectorAll('.post-card').forEach((card) => {
     const link = card.querySelector('h3 a');
     const id = card.dataset.articleSlug || link?.getAttribute('href')?.split('/').pop()?.replace(/\.html(?:\?.*)?$/, '');
-    if (!validSlug(id)) return;
+    if (!link || !validSlug(id)) return;
     scopes.push(id);
     const row = card.querySelector('.engagement-summary') || window.LOTARGO_ENGAGEMENT_SHELL.createCardSummary(id, link.href);
     row.dataset.realtimeScope = id;
+    const footer = card.querySelector('.post-card-footer') || card;
+    if (row.parentElement !== footer) footer.appendChild(row);
     counter(id, 'views', 'views');
     counter(id, 'likes', 'reactions');
     const discussion = row.querySelector('[data-engagement-copy="comments"]');
     translate(discussion, 'comments');
     discussion.href = new URL(link.href).pathname + '#comments';
-    card.appendChild(row);
   });
 
   let selectedReaction = null;
@@ -269,11 +270,9 @@ function start() {
   }
 
   function paintReactions() {
-    document.querySelectorAll('.engagement-summary[data-realtime-scope]').forEach((row) => {
-      const stats = counts.get(row.dataset.realtimeScope);
-      if (stats) window.LOTARGO_ENGAGEMENT_SHELL.paintReactions(row, stats, row === reactionRow ? selectedReaction : null);
-    });
-    const values = reactionCounts(counts.get(articleSlug) || { views: 0, likes: 0 });
+    const stats = counts.get(articleSlug);
+    if (reactionRow && stats) window.LOTARGO_ENGAGEMENT_SHELL.paintReactions(reactionRow, stats, selectedReaction);
+    const values = reactionCounts(stats || { views: 0, likes: 0 });
     reactionButtons.forEach(({ control, reaction }) => {
       const selected = selectedReaction === reaction.id;
       const label = `${copy[language][selected ? 'removeReaction' : 'react']} ${reaction[language]} · ${numberFormatter.format(values[reaction.id])}`;

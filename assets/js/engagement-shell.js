@@ -13,6 +13,11 @@
     ['fire', '🔥', 'Fire', 'Огонь'], ['clap', '👏', 'Applause', 'Аплодисменты'],
     ['laugh', '😂', 'Funny', 'Смешно'], ['think', '🤔', 'Thought-provoking', 'Заставляет задуматься']
   ];
+  const iconPaths = {
+    views: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'],
+    likes: ['M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z'],
+    choose: ['M19 11a8 8 0 1 0-8 8', 'M7.5 12.5c1.3 2.3 4.3 2.7 6.3 1', 'M8 8h.01M14 8h.01', 'M18 14v8M14 18h8']
+  };
   const copy = {
     en: { views: 'Views', visits: 'Visits', reactions: 'Reactions', comments: 'Comments', choose: 'Choose a reaction',
       cached: 'Last saved value. Updating in the background.', unknown: 'Waiting for the first update.' },
@@ -47,16 +52,17 @@
     return value && [value.views, value.likes].every((number) => Number.isSafeInteger(number) && number >= 0)
       && reactionCounts(value);
   }
-  if (enabled) {
-    const snapshot = window.LOTARGO_ENGAGEMENT_SNAPSHOT;
-    if (mode === 'live' && snapshot?.version === 1 && snapshot.projectId === config.firebaseConfig.projectId
-      && Number.isFinite(Date.parse(snapshot.capturedAt)) && snapshot.counts && typeof snapshot.counts === 'object') {
-      for (const [scope, value] of Object.entries(snapshot.counts)) {
-        if (!(scope === '_site' || /^[a-z0-9][a-z0-9-]{0,79}$/.test(scope)) || !validStats(value)) continue;
-        cached.set(scope, value);
-        savedTimes.set(scope, Date.parse(snapshot.capturedAt));
-      }
+  const snapshot = window.LOTARGO_ENGAGEMENT_SNAPSHOT;
+  if (config?.enabled && (mode === 'live' || (local && !mode))
+    && snapshot?.version === 1 && snapshot.projectId === config.firebaseConfig.projectId
+    && Number.isFinite(Date.parse(snapshot.capturedAt)) && snapshot.counts && typeof snapshot.counts === 'object') {
+    for (const [scope, value] of Object.entries(snapshot.counts)) {
+      if (!(scope === '_site' || /^[a-z0-9][a-z0-9-]{0,79}$/.test(scope)) || !validStats(value)) continue;
+      cached.set(scope, value);
+      savedTimes.set(scope, Date.parse(snapshot.capturedAt));
     }
+  }
+  if (enabled) {
     try {
       const current = localStorage.getItem('lotargo-stats-v2:' + mode + ':' + config.firebaseConfig.projectId);
       const saved = JSON.parse(current || localStorage.getItem('lotargo-stats-v1:' + mode + ':' + config.firebaseConfig.projectId));
@@ -98,10 +104,7 @@
     svg.setAttribute('width', '20'); svg.setAttribute('height', '20');
     svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
     svg.setAttribute('stroke-width', '1.6'); svg.setAttribute('aria-hidden', 'true');
-    const paths = name === 'views'
-      ? ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z']
-      : ['M19 11a8 8 0 1 0-8 8', 'M7.5 12.5c1.3 2.3 4.3 2.7 6.3 1', 'M8 8h.01M14 8h.01', 'M18 14v8M14 18h8'];
-    for (const d of paths) {
+    for (const d of iconPaths[name]) {
       const path = document.createElementNS(svg.namespaceURI, 'path');
       path.setAttribute('d', d); svg.appendChild(path);
     }
@@ -112,14 +115,7 @@
     counter.className = 'engagement-counter';
     counter.dataset.engagementScope = scope;
     counter.dataset.engagementField = field;
-    if (field === 'views') counter.appendChild(icon('views'));
-    if (field === 'likes') {
-      const icons = document.createElement('span');
-      icons.className = 'engagement-reaction-preview';
-      icons.dataset.engagementIcons = '';
-      icons.setAttribute('aria-hidden', 'true');
-      counter.appendChild(icons);
-    }
+    if (field === 'views' || field === 'likes') counter.appendChild(icon(field));
     if (label) {
       const title = document.createElement('span');
       title.className = 'engagement-sr-only';
@@ -135,13 +131,9 @@
   function paintReactions(row, stats, selected = null) {
     const counts = reactionCounts(stats);
     if (!counts) return;
-    const active = reactions.filter(([id]) => counts[id] > 0).sort((a, b) => counts[b[0]] - counts[a[0]]);
     row.querySelectorAll('[data-reaction-id]').forEach((button) => {
       const id = button.dataset.reactionId;
       button.hidden = counts[id] === 0 && selected !== id && !(id === 'heart' && stats.likes === 0);
-    });
-    row.querySelectorAll('[data-engagement-icons]').forEach((node) => {
-      node.textContent = (active.length ? active : reactions.slice(0, 1)).slice(0, 3).map((item) => item[1]).join('');
     });
   }
   function discussionLink(href) {
@@ -152,7 +144,7 @@
     return link;
   }
   function createCardSummary(scope, href) {
-    if (!enabled) return null;
+    if (!enabled && !cached.has(scope)) return null;
     const row = document.createElement('div');
     row.className = 'engagement-summary engagement-summary--card';
     row.dataset.realtimeScope = scope;
@@ -160,7 +152,6 @@
     total.href = new URL(href, location.href).pathname + '#feedback';
     total.appendChild(createCounter(scope, 'likes', 'reactions'));
     row.append(total, createCounter(scope, 'views', 'views'), discussionLink(new URL(href, location.href).pathname + '#comments'));
-    paintReactions(row, cached.get(scope) || { views: 0, likes: 0 });
     return row;
   }
   function createArticleSummary(scope) {

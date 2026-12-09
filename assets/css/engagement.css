@@ -14,7 +14,6 @@
   gap: 12px 20px;
   scroll-margin-top: 120px;
 }
-.engagement-summary--card { gap: 4px 14px; }
 .engagement-counter { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .engagement-counter > svg { width: 18px; height: 18px; flex: 0 0 18px; }
 .engagement-sr-only {
@@ -36,6 +35,36 @@
 }
 .engagement-summary[hidden], .engagement-summary [hidden], [data-engagement-shell][hidden] { display: none; }
 .engagement-summary a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+
+.engagement-summary--card {
+  gap: 0 10px;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.engagement-summary--card > :is(a, .engagement-counter) {
+  min-height: 40px;
+}
+
+.engagement-summary--card > a {
+  padding-inline: 5px;
+  border-radius: var(--control-radius);
+  text-decoration: none;
+}
+
+.engagement-summary--card > a:hover {
+  background: var(--control-hover);
+  color: var(--fg);
+}
+
+.engagement-summary--card .engagement-counter { gap: 5px; }
+.engagement-summary--card .engagement-counter > svg {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .engagement-reaction,
 .engagement-picker-toggle,
@@ -61,7 +90,6 @@
   font: 22px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   letter-spacing: 0;
 }
-.engagement-reaction-preview { font: 18px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .engagement-picker-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 10px; }
 .engagement-picker-toggle > svg { display: block; flex: 0 0 22px; width: 22px; height: 22px; }
 .engagement-picker-panel {

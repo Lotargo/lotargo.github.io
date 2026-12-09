@@ -501,7 +501,7 @@
   if (mainScriptUrl && !window.LOTARGO_ENGAGEMENT_LOADING) {
     window.LOTARGO_ENGAGEMENT_LOADING = true;
     const loadEngagement = () => {
-      import(new URL('engagement/ui.js?v=20261114-6', mainScriptUrl).href).catch(() => {});
+      import(new URL('engagement/ui.js?v=20261210-1', mainScriptUrl).href).catch(() => {});
     };
     if (window.LOTARGO_FIREBASE) loadEngagement();
     else {

@@ -519,6 +519,54 @@ window.BLOG_POSTS = [
       "en": "A personal music collection, saving during playback, and rights to generated songs."
     },
     "notify": false
+  },
+  {
+    "slug": "it-hiring-automation",
+    "image": "./assets/it-hiring-automation/desk-cover.webp",
+    "date": "2026-12-07",
+    "href": "./it-hiring-automation.html",
+    "url": "./blog/posts/it-hiring-automation.html",
+    "type": {
+      "ru": "Заметки",
+      "en": "Essays"
+    },
+    "title": {
+      "ru": "На отклик отвечает бот. В штат ищут суперсеньора",
+      "en": "A Bot Answers Your Application. They're Hiring a Super-Senior"
+    },
+    "shortTitle": {
+      "ru": "На отклик отвечает бот",
+      "en": "A Bot Answers Your Application"
+    },
+    "description": {
+      "ru": "Почему в IT требуют дипломы и глубокие знания, а после найма ждут результата со скоростью кодинг-агента, почти без времени на проверку.",
+      "en": "Why tech hiring demands credentials and deep technical skills, then expects results at coding-agent speed with almost no time to verify them."
+    },
+    "notify": false
+  },
+  {
+    "slug": "adlens",
+    "image": "./assets/adlens/cover.jpg",
+    "date": "2026-12-07",
+    "href": "./adlens.html",
+    "url": "./blog/posts/adlens.html",
+    "type": {
+      "ru": "Проекты",
+      "en": "Projects"
+    },
+    "title": {
+      "ru": "Убрать рекламу. Оставить страницу",
+      "en": "Hide the Ads. Keep the Page Working"
+    },
+    "shortTitle": {
+      "ru": "Как работает AdLens",
+      "en": "How AdLens Works"
+    },
+    "description": {
+      "ru": "Как из лени установить привычное расширение вырос AdLens, свой блокировщик рекламы для Chrome.",
+      "en": "How being too lazy to reinstall my usual ad blocker led me to build AdLens for Chrome."
+    },
+    "notify": false
   }
 
 ];

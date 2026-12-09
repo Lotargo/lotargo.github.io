@@ -1,6 +1,17 @@
 {
   "format_version": 1,
   "posts": {
+    "adlens": {
+      "article_url": "https://lotargo.github.io/blog/posts/adlens.html",
+      "channel_id": -1004375080506,
+      "channel_username": "lotargo_blog",
+      "last_action": "publish",
+      "message_id": 19,
+      "post_url": "https://t.me/lotargo_blog/19",
+      "presentation": "rich-html",
+      "source_hash": "sha256:ca55aa880dfaa9c40688b0b5c36a88e39524bd1d5275c4b4e23b6f4a76782de1",
+      "telegram_source": "adlens.tg-RU.md"
+    },
     "agent-memory-runtime-state": {
       "article_url": "https://lotargo.github.io/blog/posts/agent-memory-runtime-state.html",
       "channel_id": -1004375080506,
@@ -55,6 +66,17 @@
       "presentation": "photo-caption",
       "source_hash": "sha256:ff899e470b66cbd3d97cdcbca244d522e67d70f8057246293cfbdbe98724e7e0",
       "telegram_source": "human-centipede.tg-RU.md"
+    },
+    "it-hiring-automation": {
+      "article_url": "https://lotargo.github.io/blog/posts/it-hiring-automation.html",
+      "channel_id": -1004375080506,
+      "channel_username": "lotargo_blog",
+      "last_action": "edit",
+      "message_id": 18,
+      "post_url": "https://t.me/lotargo_blog/18",
+      "presentation": "rich-html",
+      "source_hash": "sha256:767c18c2862948a8d4b93d68a5cee99930041e50b59b84f1047eb444951a66b7",
+      "telegram_source": "it-hiring-automation.tg-RU.md"
     },
     "sonata-learning-report": {
       "article_url": "https://lotargo.github.io/blog/posts/sonata-learning-report.html",

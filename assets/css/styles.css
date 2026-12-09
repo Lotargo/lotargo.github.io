@@ -1338,6 +1338,10 @@ html[lang="en"] .hero-title-toggle {
   overflow-wrap: anywhere;
 }
 
+.post-article :is(h1, h2, h3, h4, h5, h6) {
+  overflow-wrap: anywhere;
+}
+
 .post-article h1 {
   margin: 0 0 0.55em;
   font-size: clamp(2rem, 4vw, 3.5rem);
@@ -1440,6 +1444,14 @@ html[lang="en"] .hero-title-toggle {
   color: var(--muted-2);
   font-size: clamp(12px, 1.35vw, 14px);
   line-height: 1.7;
+}
+
+.post-article :is(h1, h2, h3, h4, h5, h6),
+.post-article p,
+.post-article ul,
+.post-article ol,
+.post-article blockquote {
+  max-width: 780px;
 }
 
 .metric-strip {

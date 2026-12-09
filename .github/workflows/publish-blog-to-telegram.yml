@@ -17,10 +17,8 @@ on:
       - "scripts/telegram_preview.py"
       - "scripts/test_telegram_preview.py"
       - "assets/js/telegram-ui.js"
-      - "assets/js/landing-copy.js"
       - "assets/js/blog-index.js"
       - "assets/js/blog-post.js"
-      - "assets/css/telegram.css"
   workflow_dispatch:
     inputs:
       slug:
@@ -69,7 +67,6 @@ jobs:
       - name: Check Telegram UI JavaScript
         run: |
           node --check assets/js/telegram-ui.js
-          node --check assets/js/landing-copy.js
           node --check assets/js/blog-index.js
           node --check assets/js/blog-post.js
 

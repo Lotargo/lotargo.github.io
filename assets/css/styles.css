@@ -96,7 +96,7 @@ html {
 }
 
 @media (any-pointer: fine) and (forced-colors: none) {
-  :root[data-page="portfolio"] {
+  :root {
     --scrollbar-thumb: light-dark(#d0d0d0, #303030);
     --scrollbar-hover: light-dark(#8f8f8f, #767676);
   }

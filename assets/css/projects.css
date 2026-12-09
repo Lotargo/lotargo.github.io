@@ -60,22 +60,23 @@
   --carousel-turn: 27deg;
   --carousel-depth-step: -74px;
   position: relative;
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  align-items: start;
+  justify-items: center;
   gap: var(--project-gap);
-  padding: 8px calc((100cqi - var(--carousel-card-width)) / 2);
-  overflow: auto hidden;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+  padding-block: 8px;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
   mask-image: linear-gradient(to right, transparent, #000 var(--carousel-fade), #000 calc(100% - var(--carousel-fade)), transparent);
 }
 
 .project-slide {
-  flex: 0 0 var(--carousel-card-width);
+  grid-area: 1 / 1;
+  inline-size: var(--carousel-card-width);
   min-width: 0;
-  scroll-snap-align: center;
 }
+
+.project-slide[data-outside] { visibility: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   .project-slide .project-card {
@@ -86,7 +87,7 @@
   }
 }
 
-.project-carousel[data-dragging] { scroll-snap-type: none; user-select: none; }
+.project-carousel[data-dragging] { cursor: grabbing; user-select: none; }
 .project-carousel[data-dragging] .project-card-open { cursor: grabbing; }
 
 @media (max-width: 640px) {

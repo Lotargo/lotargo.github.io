@@ -3,6 +3,7 @@ import { ownReaction, publicStats, validReaction } from './reactions.js?v=202611
 export const VISIT_WINDOW_MS = 30 * 60 * 1000;
 export const COMMENT_WINDOW_MS = 60 * 1000;
 export const COMMENT_PAGE_SIZE = 10;
+export const COMMENT_MAX_LENGTH = 2000;
 
 export function validSlug(slug) {
   return typeof slug === 'string' && /^[a-z0-9][a-z0-9-]{0,79}$/.test(slug);
@@ -11,7 +12,7 @@ export function validSlug(slug) {
 export function normalizeComment(name, text) {
   const value = { name: String(name).trim(), text: String(text).trim() };
   if (!value.name || value.name.length > 60) throw new Error('invalid-name');
-  if (!value.text || value.text.length > 2000) throw new Error('invalid-comment');
+  if (!value.text || value.text.length > COMMENT_MAX_LENGTH) throw new Error('invalid-comment');
   return value;
 }
 

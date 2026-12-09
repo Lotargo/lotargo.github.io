@@ -9,13 +9,18 @@
   const cached = new Map();
   const savedTimes = new Map();
   const reactions = [
-    ['heart', '❤️', 'Love', 'Сердце'], ['thumbsup', '👍', 'Like', 'Нравится'],
-    ['fire', '🔥', 'Fire', 'Огонь'], ['clap', '👏', 'Applause', 'Аплодисменты'],
-    ['laugh', '😂', 'Funny', 'Смешно'], ['think', '🤔', 'Thought-provoking', 'Заставляет задуматься']
+    ['heart', 'Love', 'Сердце'], ['thumbsup', 'Like', 'Нравится'],
+    ['fire', 'Fire', 'Огонь'], ['clap', 'Applause', 'Аплодисменты'],
+    ['laugh', 'Funny', 'Смешно'], ['think', 'Thought-provoking', 'Заставляет задуматься']
   ];
   const iconPaths = {
     views: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'],
     likes: ['M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z'],
+    thumbsup: ['M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3l4-8a3 3 0 0 1 3 3v4h5a2 2 0 0 1 2 2.4l-1.5 8A2 2 0 0 1 17.5 21H7'],
+    fire: ['M12 22a7 7 0 0 0 7-7c0-4-3-7-6-11 0 3-1.1 4.8-3 6-1.1-.7-1.7-1.7-2-3-2 2.6-3 5.4-3 8a7 7 0 0 0 7 7Z', 'M9 19a3 3 0 0 1 3-3c.4-1.1 1-2 2-2.8 1.2 1.7 2 3.2 2 4.8a4 4 0 0 1-1 2.6'],
+    clap: ['M9 13V6a1.4 1.4 0 0 1 2.8 0v5-7a1.4 1.4 0 0 1 2.8 0v7-5a1.4 1.4 0 0 1 2.8 0v5-2a1.4 1.4 0 0 1 2.8 0v6a6 6 0 0 1-6 6h-1.7a5.8 5.8 0 0 1-4.8-2.5L4 13a1.5 1.5 0 0 1 2.3-1.9L9 14', 'm3 5 .8 2m.7-4 1 1.5'],
+    laugh: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M7 13h10a5 5 0 0 1-10 0Z', 'M8 9h.01M16 9h.01'],
+    think: ['M5.5 19a9 9 0 1 1 14.8-3.4', 'M7 9h3m4 0h3m-7 4h3', 'M8 20c0-1 .9-1.8 1.9-1.8H17l-2-2a1.4 1.4 0 0 1 2-2l3.5 3.5V22H8Z'],
     choose: ['M19 11a8 8 0 1 0-8 8', 'M7.5 12.5c1.3 2.3 4.3 2.7 6.3 1', 'M8 8h.01M14 8h.01', 'M18 14v8M14 18h8']
   };
   const copy = {
@@ -110,6 +115,9 @@
     }
     return svg;
   }
+  function reactionIcon(id) {
+    return icon(id === 'heart' ? 'likes' : id);
+  }
   function createCounter(scope, field, label) {
     const counter = document.createElement('span');
     counter.className = 'engagement-counter';
@@ -164,14 +172,12 @@
     group.className = 'engagement-reactions';
     group.setAttribute('role', 'group'); group.dataset.engagementAria = 'reactions';
     const chips = document.createElement('div'); chips.className = 'engagement-reaction-chips';
-    for (const [id, emoji, en, ru] of reactions) {
+    for (const [id, en, ru] of reactions) {
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'engagement-reaction';
       button.dataset.reactionId = id; button.disabled = true; button.hidden = id !== 'heart';
       button.setAttribute('aria-pressed', 'false'); button.setAttribute('aria-label', language() === 'ru' ? ru : en);
-      const symbol = document.createElement('span');
-      symbol.className = 'engagement-emoji'; symbol.setAttribute('aria-hidden', 'true'); symbol.textContent = emoji;
-      button.append(symbol, createCounter(scope, 'reaction-' + id)); chips.appendChild(button);
+      button.append(reactionIcon(id), createCounter(scope, 'reaction-' + id)); chips.appendChild(button);
     }
     const picker = document.createElement('div'); picker.className = 'engagement-picker';
     const toggle = document.createElement('button');
@@ -198,14 +204,17 @@
     document.querySelectorAll('[data-reaction-id]').forEach((node) => {
       if (node.closest('[data-reaction-interactive]')) return;
       const reaction = reactions.find(([id]) => id === node.dataset.reactionId);
-      if (reaction) node.setAttribute('aria-label', reaction[language() === 'ru' ? 3 : 2]);
+      if (reaction) node.setAttribute('aria-label', reaction[language() === 'ru' ? 2 : 1]);
     });
   }
   document.querySelectorAll('[data-engagement-shell]').forEach((node) => { node.hidden = !enabled; });
+  document.querySelectorAll('[data-reaction-id] > .engagement-emoji').forEach((emoji) => {
+    emoji.replaceWith(reactionIcon(emoji.parentElement.dataset.reactionId));
+  });
   document.querySelectorAll('.engagement-summary[data-realtime-scope]').forEach((row) => {
     const stats = cached.get(row.dataset.realtimeScope); if (stats) paintReactions(row, stats);
   });
   localize();
   new MutationObserver(localize).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  window.LOTARGO_ENGAGEMENT_SHELL = Object.freeze({ createCardSummary, createArticleSummary, paintReactions });
+  window.LOTARGO_ENGAGEMENT_SHELL = Object.freeze({ createCardSummary, createArticleSummary, paintReactions, reactionIcon });
 })();

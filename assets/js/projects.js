@@ -272,6 +272,109 @@ window.PORTFOLIO_PROJECTS = [
     "docsUrl": "https://github.com/Lotargo/voice-input/blob/main/docs/manual.md"
   },
   {
+    "title": "AdLens",
+    "category": "UI",
+    "status": {
+      "en": "Browser extension with a public release",
+      "ru": "Расширение для браузера с публичным релизом"
+    },
+    "summary": {
+      "en": "Local ad blocking for Chrome.",
+      "ru": "Локальная блокировка рекламы в Chrome."
+    },
+    "description": {
+      "en": [
+        "AdLens blocks ad requests and hides promotional elements on web pages. Its panel shows what the extension hid on the current page.",
+        "The rules run locally in Chrome. You can turn filtering off for a site or add your own rules for elements the built-in filters miss."
+      ],
+      "ru": [
+        "AdLens блокирует рекламные запросы и скрывает рекламные элементы на страницах. В панели можно посмотреть, что именно расширение скрыло на текущей странице.",
+        "Правила работают локально в Chrome. Для отдельного сайта фильтрацию можно отключить. Если встроенные фильтры пропустили элемент, можно добавить собственное правило."
+      ]
+    },
+    "stack": "JavaScript, Chrome Extensions API, Manifest V3",
+    "image": "./assets/img/adlens-banner.png",
+    "imageFit": "contain",
+    "repoUrl": "https://github.com/Lotargo/adlens"
+  },
+  {
+    "title": "Logos v7",
+    "category": "AI",
+    "status": {
+      "en": "Research engine with documented experiments",
+      "ru": "Исследовательский движок с описанием экспериментов"
+    },
+    "summary": {
+      "en": "Evolutionary search for formulas in data.",
+      "ru": "Эволюционный поиск формул по данным."
+    },
+    "description": {
+      "en": [
+        "Logos v7 explores symbolic regression. It represents candidate formulas as syntax trees and evolves them to find expressions that fit the input data.",
+        "The search engine runs in Common Lisp. Prolog describes domain constraints, and native C and CUDA backends score candidates. The version's documentation includes convergence plots and experiment results."
+      ],
+      "ru": [
+        "Logos v7 исследует символьную регрессию. Движок представляет формулы в виде синтаксических деревьев и применяет эволюционный поиск, чтобы подобрать выражения, описывающие исходные данные.",
+        "Поиск работает на Common Lisp, ограничения предметной области задаются на Prolog, а реализации на C и CUDA оценивают формулы. В документации версии собраны графики сходимости и результаты экспериментов."
+      ]
+    },
+    "stack": "Common Lisp (SBCL), SWI-Prolog, C, CUDA",
+    "image": "./assets/img/logos-v7-convergence.png",
+    "imageFit": "contain",
+    "repoUrl": "https://github.com/Lotargo/Logos",
+    "docsUrl": "https://github.com/Lotargo/Logos/tree/main/v7"
+  },
+  {
+    "title": "Suno Beast",
+    "category": "UI",
+    "status": {
+      "en": "Browser extension with a local companion",
+      "ru": "Расширение для браузера с локальным помощником"
+    },
+    "summary": {
+      "en": "Save a Suno track as it plays.",
+      "ru": "Сохранение треков Suno при прослушивании."
+    },
+    "description": {
+      "en": [
+        "Suno Beast records a track as it plays in the browser. The extension sends the recording to a local companion that saves the audio as MP3 or WAV.",
+        "The companion handles conversion through FFmpeg and saves cover art and track metadata when available. The repository documents installation on Windows and macOS."
+      ],
+      "ru": [
+        "Suno Beast записывает трек прямо во время прослушивания в браузере. Расширение передаёт запись локальному помощнику, который сохраняет аудио в MP3 или WAV.",
+        "Помощник конвертирует звук через FFmpeg и сохраняет доступные обложки и метаданные треков. В репозитории есть инструкции по установке для Windows и macOS."
+      ]
+    },
+    "stack": "JavaScript, Node.js, FFmpeg, Manifest V3",
+    "image": "./blog/assets/suno-beast/suno-beast-telegram.png",
+    "repoUrl": "https://github.com/Lotargo/suno_beast"
+  },
+  {
+    "title": "Security Audit Plugin",
+    "category": "VERIFY",
+    "status": {
+      "en": "Public security review tool",
+      "ru": "Публичный инструмент аудита безопасности"
+    },
+    "summary": {
+      "en": "Security reviews via MCP.",
+      "ru": "Аудит безопасности через MCP."
+    },
+    "description": {
+      "en": [
+        "The plugin gives MCP clients a way to review security within an explicitly defined scope. Findings can be exported as SARIF for review alongside the code.",
+        "A TypeScript MCP server passes work to a Rust service. Docker isolates the tools from the host, and the audit rules constrain which actions are available."
+      ],
+      "ru": [
+        "Плагин позволяет проводить аудит безопасности из MCP-клиента в заданных границах. Результаты можно выгрузить в SARIF и разобрать рядом с исходным кодом.",
+        "MCP-сервер на TypeScript передаёт работу сервису на Rust. Docker изолирует инструменты от хоста, а правила аудита ограничивают доступные действия."
+      ]
+    },
+    "stack": "TypeScript, Node.js, Rust, MCP, Docker, SARIF",
+    "image": "",
+    "repoUrl": "https://github.com/Lotargo/security_audit_plugin"
+  },
+  {
     "title": "CSS-Server",
     "category": "RUNTIME",
     "status": {

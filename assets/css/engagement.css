@@ -8,14 +8,23 @@
 }
 
 .engagement-summary--article {
-  margin: clamp(36px, 5vw, 64px) 0 0;
-  padding-top: 24px;
+  margin: clamp(24px, 3.2vw, 40px) 0 0;
+  padding-block: clamp(16px, 2.4vw, 24px);
   border-top: 1px solid var(--line);
-  gap: 12px 20px;
+  gap: 8px 12px;
+  color: var(--muted);
+  line-height: 1;
   scroll-margin-top: 120px;
 }
 .engagement-counter { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-.engagement-counter > svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.engagement-summary svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .engagement-sr-only {
   position: absolute;
   width: 1px;
@@ -34,7 +43,13 @@
   font-variant-numeric: tabular-nums;
 }
 .engagement-summary[hidden], .engagement-summary [hidden], [data-engagement-shell][hidden] { display: none; }
-.engagement-summary a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+.engagement-summary a {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 5px;
+  border-radius: var(--control-radius);
+  text-decoration: none;
+}
 
 .engagement-summary--card {
   gap: 0 10px;
@@ -42,35 +57,22 @@
   line-height: 1;
 }
 
-.engagement-summary--card > :is(a, .engagement-counter) {
+.engagement-summary > :is(a, .engagement-counter) {
   min-height: 40px;
 }
 
-.engagement-summary--card > a {
-  padding-inline: 5px;
-  border-radius: var(--control-radius);
-  text-decoration: none;
-}
-
-.engagement-summary--card > a:hover {
+.engagement-summary a:hover {
   background: var(--control-hover);
   color: var(--fg);
 }
 
-.engagement-summary--card .engagement-counter { gap: 5px; }
-.engagement-summary--card .engagement-counter > svg {
-  width: 16px;
-  height: 16px;
-  flex-basis: 16px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+.engagement-summary .engagement-counter { gap: 5px; }
 
 .engagement-reaction,
 .engagement-picker-toggle,
 .engagement-reaction-choice,
 .engagement-button {
-  min-height: 44px;
+  min-height: 40px;
   padding: 10px 16px;
   color: var(--fg);
   font: inherit;
@@ -80,25 +82,14 @@
 .engagement-reactions { position: relative; display: flex; align-items: center; gap: 8px; margin-right: auto; max-width: 100%; }
 .engagement-reaction-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .engagement-reaction { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; }
-.engagement-emoji {
-  display: inline-flex;
-  flex: 0 0 24px;
-  width: 24px;
-  height: 24px;
-  align-items: center;
-  justify-content: center;
-  font: 22px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  letter-spacing: 0;
-}
-.engagement-picker-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 10px; }
-.engagement-picker-toggle > svg { display: block; flex: 0 0 22px; width: 22px; height: 22px; }
+.engagement-picker-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 8px; }
 .engagement-picker-panel {
   position: absolute;
   bottom: calc(100% + 10px);
   left: 0;
   z-index: 5;
   display: grid;
-  grid-template-columns: repeat(6, 44px);
+  grid-template-columns: repeat(6, 40px);
   gap: 2px;
   padding: 6px;
   border: 1px solid var(--control-border);
@@ -110,8 +101,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   padding: 8px;
   border: 1px solid transparent;
   border-radius: var(--control-radius);
@@ -126,22 +117,26 @@
 .engagement-comments {
   scroll-margin-top: 110px;
   border-top: 1px solid var(--line);
-  margin-top: clamp(48px, 7vw, 88px);
-  padding-top: 12px;
+  padding-top: clamp(16px, 2.4vw, 24px);
+  display: grid;
+  gap: clamp(14px, 1.8vw, 20px);
 }
 
-.engagement-comments .engagement-hint,
-.engagement-comments .engagement-status,
+.post-article .engagement-comments > h2 { margin: 0; }
+.post-article #comments + .post-pagination { margin-top: clamp(20px, 2.4vw, 28px); }
+
 .post-article .engagement-status {
+  margin: 0;
   font: 14px/1.65 var(--sans);
-  color: var(--muted-2);
+  color: var(--muted);
 }
 
-.engagement-status { min-height: 1.65em; margin: 10px 0 0; }
-.engagement-status:empty { min-height: 0; margin: 0; }
-.post-article .engagement-status--inline { margin: 12px 0 0; }
-.post-article .engagement-status--inline:empty { margin: 0; }
-.engagement-form { display: grid; gap: 10px; margin: 26px 0 34px; }
+.post-article .engagement-comments .engagement-status { margin: 0; }
+.post-article .engagement-status--inline { margin: 0 0 14px; }
+.post-article .engagement-status:empty { position: absolute; margin: 0; }
+.post-article .engagement-status--error { color: var(--accent-red); }
+.engagement-form { display: grid; gap: 14px; margin: 0; }
+.engagement-field { display: grid; gap: 6px; min-width: 0; }
 .engagement-form label { font: 500 13px/1.5 var(--sans); }
 .engagement-form input,
 .engagement-form textarea {
@@ -155,9 +150,8 @@
   font: 16px/1.6 var(--sans);
 }
 
-.engagement-form input { max-width: 420px; margin-bottom: 12px; }
-.engagement-form textarea { resize: vertical; min-height: 150px; }
-.engagement-form [aria-invalid="true"] { border: 2px solid var(--accent-red); }
+.engagement-form textarea { resize: vertical; min-height: 128px; }
+.engagement-form [aria-invalid="true"] { border-color: var(--accent-red); }
 .engagement-button { justify-self: start; font: 500 14px/1.35 var(--sans); }
 .engagement-reaction:focus-visible,
 .engagement-picker-toggle:focus-visible,
@@ -167,12 +161,27 @@
 .engagement-form textarea:focus-visible,
 .engagement-summary a:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 
-.engagement-comments .engagement-comment-list { list-style: none; margin: 0; padding: 0; }
-.engagement-comments .engagement-comment { border-top: 1px solid var(--line); margin: 0; padding: 22px 0; }
-.engagement-comment-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; }
+.post-article .engagement-comments .engagement-comment-list {
+  display: grid;
+  gap: 10px;
+  max-width: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.post-article .engagement-comments .engagement-comment-list:empty { display: none; }
+.engagement-comments .engagement-comment {
+  margin: 0;
+  padding: clamp(14px, 2vw, 20px);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+.engagement-comment-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
 .engagement-comment-meta time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-.engagement-comments .engagement-comment-text {
-  margin: 12px 0 0;
+.post-article .engagement-comments .engagement-comment-text {
+  margin: 8px 0 0;
+  max-width: none;
   font: 16px/1.7 var(--sans);
   white-space: pre-wrap;
   overflow-wrap: anywhere;

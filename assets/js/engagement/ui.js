@@ -1,4 +1,4 @@
-import { validSlug } from './store.js?v=20261114-5';
+import { COMMENT_MAX_LENGTH, validSlug } from './store.js?v=20261210-1';
 import { connectFirebase, getFirebaseMode } from './client.js?v=20261114-5';
 import { createStatsCache } from './cache.js?v=20261114-6';
 import { createLiveStatsController } from './realtime.js?v=20261114-5';
@@ -13,7 +13,7 @@ function start() {
   const css = existingCss || document.createElement('link');
   if (!existingCss) {
     css.rel = 'stylesheet';
-    css.href = new URL('../../css/engagement.css?v=20261210-1', import.meta.url).href;
+    css.href = new URL('../../css/engagement.css?v=20261210-2', import.meta.url).href;
     document.head.appendChild(css);
   }
   const stylesReady = css.sheet ? Promise.resolve() : new Promise((resolve) => {
@@ -26,7 +26,6 @@ function start() {
       views: 'Views', visits: 'Visits', reactions: 'Reactions', choose: 'Choose a reaction',
       react: 'React:', removeReaction: 'Remove reaction:',
       comments: 'Comments', name: 'Name', text: 'Comment', send: 'Send comment',
-      hint: 'No account needed. Comments appear after moderation. Up to 2,000 characters.',
       loading: 'Loading…', empty: 'No comments yet. You can be the first.',
       more: 'Load more', retry: 'Try again', sent: 'Your comment was sent for moderation.',
       error: 'Comments are unavailable right now. Please try again later.',
@@ -34,7 +33,8 @@ function start() {
       cached: 'Last saved value. Updating in the background.',
       cachedError: 'Last saved value. The update is temporarily unavailable.',
       invalidName: 'Enter a name, up to 60 characters.',
-      invalidText: 'Enter a comment, up to 2,000 characters.',
+      invalidText: 'Enter a comment.',
+      commentTooLong: 'The comment exceeds 2,000 characters.',
       cooldown: 'Please wait a minute before sending another comment.',
       visitHint: 'Repeat visits from this browser count at most once every 30 minutes.',
       viewHint: 'Repeat openings in this browser count at most once every 30 minutes.'
@@ -43,7 +43,6 @@ function start() {
       views: 'Просмотры', visits: 'Визиты', reactions: 'Реакции', choose: 'Выбрать реакцию',
       react: 'Поставить реакцию:', removeReaction: 'Убрать реакцию:',
       comments: 'Комментарии', name: 'Имя', text: 'Комментарий', send: 'Отправить комментарий',
-      hint: 'Без регистрации. Комментарии появляются после проверки. До 2000 символов.',
       loading: 'Загрузка…', empty: 'Комментариев пока нет. Можно стать первым.',
       more: 'Загрузить ещё', retry: 'Повторить', sent: 'Комментарий отправлен на проверку.',
       error: 'Комментарии сейчас недоступны. Попробуй отправить позже.',
@@ -51,7 +50,8 @@ function start() {
       cached: 'Последнее сохранённое значение. Обновляется в фоне.',
       cachedError: 'Последнее сохранённое значение. Обновление временно недоступно.',
       invalidName: 'Укажи имя, до 60 символов.',
-      invalidText: 'Напиши комментарий, до 2000 символов.',
+      invalidText: 'Введите комментарий.',
+      commentTooLong: 'Комментарий превышает 2000 символов.',
       cooldown: 'Подожди минуту перед следующим комментарием.',
       visitHint: 'Повторные визиты из этого браузера учитываются не чаще раза в 30 минут.',
       viewHint: 'Повторные открытия в этом браузере учитываются не чаще раза в 30 минут.'
@@ -203,8 +203,8 @@ function start() {
       counter(articleSlug, 'reaction-' + reaction.id);
       const choice = element('button', 'engagement-reaction-choice');
       choice.type = 'button'; choice.disabled = true; choice.dataset.reactionChoice = reaction.id;
-      const emoji = element('span', 'engagement-emoji', reaction.emoji);
-      emoji.setAttribute('aria-hidden', 'true'); choice.appendChild(emoji); pickerPanel.appendChild(choice);
+      choice.appendChild(window.LOTARGO_ENGAGEMENT_SHELL.reactionIcon(reaction.id));
+      pickerPanel.appendChild(choice);
       for (const control of [button, choice]) {
         controls.push(control); reactionButtons.push({ control, reaction });
         control.addEventListener('click', () => chooseReaction(reaction.id, control));
@@ -367,8 +367,6 @@ function start() {
     section.setAttribute('aria-labelledby', 'comments-title');
     const heading = translated('h2', 'comments');
     heading.id = 'comments-title';
-    const hint = translated('p', 'hint', 'engagement-hint');
-    hint.id = 'comment-hint';
     const form = element('form', 'engagement-form');
     form.noValidate = true;
     const nameLabel = translated('label', 'name');
@@ -385,27 +383,30 @@ function start() {
     text.id = 'comment-text';
     text.name = 'comment';
     text.rows = 5;
-    text.maxLength = 2000;
     text.required = true;
     const status = element('p', 'engagement-status');
     status.id = 'comment-status';
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     name.setAttribute('aria-describedby', 'comment-status');
-    text.setAttribute('aria-describedby', 'comment-hint comment-status');
+    text.setAttribute('aria-describedby', 'comment-status');
     const send = translated('button', 'send', 'engagement-button');
     send.type = 'submit';
     send.disabled = true;
-    send.setAttribute('aria-describedby', 'comment-hint comment-status');
+    send.setAttribute('aria-describedby', 'comment-status');
     controls.push(send);
-    form.append(nameLabel, name, textLabel, text, send, status);
+    const nameField = element('div', 'engagement-field');
+    const textField = element('div', 'engagement-field');
+    nameField.append(nameLabel, name);
+    textField.append(textLabel, text);
+    form.append(nameField, textField, send, status);
     const list = element('ol', 'engagement-comment-list');
     const listStatus = element('p', 'engagement-status');
     listStatus.setAttribute('role', 'status');
     const more = translated('button', 'more', 'engagement-button');
     more.type = 'button';
     more.hidden = true;
-    section.append(heading, hint, form, list, listStatus, more);
+    section.append(heading, form, list, listStatus, more);
     const pagination = article.querySelector('.post-pagination');
     if (pagination) pagination.before(section);
     else article.appendChild(section);
@@ -430,6 +431,21 @@ function start() {
     let startingComments = false;
     let liveSignature = '';
     let revision = 0;
+
+    function showFormMessage(message) {
+      formMessage = message;
+      const notice = message ? copy[language][message] : '';
+      if (status.textContent !== notice) status.textContent = notice;
+      status.classList.toggle('engagement-status--error',
+        ['invalidName', 'invalidText', 'commentTooLong', 'cooldown', 'error'].includes(message));
+    }
+
+    function checkCommentLength() {
+      if (text.value.length <= COMMENT_MAX_LENGTH) return true;
+      text.setAttribute('aria-invalid', 'true');
+      showFormMessage('commentTooLong');
+      return false;
+    }
 
     function pauseLive() {
       if (stopComments) { stopComments(); stopComments = null; }
@@ -482,36 +498,35 @@ function start() {
       name.value = localStorage.getItem('lotargo-comment-name') || '';
       text.value = sessionStorage.getItem('lotargo-comment-draft-' + articleSlug) || '';
     } catch {}
+    checkCommentLength();
     text.addEventListener('input', () => {
-      text.removeAttribute('aria-invalid');
-      if (['invalidText', 'sent'].includes(formMessage)) {
-        formMessage = '';
-        status.textContent = '';
+      if (checkCommentLength()) {
+        text.removeAttribute('aria-invalid');
+        if (['invalidText', 'commentTooLong', 'sent'].includes(formMessage)) showFormMessage('');
       }
       try { sessionStorage.setItem('lotargo-comment-draft-' + articleSlug, text.value); } catch {}
     });
     name.addEventListener('input', () => {
       name.removeAttribute('aria-invalid');
-      if (formMessage === 'invalidName') {
-        formMessage = '';
-        status.textContent = '';
-      }
+      if (formMessage === 'invalidName') showFormMessage('');
     });
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       name.removeAttribute('aria-invalid');
       text.removeAttribute('aria-invalid');
+      if (!checkCommentLength()) {
+        text.focus();
+        return;
+      }
       if (!name.value.trim() || name.value.trim().length > 60) {
-        formMessage = 'invalidName';
-        status.textContent = copy[language][formMessage];
+        showFormMessage('invalidName');
         name.setAttribute('aria-invalid', 'true');
         name.focus();
         return;
       }
-      if (!text.value.trim() || text.value.trim().length > 2000) {
-        formMessage = 'invalidText';
-        status.textContent = copy[language][formMessage];
+      if (!text.value.trim()) {
+        showFormMessage('invalidText');
         text.setAttribute('aria-invalid', 'true');
         text.focus();
         return;
@@ -520,20 +535,18 @@ function start() {
       name.disabled = true;
       text.disabled = true;
       form.setAttribute('aria-busy', 'true');
-      formMessage = 'loading';
-      status.textContent = copy[language][formMessage];
+      showFormMessage('loading');
       try {
         await (await ensureReady()).postComment(articleSlug, name.value, text.value);
-        formMessage = 'sent';
+        showFormMessage('sent');
         text.value = '';
         try {
           localStorage.setItem('lotargo-comment-name', name.value.trim());
           sessionStorage.removeItem('lotargo-comment-draft-' + articleSlug);
         } catch {}
       } catch (error) {
-        formMessage = error.message === 'comment-cooldown' ? 'cooldown' : 'error';
+        showFormMessage(error.message === 'comment-cooldown' ? 'cooldown' : 'error');
       } finally {
-        status.textContent = copy[language][formMessage];
         form.removeAttribute('aria-busy');
         send.disabled = false;
         name.disabled = false;
@@ -600,14 +613,13 @@ function start() {
       syncLive: syncComments,
       pauseLive,
       localize() {
-        status.textContent = formMessage ? copy[language][formMessage] : '';
+        showFormMessage(formMessage);
         listStatus.textContent = listMessage ? copy[language][listMessage] : '';
         list.replaceChildren(...entries.map(renderEntry));
         more.textContent = copy[language][listMessage === 'error' ? 'retry' : 'more'];
       },
       failed() {
-        formMessage = 'error';
-        status.textContent = copy[language][formMessage];
+        if (!formMessage) showFormMessage('error');
         more.hidden = false;
         more.textContent = copy[language].retry;
       }

@@ -265,7 +265,10 @@
   // 5. Projects Core Rendering & Filters
   const projects = Array.isArray(window.PORTFOLIO_PROJECTS) ? window.PORTFOLIO_PROJECTS : [];
   const projectEntries = projects.map((project, index) => ({ project, index }));
-  const grid = document.querySelector('[data-js="project-grid"]');
+  const projectList = document.querySelector('[data-js="project-list"]');
+  const grid = projectList?.querySelector('[data-js="project-grid"]');
+  const projectOverflow = projectList?.querySelector('[data-js="project-overflow"]');
+  const extraGrid = projectOverflow?.querySelector('[data-js="project-grid-extra"]');
   const filters = document.querySelector('[data-js="filters"]');
   const moreProjects = document.querySelector('[data-js="project-more"]');
   const projectDialog = document.querySelector('[data-js="project-dialog"]');
@@ -274,6 +277,9 @@
   const categories = ['ALL', ...Array.from(new Set(projects.map((project) => project.category).filter(Boolean))).sort()];
   let activeCategory = 'ALL';
   let showAllProjects = false;
+  let additionalProjects = [];
+  let projectMotion;
+  let projectScrollFrame = 0;
 
   function categoryIcon(category) {
     const path = PROJECT_CATEGORIES[category]?.icon;
@@ -365,29 +371,45 @@
     `;
   }
 
-  function renderProjects(keepVisibleCards = false) {
+  function syncProjectExpansion() {
+    projectOverflow.toggleAttribute('data-expanded', showAllProjects);
+    projectOverflow.inert = !showAllProjects;
+    moreProjects.setAttribute('aria-expanded', String(showAllProjects));
+  }
+
+  function revealProjectCard(card, behavior) {
+    card.querySelector('.project-card-open').focus({ preventScroll: true });
+    const bounds = card.getBoundingClientRect();
+    const viewport = getComputedStyle(root);
+    const top = (parseFloat(viewport.scrollPaddingTop) || 0) + 12;
+    const bottom = root.clientHeight - (parseFloat(viewport.scrollPaddingBottom) || 0) - 12;
+    const target = Math.max(top, Math.min(bounds.top, bottom - bounds.height));
+    if (bounds.top !== target) window.scrollBy({ top: bounds.top - target, behavior });
+  }
+
+  function stopProjectMotion() {
+    projectMotion?.abort();
+    cancelAnimationFrame(projectScrollFrame);
+  }
+
+  function renderProjects() {
     if (!grid) return;
     const matchingProjects = activeCategory === 'ALL'
       ? projectEntries
       : projectEntries.filter(({ project }) => project.category === activeCategory);
-    const visibleCount = showAllProjects ? matchingProjects.length : initialProjectCount;
-    const previousCount = keepVisibleCards ? grid.childElementCount : 0;
-    const cards = matchingProjects.slice(previousCount, visibleCount).map(renderProjectCard).join('');
+    grid.innerHTML = matchingProjects.slice(0, initialProjectCount).map(renderProjectCard).join('');
+    if (!extraGrid || !moreProjects) return;
 
-    if (keepVisibleCards) {
-      Array.from(grid.children).slice(visibleCount).forEach((card) => card.remove());
-      grid.insertAdjacentHTML('beforeend', cards);
-    } else {
-      grid.innerHTML = cards;
-    }
-    if (moreProjects) {
-      moreProjects.hidden = matchingProjects.length <= initialProjectCount;
-      moreProjects.setAttribute('aria-expanded', String(showAllProjects));
-    }
+    stopProjectMotion();
+    projectOverflow.removeAttribute('data-motion');
+    additionalProjects = matchingProjects.slice(initialProjectCount);
+    extraGrid.innerHTML = showAllProjects ? additionalProjects.map(renderProjectCard).join('') : '';
+    moreProjects.hidden = additionalProjects.length === 0;
+    syncProjectExpansion();
   }
 
-  if (grid && projectDialog) {
-    grid.addEventListener('click', (event) => {
+  if (projectList && projectDialog) {
+    projectList.addEventListener('click', (event) => {
       const trigger = event.target.closest('button[data-project-index]');
       if (!trigger || projectDialog.open) return;
       const project = projects[Number(trigger.dataset.projectIndex)];
@@ -400,15 +422,64 @@
     });
   }
 
-  if (grid && moreProjects) {
+  if (extraGrid && moreProjects) {
     moreProjects.addEventListener('click', () => {
-      showAllProjects = !showAllProjects;
-      renderProjects(true);
-      if (showAllProjects) {
-        grid.children[initialProjectCount]?.querySelector('.project-card-open')?.focus();
+      const expanding = !showAllProjects;
+      stopProjectMotion();
+      const motion = new AbortController();
+      projectMotion = motion;
+      projectOverflow.dataset.motion = expanding ? 'opening' : 'closing';
+      window.scrollTo({ top: window.scrollY, behavior: 'instant' });
+
+      if (expanding) {
+        if (!extraGrid.firstElementChild) extraGrid.innerHTML = additionalProjects.map(renderProjectCard).join('');
       } else {
-        moreProjects.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        moreProjects.focus({ preventScroll: true });
       }
+
+      const buttonTop = moreProjects.getBoundingClientRect().top;
+      let followingButton = !expanding;
+      showAllProjects = expanding;
+      syncProjectExpansion();
+
+      const transition = projectOverflow.getAnimations().find(({ transitionProperty }) => transitionProperty === 'grid-template-rows');
+      function followButton() {
+        if (!followingButton) return;
+        const shift = moreProjects.getBoundingClientRect().top - buttonTop;
+        if (Math.abs(shift) >= 0.5) window.scrollBy({ top: shift, behavior: 'instant' });
+      }
+
+      function settle() {
+        if (motion.signal.aborted) return;
+        if (!expanding) {
+          followButton();
+          extraGrid.replaceChildren();
+        }
+        stopProjectMotion();
+        projectOverflow.removeAttribute('data-motion');
+      }
+
+      if (expanding) {
+        const firstCard = extraGrid.firstElementChild;
+        if (firstCard) revealProjectCard(firstCard, transition ? 'smooth' : 'instant');
+      } else if (transition) {
+        function letUserScroll() {
+          followingButton = false;
+          cancelAnimationFrame(projectScrollFrame);
+        }
+        const scrollListener = { passive: true, signal: motion.signal };
+        window.addEventListener('wheel', letUserScroll, scrollListener);
+        window.addEventListener('touchmove', letUserScroll, scrollListener);
+
+        function trackButton() {
+          followButton();
+          projectScrollFrame = requestAnimationFrame(trackButton);
+        }
+        projectScrollFrame = requestAnimationFrame(trackButton);
+      }
+
+      if (transition) transition.finished.then(settle, settle);
+      else settle();
     });
   }
 
@@ -501,7 +572,7 @@
   if (mainScriptUrl && !window.LOTARGO_ENGAGEMENT_LOADING) {
     window.LOTARGO_ENGAGEMENT_LOADING = true;
     const loadEngagement = () => {
-      import(new URL('engagement/ui.js?v=20261210-1', mainScriptUrl).href).catch(() => {});
+      import(new URL('engagement/ui.js?v=20261210-2', mainScriptUrl).href).catch(() => {});
     };
     if (window.LOTARGO_FIREBASE) loadEngagement();
     else {

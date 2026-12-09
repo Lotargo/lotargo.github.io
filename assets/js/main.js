@@ -4,6 +4,7 @@
   const themeToggle = document.querySelector('[data-js="theme-toggle"]');
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   const langToggle = document.querySelector('[data-js="lang-toggle"]');
+  const heroToggle = document.querySelector('[data-js="hero-title-toggle"]');
 
   // 1. Translations dictionary
   const TRANSLATIONS = {
@@ -21,6 +22,7 @@
       "card-open-preview": "Open",
       "nav-aria": "Main navigation",
       "hero-title-aria": "Things worth using",
+      "hero-toggle-aria": "Things worth using. Switch fill and outline",
       "hero-actions-aria": "Primary actions",
       "capabilities-aria": "Areas of work",
       "filters-aria": "Project filters",
@@ -46,6 +48,7 @@
       "card-open-preview": "Открыть",
       "nav-aria": "Основная навигация",
       "hero-title-aria": "Вещи, которыми хочется пользоваться",
+      "hero-toggle-aria": "Вещи, которыми хочется пользоваться. Переключить заливку и контур",
       "hero-actions-aria": "Основные действия",
       "capabilities-aria": "Направления работы",
       "filters-aria": "Фильтры проектов",
@@ -59,14 +62,16 @@
     }
   };
 
-  const CATEGORY_LABELS = {
-    ALL: { en: "ALL", ru: "ВСЕ" },
-    AI: { en: "AI", ru: "ИИ" },
-    INFRA: { en: "INFRA", ru: "ИНФРА" },
-    AGENTIC: { en: "AGENTIC", ru: "АГЕНТЫ" },
-    RUNTIME: { en: "RUNTIME", ru: "РАНТАЙМ" },
-    UI: { en: "UI", ru: "UI" },
-    VERIFY: { en: "VERIFY", ru: "ВЕРИФИКАЦИЯ" }
+  const PROJECT_CATEGORIES = {
+    ALL: { en: "All", ru: "Все", icon: "M2.5 2.5h4v4h-4z M9.5 2.5h4v4h-4z M2.5 9.5h4v4h-4z M9.5 9.5h4v4h-4z" },
+    "3D": { en: "3D", ru: "3D", icon: "M8 1.75 13.5 5v6L8 14.25 2.5 11V5L8 1.75Z M2.5 5 8 8.25 13.5 5 M8 8.25v6" },
+    AGENTIC: { en: "Agents", ru: "Агенты", icon: "M6.5 2.5h3v3h-3z M2.5 10.5h3v3h-3z M10.5 10.5h3v3h-3z M8 5.5V8 M4 10.5V8h8v2.5" },
+    AI: { en: "AI", ru: "ИИ", icon: "M8 2 9.55 6.45 14 8l-4.45 1.55L8 14 6.45 9.55 2 8l4.45-1.55L8 2Z" },
+    INFRA: { en: "Infra", ru: "Инфра", icon: "M2.5 3.5h11v3h-11z M2.5 9.5h11v3h-11z M5 5h.01 M5 11h.01" },
+    RAG: { en: "RAG", ru: "RAG", icon: "M11 11l2.5 2.5 M12 7.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" },
+    RUNTIME: { en: "Runtime", ru: "Рантайм", icon: "m3.5 4.5 3.5 3.5-3.5 3.5 M8.5 11.5h4" },
+    UI: { en: "UI", ru: "UI", icon: "M2 3h12v10H2z M2 6h12 M6 6v7" },
+    VERIFY: { en: "Verification", ru: "Верификация", icon: "M8 2.25 13 4v3.5c0 3-2.1 5.3-5 6.25-2.9-.95-5-3.25-5-6.25V4L8 2.25Z m-2.5 5.5 1.5 1.5 3.25-3.25" }
   };
 
   // 2. Language State and Switcher
@@ -110,6 +115,15 @@
       try {
         localStorage.setItem(themeStorageKey, theme);
       } catch {}
+    });
+  }
+
+  if (heroToggle) {
+    heroToggle.addEventListener('pointerenter', () => heroToggle.removeAttribute('data-clicked'));
+    heroToggle.addEventListener('click', () => {
+      const pressed = heroToggle.getAttribute('aria-pressed') === 'true';
+      heroToggle.setAttribute('aria-pressed', String(!pressed));
+      heroToggle.setAttribute('data-clicked', '');
     });
   }
 
@@ -243,51 +257,53 @@
   const grid = document.querySelector('[data-js="project-grid"]');
   const filters = document.querySelector('[data-js="filters"]');
   const moreProjects = document.querySelector('[data-js="project-more"]');
-  const projectsPerPage = 6;
+  const initialProjectCount = 6;
 
   const categories = ['ALL', ...Array.from(new Set(projects.map((project) => project.category).filter(Boolean))).sort()];
   let activeCategory = 'ALL';
-  let projectLimit = projectsPerPage;
+  let showAllProjects = false;
+
+  function categoryIcon(category) {
+    const path = PROJECT_CATEGORIES[category]?.icon;
+    return path ? `<svg class="project-category-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+      stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${path}"/></svg>` : '';
+  }
 
   function renderFilters() {
     if (!filters) return;
     filters.innerHTML = categories.map((category) => {
-      const labelObj = CATEGORY_LABELS[category] || { en: category, ru: category };
-      const displayLabel = labelObj[currentLang] || labelObj['en'];
+      const label = PROJECT_CATEGORIES[category]?.[currentLang] || category;
       return `
-        <button class="filter-button" type="button" data-category="${safeText(category)}" aria-pressed="${category === activeCategory}">
-          ${safeText(displayLabel)}
+        <button class="filter-button" type="button" data-category="${safeText(category)}" aria-pressed="${category === activeCategory}" aria-controls="project-grid">
+          ${categoryIcon(category)}${safeText(label)}
         </button>
       `;
     }).join('');
   }
 
-  function link(label, url, className = '') {
+  function link(label, url) {
     if (!url) return '';
-    const classAttr = className ? ` class="${safeText(className)}"` : '';
-    return `<a href="${safeText(url)}"${classAttr} target="_blank" rel="noreferrer">${safeText(label)}</a>`;
+    return `<a href="${safeText(url)}" target="_blank" rel="noreferrer">${safeText(label)}</a>`;
   }
 
   function renderProjectCard(project) {
     const copy = TRANSLATIONS[currentLang];
     const title = safeText(project.title);
+    const category = PROJECT_CATEGORIES[project.category]?.[currentLang] || project.category;
     const previewUrl = project.landingUrl || project.repoUrl;
-    const previewImage = project.image
+    const previewContent = project.image
       ? `<img src="${safeText(project.image)}" alt="" loading="lazy" decoding="async">`
-      : '';
-    let preview = '';
-    if (previewImage) {
-      preview = previewUrl
-        ? `<a class="project-visual" href="${safeText(previewUrl)}" target="_blank" rel="noreferrer" aria-label="${copy["card-open-preview"]} ${title}">${previewImage}</a>`
-        : `<div class="project-visual">${previewImage}</div>`;
-    }
+      : categoryIcon(project.category) || categoryIcon('ALL');
+    const preview = previewUrl
+      ? `<a class="project-visual" href="${safeText(previewUrl)}" target="_blank" rel="noreferrer" aria-label="${copy["card-open-preview"]} ${title}">${previewContent}</a>`
+      : `<div class="project-visual">${previewContent}</div>`;
 
     const showLanding = project.landingUrl &&
       project.landingUrl !== project.repoUrl &&
       !project.landingUrl.includes('github.com');
     const links = [
-      showLanding && link(currentLang === 'ru' ? 'Лендинг' : 'Landing', project.landingUrl, 'btn-landing'),
-      link(currentLang === 'ru' ? 'Репозиторий' : 'Repository', project.repoUrl, 'btn-repository'),
+      showLanding && link(currentLang === 'ru' ? 'Лендинг' : 'Landing', project.landingUrl),
+      link(currentLang === 'ru' ? 'Репозиторий' : 'Repository', project.repoUrl),
       link(currentLang === 'ru' ? 'Демо' : 'Demo', project.demoUrl),
       link(currentLang === 'ru' ? 'Документация' : 'Docs', project.docsUrl)
     ].filter(Boolean).join('');
@@ -297,21 +313,21 @@
     const proof = getProp(project, 'proof', currentLang);
     const stack = getProp(project, 'stack', currentLang);
     const detailLines = [
-      status && `<div class="card-status">${safeText(status)}</div>`,
-      proof && `<div class="card-proof">${safeText(copy["card-proof-label"] + proof)}</div>`,
-      stack && `<div class="card-stack">${safeText(copy["card-stack-label"] + stack)}</div>`
+      description && `<p class="card-description">${safeText(description)}</p>`,
+      status && `<p class="card-status">${safeText(status)}</p>`,
+      proof && `<p>${safeText(copy["card-proof-label"] + proof)}</p>`,
+      stack && `<p>${safeText(copy["card-stack-label"] + stack)}</p>`,
+      links && `<div class="card-links">${links}</div>`
     ].filter(Boolean).join('');
 
     return `
       <article class="project-card" data-category="${safeText(project.category)}">
         ${preview}
         <div class="card-body">
-          <div class="card-top">
-            <div class="card-meta">${safeText(project.category || 'SYSTEM')}</div>
+          <div class="card-heading">
             <h3 tabindex="-1">${title}</h3>
-            ${description ? `<p class="card-description">${safeText(description)}</p>` : ''}
+            ${category ? `<span class="card-meta">${safeText(category)}</span>` : ''}
           </div>
-          ${links ? `<div class="card-links">${links}</div>` : ''}
           ${detailLines ? `
             <details class="card-details">
               <summary aria-label="${copy["card-details"]} - ${title}">${copy["card-details"]}</summary>
@@ -322,26 +338,36 @@
     `;
   }
 
-  function renderProjects(previousCount = 0) {
+  function renderProjects(keepVisibleCards = false) {
     if (!grid) return;
     const matchingProjects = activeCategory === 'ALL'
       ? projects
       : projects.filter((project) => project.category === activeCategory);
-    const cards = matchingProjects.slice(previousCount, projectLimit).map(renderProjectCard).join('');
+    const visibleCount = showAllProjects ? matchingProjects.length : initialProjectCount;
+    const previousCount = keepVisibleCards ? grid.childElementCount : 0;
+    const cards = matchingProjects.slice(previousCount, visibleCount).map(renderProjectCard).join('');
 
-    if (previousCount) {
+    if (keepVisibleCards) {
+      Array.from(grid.children).slice(visibleCount).forEach((card) => card.remove());
       grid.insertAdjacentHTML('beforeend', cards);
-      grid.children[previousCount]?.querySelector('h3')?.focus();
     } else {
       grid.innerHTML = cards;
     }
-    if (moreProjects) moreProjects.hidden = matchingProjects.length <= projectLimit;
+    if (moreProjects) {
+      moreProjects.hidden = matchingProjects.length <= initialProjectCount;
+      moreProjects.setAttribute('aria-expanded', String(showAllProjects));
+    }
   }
 
   if (grid && moreProjects) {
     moreProjects.addEventListener('click', () => {
-      projectLimit += projectsPerPage;
-      renderProjects(grid.children.length);
+      showAllProjects = !showAllProjects;
+      renderProjects(true);
+      if (showAllProjects) {
+        grid.children[initialProjectCount]?.querySelector('h3')?.focus();
+      } else {
+        moreProjects.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
     });
   }
 
@@ -351,7 +377,7 @@
       if (!button || button.dataset.category === activeCategory) return;
       filters.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
       activeCategory = button.dataset.category;
-      projectLimit = projectsPerPage;
+      showAllProjects = false;
       button.setAttribute('aria-pressed', 'true');
       renderProjects();
     });

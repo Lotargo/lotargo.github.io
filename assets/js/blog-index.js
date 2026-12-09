@@ -53,10 +53,13 @@
     readLink.className = 'post-link';
     readLink.href = headingLink.href;
     addLocalizedText(readLink, 'span', { en: 'Read note', ru: 'Читать заметку' });
-    article.appendChild(readLink);
 
+    const footer = document.createElement('div');
+    footer.className = 'post-card-footer';
+    footer.appendChild(readLink);
     const counters = window.LOTARGO_ENGAGEMENT_SHELL?.createCardSummary(post.slug, headingLink.href);
-    if (counters) article.appendChild(counters);
+    if (counters) footer.appendChild(counters);
+    article.appendChild(footer);
 
     return article;
   }

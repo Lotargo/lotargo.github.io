@@ -9,12 +9,10 @@
   <meta property="og:description" content="Practical AI systems, experimental runtimes, retrieval infrastructure, developer tools, and projects grown from technical curiosity." />
   <meta property="og:type" content="website" />
   <title>Oleg Boiko / Lotargo — Projects & Experiments</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;display=optional" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg" />
   <script src="./assets/js/site-preferences.js"></script>
   <link rel="stylesheet" href="./assets/css/styles.css" />
+  <link rel="stylesheet" href="./assets/css/projects.css" />
   <link rel="stylesheet" href="./assets/css/engagement.css?v=20261114-5" />
 </head>
 <body>
@@ -83,9 +81,11 @@
       </div>
 
       <h1 id="hero-title" class="hero-title" aria-label="Things worth using" data-i18n-aria="hero-title-aria">
-        <span class="hero-line fill"><span data-lang-content="en">THINGS</span><span data-lang-content="ru">ВЕЩИ, КОТОРЫМИ</span></span>
-        <span class="hero-line outline"><span data-lang-content="en">WORTH</span><span data-lang-content="ru">ХОЧЕТСЯ</span></span>
-        <span class="hero-line fill"><span data-lang-content="en">USING.</span><span data-lang-content="ru">ПОЛЬЗОВАТЬСЯ.</span></span>
+        <button class="hero-title-toggle" type="button" aria-pressed="false" aria-label="Things worth using. Switch fill and outline" data-js="hero-title-toggle" data-i18n-aria="hero-toggle-aria">
+          <span class="hero-line"><span data-lang-content="en">THINGS</span><span data-lang-content="ru">ВЕЩИ, КОТОРЫМИ</span></span>
+          <span class="hero-line hero-line--outline"><span data-lang-content="en">WORTH</span><span data-lang-content="ru">ХОЧЕТСЯ</span></span>
+          <span class="hero-line"><span data-lang-content="en">USING.</span><span data-lang-content="ru">ПОЛЬЗОВАТЬСЯ.</span></span>
+        </button>
       </h1>
 
       <div class="hero-meta">
@@ -110,20 +110,10 @@
       </div>
     </section>
 
-    <section class="personal-note" aria-label="Personal note" data-i18n-aria="personal-note-aria">
-      <div class="personal-note-inner">
-        <blockquote class="personal-manifesto">
-          <p><span data-lang-content="en">Programming has a lot in common with music.</span><span data-lang-content="ru">Программирование во многом похоже на музыку.</span></p>
-          <p><span data-lang-content="en">Here too, composition, rhythm, and style matter. Once you understand the instruments and can use them freely, things that once seemed impossible become achievable — and that makes it possible to go further, trying again for what still seems impossible.</span><span data-lang-content="ru">Здесь тоже важно чувствовать композицию, ритм и стиль. Когда начинаешь понимать инструменты и свободно ими пользоваться, вещи, которые раньше казались невозможными, становятся выполнимыми — и это позволяет идти дальше, снова пробуя совершить то, что ещё недавно казалось невозможным.</span></p>
-          <p><span data-lang-content="en">My path into this profession began after many years centered around creative work. But this is where I unexpectedly found the thing I wanted to give myself to completely.</span><span data-lang-content="ru">Мой путь в эту профессию начался после многих лет, связанных с творчеством. Но именно здесь неожиданно нашлось дело, которому захотелось посвятить себя целиком.</span></p>
-        </blockquote>
-      </div>
-    </section>
-
-    <section id="systems" class="section split-section" aria-labelledby="systems-title">
+    <section id="systems" class="section" aria-labelledby="systems-title">
       <div class="section-label"><span data-lang-content="en">Where it begins</span><span data-lang-content="ru">С чего всё начинается</span></div>
       <div class="section-body">
-        <h2 id="systems-title"><span data-lang-content="en">Complex systems rarely begin with a complex solution.</span><span data-lang-content="ru">Сложные системы редко начинаются со сложного решения.</span></h2>
+        <h2 id="systems-title"><span data-lang-content="en">Complex systems rarely begin with a complex solution.</span><span data-lang-content="ru">Сложные системы редко начинаются со&nbsp;сложного решения.</span></h2>
         <p class="lead"><span data-lang-content="en">Sometimes it starts with searching through documents. Sometimes with the need to connect several models, services, and states into one coherent flow. And sometimes a strange technical question simply refuses to go away: “what if this were done completely differently?” Those questions gradually turn into architecture, code, interfaces, and experiments. If an idea survives contact with reality, it becomes a tool someone can actually use.</span><span data-lang-content="ru">Иногда всё начинается с поиска по документам. Иногда — с необходимости связать несколько моделей, сервисов и состояний в единый контур. А иногда достаточно странного технического вопроса, который не даёт покоя: «а что, если попробовать сделать это совсем иначе?» Такие вопросы постепенно превращаются в архитектуру, код, интерфейсы и эксперименты. Если идея выдерживает столкновение с реальностью — из неё появляется инструмент, которым уже можно пользоваться.</span></p>
 
         <div class="capabilities" aria-label="Capabilities" data-i18n-aria="capabilities-aria">
@@ -160,18 +150,19 @@
     </section>
 
     <section id="projects" class="section projects-section" aria-labelledby="projects-title">
-      <div class="section-label"><span data-lang-content="en">What came out of it</span><span data-lang-content="ru">То, что получилось в результате</span></div>
       <div class="section-body">
-        <div class="section-heading-row">
-          <div>
-            <h2 id="projects-title"><span data-lang-content="en">Some ideas are worth taking all the way. Others only need to go far enough to show what they can do.</span><span data-lang-content="ru">Некоторые идеи стоит довести до конца. Другие — хотя бы достаточно далеко, чтобы понять, на что они способны.</span></h2>
-            <p class="lead compact"><span data-lang-content="en">Finished tools, research systems, and small experiments live side by side here. They started for different reasons and solve very different problems, but each of them once began with one simple question: “will this work?”</span><span data-lang-content="ru">Здесь соседствуют законченные инструменты, исследовательские системы и небольшие эксперименты. Они появились по разным причинам и решают совершенно разные задачи, но каждый из них когда-то начинался с простого вопроса: «а получится ли?»</span></p>
-          </div>
-          <div class="filter-bar" role="group" aria-label="Project filters" data-js="filters" data-i18n-aria="filters-aria"></div>
-        </div>
+        <header>
+          <div class="section-label"><span data-lang-content="en">What came out of it</span><span data-lang-content="ru">То, что получилось в результате</span></div>
+          <h2 id="projects-title"><span data-lang-content="en">Some ideas are worth taking all the way. Others only need to go far enough to show what they can do.</span><span data-lang-content="ru">Некоторые идеи стоит довести до конца. Другие — хотя бы достаточно далеко, чтобы понять, на что они способны.</span></h2>
+          <p class="lead"><span data-lang-content="en">Finished tools, research systems, and small experiments live side by side here. They started for different reasons and solve very different problems, but each of them once began with one simple question: “will this work?”</span><span data-lang-content="ru">Здесь соседствуют законченные инструменты, исследовательские системы и небольшие эксперименты. Они появились по разным причинам и решают совершенно разные задачи, но каждый из них когда-то начинался с простого вопроса: «а получится ли?»</span></p>
+        </header>
 
+        <div class="filter-bar" role="group" aria-label="Project filters" data-js="filters" data-i18n-aria="filters-aria"></div>
         <div class="project-grid" id="project-grid" data-js="project-grid"></div>
-        <button class="button project-more" type="button" aria-controls="project-grid" data-js="project-more" hidden><span data-lang-content="en">Show more projects</span><span data-lang-content="ru">Показать ещё проекты</span></button>
+        <button class="project-more" type="button" aria-controls="project-grid" aria-expanded="false" data-js="project-more" hidden>
+          <span class="project-expand"><span data-lang-content="en">Show all projects</span><span data-lang-content="ru">Показать все работы</span></span>
+          <span class="project-collapse"><span data-lang-content="en">Show fewer projects</span><span data-lang-content="ru">Свернуть список</span></span>
+        </button>
       </div>
     </section>
 
@@ -204,7 +195,7 @@
       <div class="section-label"><span data-lang-content="en">If you feel like continuing the conversation</span><span data-lang-content="ru">Если захочется продолжить разговор</span></div>
       <div class="section-body contact-body">
         <h2 id="contact-title"><span data-lang-content="en">Let’s discuss the problem, not just the stack.</span><span data-lang-content="ru">Обсудим задачу, а не только стек.</span></h2>
-        <p class="lead compact"><span data-lang-content="en">If something here feels familiar, or there is an idea that would be interesting to try turning into a real system, Telegram or email are the easiest ways to get in touch. For technical context, GitHub usually says more than can fit on a single page.</span><span data-lang-content="ru">Если среди этих проектов нашлось что-то близкое по духу или появилась идея, которую было бы интересно попробовать реализовать, связаться проще всего через Telegram или email. Для технического контекста всегда остаётся GitHub — там обычно можно увидеть гораздо больше, чем помещается на одной странице.</span></p>
+        <p class="lead"><span data-lang-content="en">If something here feels familiar, or there is an idea that would be interesting to try turning into a real system, Telegram or email are the easiest ways to get in touch. For technical context, GitHub usually says more than can fit on a single page.</span><span data-lang-content="ru">Если среди этих проектов нашлось что-то близкое по духу или появилась идея, которую было бы интересно попробовать реализовать, связаться проще всего через Telegram или email. Для технического контекста всегда остаётся GitHub — там обычно можно увидеть гораздо больше, чем помещается на одной странице.</span></p>
         <div class="contact-links">
           <a href="https://t.me/lotargo_blog" target="_blank" rel="noreferrer">Telegram</a>
           <a href="mailto:etot.mir.realen@gmail.com">Email</a>
@@ -225,6 +216,6 @@
   <script src="./assets/js/notifications.js"></script>
   <script src="./assets/js/firebase-config.js?v=20261114-1"></script>
   <script src="./assets/js/engagement-shell.js?v=20261114-5"></script>
-  <script src="./assets/js/main.js?v=20261207-1"></script>
+  <script src="./assets/js/main.js?v=20261209-2"></script>
 </body>
 </html>

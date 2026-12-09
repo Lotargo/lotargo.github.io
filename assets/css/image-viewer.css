@@ -45,11 +45,8 @@
   min-height: 88px;
   padding: 16px 18px;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
   line-height: 1.55;
-  text-transform: uppercase;
 }
 
 .post-figure--editorial {
@@ -110,10 +107,7 @@
 .post-note strong {
   display: block;
   margin-bottom: 8px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 14px;
 }
 
 .post-note p {
@@ -190,28 +184,27 @@ body.image-viewer-open {
 
 .image-viewer__counter {
   color: var(--muted-2);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .image-viewer__close,
 .image-viewer__nav {
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
   color: var(--fg);
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--surface);
   cursor: pointer;
   transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
-.image-viewer__close:hover,
-.image-viewer__close:focus-visible,
-.image-viewer__nav:hover,
-.image-viewer__nav:focus-visible {
-  border-color: var(--accent-red);
-  background: var(--fg);
-  color: var(--bg);
+:is(.image-viewer__close, .image-viewer__nav):hover {
+  background: var(--control-hover);
+}
+
+:is(.image-viewer__close, .image-viewer__nav):focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
 }
 
 .image-viewer__close {

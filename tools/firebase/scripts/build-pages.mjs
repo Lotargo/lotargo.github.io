@@ -189,7 +189,10 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
   const assetVersions = new Map();
   for (const asset of [
     'assets/css/styles.css',
+    'assets/css/projects.css',
     'assets/css/image-viewer.css',
+    'assets/css/engagement.css',
+    'assets/css/sonata-research.css',
     'assets/js/firebase-config.js',
     'assets/js/engagement-shell.js',
     'assets/js/site-preferences.js',

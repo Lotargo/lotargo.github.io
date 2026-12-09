@@ -16,10 +16,15 @@
       "theme-aria-light": "Switch to light theme",
       "theme-aria-dark": "Switch to dark theme",
       "lang-aria": "Switch to Russian language",
-      "card-proof-label": "Materials: ",
-      "card-stack-label": "Stack: ",
+      "card-proof-label": "Materials",
+      "card-stack-label": "Stack",
+      "card-status-label": "Status",
       "card-details": "Project details",
-      "card-open-preview": "Open",
+      "card-close": "Close project details",
+      "card-repository": "Repository",
+      "card-landing": "Project site",
+      "card-demo": "Demo",
+      "card-docs": "Docs",
       "nav-aria": "Main navigation",
       "hero-title-aria": "Things worth using",
       "hero-toggle-aria": "Things worth using. Switch fill and outline",
@@ -42,10 +47,15 @@
       "theme-aria-light": "Переключить на светлую тему",
       "theme-aria-dark": "Переключить на темную тему",
       "lang-aria": "Переключить на английский язык",
-      "card-proof-label": "Материалы: ",
-      "card-stack-label": "Стек: ",
+      "card-proof-label": "Материалы",
+      "card-stack-label": "Стек",
+      "card-status-label": "Статус",
       "card-details": "О проекте",
-      "card-open-preview": "Открыть",
+      "card-close": "Закрыть карточку проекта",
+      "card-repository": "Репозиторий",
+      "card-landing": "Лендинг",
+      "card-demo": "Демо",
+      "card-docs": "Документация",
       "nav-aria": "Основная навигация",
       "hero-title-aria": "Вещи, которыми хочется пользоваться",
       "hero-toggle-aria": "Вещи, которыми хочется пользоваться. Переключить заливку и контур",
@@ -254,9 +264,11 @@
 
   // 5. Projects Core Rendering & Filters
   const projects = Array.isArray(window.PORTFOLIO_PROJECTS) ? window.PORTFOLIO_PROJECTS : [];
+  const projectEntries = projects.map((project, index) => ({ project, index }));
   const grid = document.querySelector('[data-js="project-grid"]');
   const filters = document.querySelector('[data-js="filters"]');
   const moreProjects = document.querySelector('[data-js="project-more"]');
+  const projectDialog = document.querySelector('[data-js="project-dialog"]');
   const initialProjectCount = 6;
 
   const categories = ['ALL', ...Array.from(new Set(projects.map((project) => project.category).filter(Boolean))).sort()];
@@ -281,68 +293,82 @@
     }).join('');
   }
 
-  function link(label, url) {
+  function projectLink(label, url, primary = false) {
     if (!url) return '';
-    return `<a href="${safeText(url)}" target="_blank" rel="noreferrer">${safeText(label)}</a>`;
+    const classes = primary ? 'button project-repository' : 'button';
+    return `<a class="${classes}" href="${safeText(url)}" target="_blank" rel="noreferrer">${safeText(label)}</a>`;
   }
 
-  function renderProjectCard(project) {
-    const copy = TRANSLATIONS[currentLang];
-    const title = safeText(project.title);
+  function projectCategoryBadge(project) {
     const category = PROJECT_CATEGORIES[project.category]?.[currentLang] || project.category;
-    const previewUrl = project.landingUrl || project.repoUrl;
-    const previewContent = project.image
-      ? `<img src="${safeText(project.image)}" alt="" loading="lazy" decoding="async">`
+    return category ? `<span class="card-meta">${safeText(category)}</span>` : '';
+  }
+
+  function projectImage(project, loading) {
+    return project.image
+      ? `<img src="${safeText(project.image)}" alt="" loading="${loading}" decoding="async">`
       : categoryIcon(project.category) || categoryIcon('ALL');
-    const preview = previewUrl
-      ? `<a class="project-visual" href="${safeText(previewUrl)}" target="_blank" rel="noreferrer" aria-label="${copy["card-open-preview"]} ${title}">${previewContent}</a>`
-      : `<div class="project-visual">${previewContent}</div>`;
+  }
 
-    const showLanding = project.landingUrl &&
-      project.landingUrl !== project.repoUrl &&
-      !project.landingUrl.includes('github.com');
-    const links = [
-      showLanding && link(currentLang === 'ru' ? 'Лендинг' : 'Landing', project.landingUrl),
-      link(currentLang === 'ru' ? 'Репозиторий' : 'Repository', project.repoUrl),
-      link(currentLang === 'ru' ? 'Демо' : 'Demo', project.demoUrl),
-      link(currentLang === 'ru' ? 'Документация' : 'Docs', project.docsUrl)
-    ].filter(Boolean).join('');
+  function renderProjectCard({ project, index }) {
+    return `
+      <article class="project-card" data-category="${safeText(project.category)}">
+        <div class="project-visual">${projectImage(project, 'lazy')}</div>
+        <div class="card-body">
+          <div class="card-heading">
+            <h3><button class="project-card-open" type="button" data-project-index="${index}"
+                aria-haspopup="dialog" aria-controls="project-dialog">${safeText(project.title)}</button></h3>
+            ${projectCategoryBadge(project)}
+          </div>
+          <span class="project-card-caption" aria-hidden="true">${TRANSLATIONS[currentLang]["card-details"]}</span>
+        </div>
+      </article>
+    `;
+  }
 
+  function renderProjectDialog(project) {
+    const copy = TRANSLATIONS[currentLang];
     const description = getProp(project, 'description', currentLang);
-    const status = getProp(project, 'status', currentLang);
-    const proof = getProp(project, 'proof', currentLang);
-    const stack = getProp(project, 'stack', currentLang);
-    const detailLines = [
-      description && `<p class="card-description">${safeText(description)}</p>`,
-      status && `<p class="card-status">${safeText(status)}</p>`,
-      proof && `<p>${safeText(copy["card-proof-label"] + proof)}</p>`,
-      stack && `<p>${safeText(copy["card-stack-label"] + stack)}</p>`,
-      links && `<div class="card-links">${links}</div>`
+    const paragraphs = (Array.isArray(description) ? description : [description]).filter(Boolean);
+    const summary = getProp(project, 'summary', currentLang);
+    const facts = ['stack', 'status', 'proof'].map((field) => {
+      const value = getProp(project, field, currentLang);
+      return value ? `<div><dt>${copy[`card-${field}-label`]}</dt><dd>${safeText(value)}</dd></div>` : '';
+    }).join('');
+    const links = [
+      projectLink(copy["card-repository"], project.repoUrl, true),
+      project.landingUrl !== project.repoUrl && projectLink(copy["card-landing"], project.landingUrl),
+      projectLink(copy["card-demo"], project.demoUrl),
+      projectLink(copy["card-docs"], project.docsUrl)
     ].filter(Boolean).join('');
 
     return `
-      <article class="project-card" data-category="${safeText(project.category)}">
-        ${preview}
-        <div class="card-body">
-          <div class="card-heading">
-            <h3 tabindex="-1">${title}</h3>
-            ${category ? `<span class="card-meta">${safeText(category)}</span>` : ''}
+      <div class="project-dialog-content">
+        <header class="project-dialog-header">
+          <div class="project-dialog-cover">${projectImage(project, 'eager')}</div>
+          <div class="project-dialog-heading">
+            <h2 id="project-dialog-title">${safeText(project.title)}</h2>
+            ${summary ? `<p class="project-dialog-summary">${safeText(summary)}</p>` : ''}
           </div>
-          ${detailLines ? `
-            <details class="card-details">
-              <summary aria-label="${copy["card-details"]} - ${title}">${copy["card-details"]}</summary>
-              <div class="card-specs">${detailLines}</div>
-            </details>` : ''}
-        </div>
-      </article>
+          <form method="dialog">
+            <button type="submit" class="button project-dialog-close" aria-label="${copy["card-close"]}" autofocus>×</button>
+          </form>
+        </header>
+        ${paragraphs.length || facts ? `
+          <div class="project-dialog-details">
+            ${paragraphs.map((paragraph) => `<p>${safeText(paragraph)}</p>`).join('')}
+            ${facts ? `<dl>${facts}</dl>` : ''}
+          </div>` : ''}
+        ${links ? `<footer class="project-dialog-links">${links}</footer>` : ''}
+      </div>
     `;
   }
 
   function renderProjects(keepVisibleCards = false) {
     if (!grid) return;
     const matchingProjects = activeCategory === 'ALL'
-      ? projects
-      : projects.filter((project) => project.category === activeCategory);
+      ? projectEntries
+      : projectEntries.filter(({ project }) => project.category === activeCategory);
     const visibleCount = showAllProjects ? matchingProjects.length : initialProjectCount;
     const previousCount = keepVisibleCards ? grid.childElementCount : 0;
     const cards = matchingProjects.slice(previousCount, visibleCount).map(renderProjectCard).join('');
@@ -359,12 +385,26 @@
     }
   }
 
+  if (grid && projectDialog) {
+    grid.addEventListener('click', (event) => {
+      const trigger = event.target.closest('button[data-project-index]');
+      if (!trigger || projectDialog.open) return;
+      const project = projects[Number(trigger.dataset.projectIndex)];
+      if (!project) return;
+
+      projectDialog.innerHTML = renderProjectDialog(project);
+      trigger.focus({ preventScroll: true });
+      projectDialog.showModal();
+      projectDialog.scrollTop = 0;
+    });
+  }
+
   if (grid && moreProjects) {
     moreProjects.addEventListener('click', () => {
       showAllProjects = !showAllProjects;
       renderProjects(true);
       if (showAllProjects) {
-        grid.children[initialProjectCount]?.querySelector('h3')?.focus();
+        grid.children[initialProjectCount]?.querySelector('.project-card-open')?.focus();
       } else {
         moreProjects.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       }

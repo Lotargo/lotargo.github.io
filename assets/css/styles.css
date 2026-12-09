@@ -837,14 +837,17 @@ html[data-dock-edge="right"][data-dock-compact] .site-header .header-panel { ins
 
 .hero,
 .blog-hero {
-  padding-block: clamp(44px, 6.5vw, 104px) clamp(32px, 5vw, 72px);
   display: grid;
-  gap: clamp(16px, 2.4vw, 30px);
 }
 
 .hero {
-  padding-block: clamp(24px, 3.5vw, 52px) clamp(18px, 2.4vw, 28px);
-  gap: clamp(12px, 1.65vw, 22px);
+  padding-block: clamp(24px, 3.5vw, 52px) clamp(14px, 1.4vw, 18px);
+  gap: clamp(10px, 1.25vw, 16px);
+}
+
+.blog-hero {
+  padding-block: clamp(32px, 3.8vw, 56px) clamp(22px, 2.7vw, 36px);
+  gap: clamp(14px, 1.7vw, 22px);
 }
 
 .hero-kicker,
@@ -860,10 +863,7 @@ html[data-dock-edge="right"][data-dock-compact] .site-header .header-panel { ins
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-top: 4px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  gap: 6px 24px;
 }
 
 .hero-title {
@@ -991,7 +991,7 @@ html[lang="en"] .hero-title-toggle {
   gap: 8px;
 }
 
-:is(.button, .contact-links :where(a), .filter-button, .project-more, .card-links :where(a),
+:is(.button, .contact-links :where(a), .filter-button, .project-more,
   .post-link, .post-back, .post-page-link:where(a), .engagement-button, .engagement-reaction, .engagement-picker-toggle) {
   border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
@@ -1010,7 +1010,7 @@ html[lang="en"] .hero-title-toggle {
   }
 }
 
-:where(.button, .contact-links a, .filter-button, .project-more, .card-links a, .post-link, .post-back) {
+:where(.button, .contact-links a, .filter-button, .project-more, .post-link, .post-back) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1033,13 +1033,47 @@ html[lang="en"] .hero-title-toggle {
   --primary-fill: color-mix(in srgb, var(--fg) 88%, var(--bg));
 }
 
+.hero-action-short { display: none; }
+
+@media (max-width: 600px) {
+  .hero-actions { gap: 5px; }
+
+  .hero-actions .button {
+    gap: 4px;
+    padding-inline: clamp(5px, 1.6vw, 10px);
+    font-size: 13px;
+  }
+
+  .hero-actions .telegram-action svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .hero-action-full { display: none; }
+  .hero-action-short { display: inline; }
+
+  .hero-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .hero-footer > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .hero-footer > :last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
 .section {
-  padding-block: clamp(44px, 6.5vw, 96px);
+  padding-block: clamp(28px, 3.2vw, 48px) clamp(24px, 2.4vw, 36px);
   border-top: 1px solid var(--line);
 }
 
 .hero + .section {
-  padding-block-start: clamp(24px, 2.8vw, 40px);
+  padding-block-start: clamp(20px, 1.9vw, 28px);
 }
 
 .section-label {
@@ -1071,7 +1105,7 @@ html[lang="en"] .hero-title-toggle {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(14px, 1.6vw, 24px);
-  margin-top: clamp(24px, 4vw, 42px);
+  margin-top: clamp(20px, 2.8vw, 32px);
 }
 
 .cap-card {
@@ -1107,7 +1141,7 @@ html[lang="en"] .hero-title-toggle {
   align-items: center;
   justify-content: space-between;
   gap: 16px 24px;
-  margin-bottom: clamp(24px, 3vw, 36px);
+  margin-bottom: clamp(20px, 2.6vw, 28px);
 }
 
 .section-heading-row h2 { margin-bottom: 0; }
@@ -1164,7 +1198,7 @@ html[lang="en"] .hero-title-toggle {
 }
 
 .site-footer {
-  padding-block: 28px 44px;
+  padding-block: 20px 34px;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -1183,7 +1217,7 @@ html[lang="en"] .hero-title-toggle {
 }
 
 .post-telegram-publication {
-  margin: 22px 0 clamp(34px, 5vw, 54px);
+  margin: 20px 0 clamp(26px, 3.6vw, 42px);
 }
 
 .post-list {
@@ -1194,7 +1228,7 @@ html[lang="en"] .hero-title-toggle {
 
 .post-card {
   min-width: 0;
-  padding-block: clamp(20px, 2.4vw, 32px);
+  padding-block: clamp(18px, 2.2vw, 26px);
   border-bottom: 1px solid var(--line);
   display: grid;
   gap: 12px;
@@ -1205,8 +1239,8 @@ html[lang="en"] .hero-title-toggle {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 16px;
-  margin-bottom: clamp(22px, 4vw, 40px);
-  padding-bottom: 16px;
+  margin-bottom: clamp(18px, 2.8vw, 30px);
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1252,7 +1286,7 @@ html[lang="en"] .hero-title-toggle {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin-top: clamp(48px, 7vw, 88px);
+  margin-top: clamp(32px, 4.2vw, 56px);
 }
 
 .post-page-link {
@@ -1283,7 +1317,7 @@ html[lang="en"] .hero-title-toggle {
 .post-article {
   width: min(calc(100% - 2 * var(--content-gutter)), 800px);
   margin-inline: auto;
-  padding-block: clamp(40px, 6vw, 84px);
+  padding-block: clamp(30px, 4vw, 56px) clamp(32px, 4.2vw, 64px);
   overflow-wrap: anywhere;
 }
 

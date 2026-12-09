@@ -118,11 +118,13 @@
   }
 
   loadImageViewer().catch(() => {});
-  loadBlogPostsManifest().then(normalizePostPagination).catch(() => {});
-  loadScript(
-    new URL('telegram-ui.js?v=20261210-1', scriptUrl).href,
-    'Failed to load Telegram UI'
-  ).catch(() => {});
+  if (!document.querySelector('.post-article[data-static-post-links]')) {
+    loadBlogPostsManifest().then(normalizePostPagination).catch(() => {});
+    loadScript(
+      new URL('telegram-ui.js?v=20261210-1', scriptUrl).href,
+      'Failed to load Telegram UI'
+    ).catch(() => {});
+  }
 
   const mermaidBlocks = document.querySelectorAll('.mermaid');
   if (!mermaidBlocks.length) return;

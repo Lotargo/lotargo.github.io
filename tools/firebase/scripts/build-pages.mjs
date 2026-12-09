@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { normalizeStatsSnapshot, STATS_CACHE_MAX_SCOPES } from '../../../assets/js/engagement/cache.js';
 import { EXTRA_REACTIONS, publicStats, reactionCounts } from '../../../assets/js/engagement/reactions.js';
+import { readTelegramPublications, renderBlogFirstPaint } from './blog-first-paint.mjs';
 
 export const SNAPSHOT_PATH = 'assets/data/engagement-snapshot.json';
 const PUBLIC_DIRECTORIES = ['assets', 'blog'];
@@ -28,7 +29,7 @@ export async function readSiteInputs(root) {
   const slugs = posts.map((post) => post.slug);
   if (slugs.some((slug) => !validScope(slug)) || new Set(slugs).size !== slugs.length
     || slugs.length + 1 > STATS_CACHE_MAX_SCOPES) throw new Error('invalid-site-scopes');
-  return { projectId: config.firebaseConfig.projectId, scopes: ['_site', ...slugs], config };
+  return { projectId: config.firebaseConfig.projectId, scopes: ['_site', ...slugs], config, posts };
 }
 
 export async function fetchLiveSnapshot({ projectId, scopes, token, fetchImpl = fetch, now = Date.now }) {
@@ -141,7 +142,7 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
     || !/^\.pages-build(?:-|$)/.test(relative.split(path.sep)[0])) throw new Error('unsafe-pages-output');
   try { if ((await lstat(outputDir)).isSymbolicLink()) throw new Error('unsafe-pages-output'); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
-  const { projectId, scopes, config } = await readSiteInputs(root);
+  const { projectId, scopes, config, posts } = await readSiteInputs(root);
   const site = new URL(siteUrl);
   if (site.protocol !== 'https:' || !config.allowedHosts.includes(site.hostname) || site.username || site.password || site.port) {
     throw new Error('untrusted-snapshot-site');
@@ -207,8 +208,12 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
       assetVersions.set(asset, createHash('sha256').update(content).digest('hex').slice(0, 16));
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
+  const telegramPosts = await readTelegramPublications(outputDir);
+  const blog = { outputDir, site, posts, telegramPosts, sizes: new Map() };
   for (const file of await htmlFiles(outputDir)) {
-    let html = renderCounterValues(await readFile(file, 'utf8'), current);
+    const filename = path.relative(outputDir, file).split(path.sep).join('/');
+    const prepared = await renderBlogFirstPaint(await readFile(file, 'utf8'), filename, blog);
+    let html = renderCounterValues(prepared, current);
     html = html.replace(/(assets\/(?:css|js)\/[a-z-]+\.(?:css|js))(?:\?[^"']*)?/g, (match, assetPath) => {
       const assetVersion = assetVersions.get(assetPath);
       return assetVersion ? `${assetPath}?v=${assetVersion}` : match;

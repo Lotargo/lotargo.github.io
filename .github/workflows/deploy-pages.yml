@@ -20,9 +20,12 @@ on:
       - 'assets/**'
       - 'blog/**'
       - 'tools/firebase/scripts/build-pages.mjs'
+      - 'tools/firebase/scripts/blog-first-paint.mjs'
+      - 'tools/firebase/package.json'
+      - 'tools/firebase/package-lock.json'
       - '.github/workflows/deploy-pages.yml'
   workflow_run:
-    workflows: ['Import article bundles']
+    workflows: ['Import article bundles', 'Publish blog articles to Telegram']
     branches: [main]
     types: [completed]
 
@@ -50,6 +53,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+      - name: Install Pages build dependencies
+        run: npm ci --omit=dev --ignore-scripts --prefix tools/firebase
       - name: Obtain temporary read credentials
         id: auth
         continue-on-error: true

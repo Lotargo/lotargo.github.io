@@ -29,9 +29,12 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
   object-fit: cover;
   transition: transform 240ms ease, filter 240ms ease;
+}
+
+.post-gallery:not(.post-gallery--editorial) .post-gallery-item img {
+  aspect-ratio: 16 / 9;
 }
 
 .post-gallery-item:hover img,
@@ -65,7 +68,6 @@
   width: 100%;
   height: auto;
   max-height: none;
-  aspect-ratio: auto;
   object-fit: contain;
 }
 

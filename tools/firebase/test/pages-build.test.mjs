@@ -58,6 +58,59 @@ test('publication contains numeric first-paint counters and no workspace credent
   } finally { await dispose(); }
 });
 
+test('blog pages include article links, cards and image sizes before JavaScript runs', async () => {
+  const { root, dispose } = await fixture();
+  try {
+    const snapshot = sample();
+    snapshot.counts['next-post'] = { views: 7, likes: 1 };
+    const posts = [
+      { slug: 'example-post', title: { en: 'Earlier', ru: 'Раньше' } },
+      { slug: 'next-post', title: { en: 'Next & latest', ru: 'Новая статья' } }
+    ];
+    await writeFile(path.join(root, 'assets/js/blog-posts.js'), `window.BLOG_POSTS = ${JSON.stringify(posts)};`);
+    await mkdir(path.join(root, 'blog/content'));
+    await mkdir(path.join(root, 'blog/assets'));
+    await writeFile(path.join(root, 'blog/content/telegram-publications.json'), JSON.stringify({ posts: {
+      'example-post': { post_url: 'https://t.me/channel/7?one=yes&two=no' },
+      'next-post': { post_url: 'https://example.test/unverified' }
+    } }));
+    await writeFile(path.join(root, 'blog/assets/cover.png'), Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0ioAAAAASUVORK5CYII=', 'base64'));
+    const article = `<article class="post-article">
+      <div data-lang-content="en"><h1>Example</h1><p class="post-lead">Lead</p><img src="../assets/cover.png?v=1"></div>
+      <div data-lang-content="ru"><h1>Статья</h1><p class="post-lead">Вступление</p></div>
+      <nav class="post-pagination"><span>Placeholder</span></nav>
+    </article>`;
+    await writeFile(path.join(root, 'blog/posts/example-post.html'), article);
+    await writeFile(path.join(root, 'blog/posts/next-post.html'), article);
+    await writeFile(path.join(root, 'blog/index.html'), `<div data-js="blog-post-list">
+      <!-- blog-cards -->Fallback<!-- /blog-cards -->
+    </div>
+    <script src="../assets/js/blog-posts.js?v=old"></script>
+    <script src="../assets/js/blog-index.js?v=old"></script>
+    `);
+    const { outputDir } = await buildPages({ root, snapshot, previousSnapshot: snapshot });
+    const prepared = await readFile(path.join(outputDir, 'blog/posts/example-post.html'), 'utf8');
+    assert.match(prepared, /<article class="post-article" data-static-post-links>/);
+    assert.equal((prepared.match(/data-telegram-article-action="true"/g) || []).length, 2);
+    assert.match(prepared, /href="https:\/\/t\.me\/channel\/7\?one=yes&amp;two=no"/);
+    assert.match(prepared, />Вступление<\/p>\s*<div class="post-telegram-publication"/);
+    assert.match(prepared, /<img src="\.\.\/assets\/cover\.png\?v=1" width="1" height="1">/);
+    assert.match(prepared, /class="post-page-link" href="\.\/next-post\.html"/);
+    assert.match(prepared, /class="post-page-link is-disabled"/);
+    assert.doesNotMatch(prepared, /Placeholder/);
+    const next = await readFile(path.join(outputDir, 'blog/posts/next-post.html'), 'utf8');
+    assert.doesNotMatch(next, /post-telegram-publication|example\.test/);
+    assert.match(next, /class="post-page-link" href="\.\/example-post\.html"/);
+    assert.equal(await readFile(path.join(root, 'blog/posts/example-post.html'), 'utf8'), article);
+    const index = await readFile(path.join(outputDir, 'blog/index.html'), 'utf8');
+    assert.ok(index.indexOf('data-article-slug="next-post"') < index.indexOf('data-article-slug="example-post"'));
+    assert.match(index, />Next &amp; latest<\/span>/);
+    assert.match(index, /data-state="snapshot">7<\/span>/);
+    assert.doesNotMatch(index, /Fallback|blog-(?:posts|index)\.js/);
+  } finally { await dispose(); }
+});
+
 test('Firestore export reads only known stats IDs and selects public fields', async () => {
   const urls = [];
   const result = await fetchLiveSnapshot({ projectId, scopes, token: 'test-token', fetchImpl: async (url, options) => {

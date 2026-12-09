@@ -95,6 +95,45 @@ html {
   background: var(--bg);
 }
 
+@media (any-pointer: fine) and (forced-colors: none) {
+  :root[data-page="portfolio"] {
+    --scrollbar-thumb: light-dark(#d0d0d0, #303030);
+    --scrollbar-hover: light-dark(#8f8f8f, #767676);
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    :root[data-page="portfolio"]::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    :root[data-page="portfolio"]::-webkit-scrollbar-track:vertical {
+      background: transparent;
+    }
+
+    :root[data-page="portfolio"]::-webkit-scrollbar-button:vertical {
+      display: none;
+    }
+
+    :root[data-page="portfolio"]::-webkit-scrollbar-thumb:vertical {
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: var(--scrollbar-thumb) padding-box;
+    }
+
+    :root[data-page="portfolio"]::-webkit-scrollbar-thumb:vertical:hover,
+    :root[data-page="portfolio"]::-webkit-scrollbar-thumb:vertical:active {
+      background-color: var(--scrollbar-hover);
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    :root[data-page="portfolio"] {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+  }
+}
+
 body {
   margin: 0;
   min-height: 100vh;

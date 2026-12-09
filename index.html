@@ -160,18 +160,30 @@
         </header>
 
         <div class="filter-bar" role="group" aria-label="Project filters" data-js="filters" data-i18n-aria="filters-aria"></div>
-        <div id="project-grid" data-js="project-list">
-          <div class="project-grid" data-js="project-grid"></div>
-          <div class="project-overflow" id="project-overflow" data-js="project-overflow" inert>
-            <div class="project-overflow-clip">
-              <div class="project-grid" data-js="project-grid-extra"></div>
+        <div class="project-list" id="project-grid" data-js="project-list">
+          <div class="project-view" data-js="project-carousel-view" inert>
+            <div class="project-view-clip project-carousel-clip">
+              <div class="project-carousel" id="project-carousel" role="region" aria-label="Project carousel" data-i18n-aria="project-carousel-aria" data-js="project-carousel"></div>
+            </div>
+          </div>
+          <div class="project-view" id="project-overflow" data-js="project-overflow" inert>
+            <div class="project-view-clip">
+              <div class="project-grid" data-js="project-grid"></div>
             </div>
           </div>
         </div>
-        <button class="project-more" type="button" aria-controls="project-overflow" aria-expanded="false" data-js="project-more" hidden>
-          <span class="project-expand"><span data-lang-content="en">Show all projects</span><span data-lang-content="ru">Показать все работы</span></span>
-          <span class="project-collapse"><span data-lang-content="en">Show fewer projects</span><span data-lang-content="ru">Свернуть список</span></span>
-        </button>
+        <div class="project-view-controls" data-js="project-view-controls" hidden>
+          <button class="button project-carousel-arrow" type="button" aria-controls="project-carousel" aria-label="Previous project" data-i18n-aria="project-carousel-prev" data-js="project-carousel-prev" hidden>
+            <svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 3.5-4.5 4.5 4.5 4.5"/></svg>
+          </button>
+          <button class="project-more" type="button" aria-controls="project-overflow" aria-expanded="false" data-js="project-more">
+            <span class="project-expand"><span data-lang-content="en">Show all projects</span><span data-lang-content="ru">Показать все работы</span></span>
+            <span class="project-collapse"><span data-lang-content="en">Show fewer projects</span><span data-lang-content="ru">Свернуть список</span></span>
+          </button>
+          <button class="button project-carousel-arrow" type="button" aria-controls="project-carousel" aria-label="Next project" data-i18n-aria="project-carousel-next" data-js="project-carousel-next" hidden>
+            <svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.5 3.5 4.5 4.5-4.5 4.5"/></svg>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -223,10 +235,11 @@
     <span class="engagement-counter" data-engagement-scope="_site" data-engagement-field="views" data-engagement-shell><span data-engagement-label="visits">Visits</span> <span class="engagement-value" data-state="loading">−</span></span>
   </footer>
 
-  <script src="./assets/js/projects.js?v=20261210-2"></script>
+  <script src="./assets/js/projects.js?v=20261210-3"></script>
+  <script src="./assets/js/project-carousel.js?v=20261210-1"></script>
   <script src="./assets/js/notifications.js"></script>
   <script src="./assets/js/firebase-config.js?v=20261114-1"></script>
   <script src="./assets/js/engagement-shell.js?v=20261114-5"></script>
-  <script src="./assets/js/main.js?v=20261210-7"></script>
+  <script src="./assets/js/main.js?v=20261210-8"></script>
 </body>
 </html>

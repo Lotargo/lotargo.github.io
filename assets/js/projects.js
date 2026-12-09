@@ -371,7 +371,7 @@ window.PORTFOLIO_PROJECTS = [
       ]
     },
     "stack": "TypeScript, Node.js, Rust, MCP, Docker, SARIF",
-    "image": "",
+    "image": "./assets/img/security-audit-plugin.webp",
     "repoUrl": "https://github.com/Lotargo/security_audit_plugin"
   },
   {

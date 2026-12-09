@@ -31,6 +31,9 @@
       "hero-actions-aria": "Primary actions",
       "capabilities-aria": "Areas of work",
       "filters-aria": "Project filters",
+      "project-carousel-aria": "Project carousel",
+      "project-carousel-prev": "Previous project",
+      "project-carousel-next": "Next project",
       "notifications-title": "Updates",
       "notifications-empty": "No updates yet.",
       "notifications-open": "Open updates",
@@ -62,6 +65,9 @@
       "hero-actions-aria": "Основные действия",
       "capabilities-aria": "Направления работы",
       "filters-aria": "Фильтры проектов",
+      "project-carousel-aria": "Карусель проектов",
+      "project-carousel-prev": "Предыдущий проект",
+      "project-carousel-next": "Следующий проект",
       "notifications-title": "Обновления",
       "notifications-empty": "Пока нет обновлений.",
       "notifications-open": "Открыть обновления",
@@ -268,16 +274,22 @@
   const projectList = document.querySelector('[data-js="project-list"]');
   const grid = projectList?.querySelector('[data-js="project-grid"]');
   const projectOverflow = projectList?.querySelector('[data-js="project-overflow"]');
-  const extraGrid = projectOverflow?.querySelector('[data-js="project-grid-extra"]');
+  const carouselView = projectList?.querySelector('[data-js="project-carousel-view"]');
+  const carouselTrack = carouselView?.querySelector('[data-js="project-carousel"]');
+  const viewControls = document.querySelector('[data-js="project-view-controls"]');
+  const previousProject = viewControls?.querySelector('[data-js="project-carousel-prev"]');
+  const nextProject = viewControls?.querySelector('[data-js="project-carousel-next"]');
+  const carousel = carouselTrack && previousProject && nextProject
+    ? window.createProjectCarousel?.(carouselTrack, previousProject, nextProject) : null;
   const filters = document.querySelector('[data-js="filters"]');
   const moreProjects = document.querySelector('[data-js="project-more"]');
   const projectDialog = document.querySelector('[data-js="project-dialog"]');
-  const initialProjectCount = 6;
 
   const categories = ['ALL', ...Array.from(new Set(projects.map((project) => project.category).filter(Boolean))).sort()];
   let activeCategory = 'ALL';
   let showAllProjects = false;
-  let additionalProjects = [];
+  let matchingProjects = [];
+  let carouselIndex = 1;
   let projectMotion;
   let projectScrollFrame = 0;
 
@@ -371,20 +383,43 @@
     `;
   }
 
-  function syncProjectExpansion() {
-    projectOverflow.toggleAttribute('data-expanded', showAllProjects);
-    projectOverflow.inert = !showAllProjects;
+  function canShowCarousel() {
+    return Boolean(carousel) && matchingProjects.length > 2;
+  }
+
+  function syncProjectViews() {
+    const showCarousel = canShowCarousel() && !showAllProjects;
+    carouselView.toggleAttribute('data-active', showCarousel);
+    carouselView.inert = !showCarousel;
+    projectOverflow.toggleAttribute('data-active', !showCarousel);
+    projectOverflow.inert = showCarousel;
+    viewControls.hidden = !canShowCarousel();
+    previousProject.hidden = !showCarousel;
+    nextProject.hidden = !showCarousel;
     moreProjects.setAttribute('aria-expanded', String(showAllProjects));
   }
 
-  function revealProjectCard(card, behavior) {
-    card.querySelector('.project-card-open').focus({ preventScroll: true });
-    const bounds = card.getBoundingClientRect();
+  function renderCarousel(index) {
+    carouselTrack.innerHTML = matchingProjects.map((entry) =>
+      `<div class="project-slide">${renderProjectCard(entry)}</div>`).join('');
+    carousel.refresh(index);
+  }
+
+  function clearCarousel() {
+    carouselTrack.replaceChildren();
+    carousel?.refresh();
+  }
+
+  function revealGridStart(behavior) {
+    const first = grid.firstElementChild;
+    if (!first) return;
+    first.querySelector('.project-card-open').focus({ preventScroll: true });
+    const start = projectList.getBoundingClientRect().top;
     const viewport = getComputedStyle(root);
     const top = (parseFloat(viewport.scrollPaddingTop) || 0) + 12;
     const bottom = root.clientHeight - (parseFloat(viewport.scrollPaddingBottom) || 0) - 12;
-    const target = Math.max(top, Math.min(bounds.top, bottom - bounds.height));
-    if (bounds.top !== target) window.scrollBy({ top: bounds.top - target, behavior });
+    const target = Math.max(top, Math.min(start, bottom - first.offsetHeight));
+    if (start !== target) window.scrollBy({ top: start - target, behavior });
   }
 
   function stopProjectMotion() {
@@ -392,20 +427,21 @@
     cancelAnimationFrame(projectScrollFrame);
   }
 
-  function renderProjects() {
+  function renderProjects(index = carousel?.currentIndex() ?? carouselIndex) {
     if (!grid) return;
-    const matchingProjects = activeCategory === 'ALL'
+    matchingProjects = activeCategory === 'ALL'
       ? projectEntries
       : projectEntries.filter(({ project }) => project.category === activeCategory);
-    grid.innerHTML = matchingProjects.slice(0, initialProjectCount).map(renderProjectCard).join('');
-    if (!extraGrid || !moreProjects) return;
-
     stopProjectMotion();
-    projectOverflow.removeAttribute('data-motion');
-    additionalProjects = matchingProjects.slice(initialProjectCount);
-    extraGrid.innerHTML = showAllProjects ? additionalProjects.map(renderProjectCard).join('') : '';
-    moreProjects.hidden = additionalProjects.length === 0;
-    syncProjectExpansion();
+    projectList.removeAttribute('data-motion');
+    syncProjectViews();
+    if (canShowCarousel() && !showAllProjects) {
+      grid.replaceChildren();
+      renderCarousel(index);
+    } else {
+      clearCarousel();
+      grid.innerHTML = matchingProjects.map(renderProjectCard).join('');
+    }
   }
 
   if (projectList && projectDialog) {
@@ -417,32 +453,39 @@
 
       projectDialog.innerHTML = renderProjectDialog(project);
       trigger.focus({ preventScroll: true });
+      if (carousel?.centerCard(trigger)) {
+        projectDialog.addEventListener('close', () => carousel.centerCard(trigger), { once: true });
+      }
       projectDialog.showModal();
       projectDialog.scrollTop = 0;
     });
   }
 
-  if (extraGrid && moreProjects) {
+  if (carousel && grid && moreProjects) {
     moreProjects.addEventListener('click', () => {
+      if (!canShowCarousel()) return;
       const expanding = !showAllProjects;
       stopProjectMotion();
       const motion = new AbortController();
       projectMotion = motion;
-      projectOverflow.dataset.motion = expanding ? 'opening' : 'closing';
+      projectList.dataset.motion = expanding ? 'opening' : 'closing';
       window.scrollTo({ top: window.scrollY, behavior: 'instant' });
 
       if (expanding) {
-        if (!extraGrid.firstElementChild) extraGrid.innerHTML = additionalProjects.map(renderProjectCard).join('');
+        carouselIndex = carousel.currentIndex() ?? carouselIndex;
+        if (!grid.firstElementChild) grid.innerHTML = matchingProjects.map(renderProjectCard).join('');
       } else {
         moreProjects.focus({ preventScroll: true });
+        if (!carouselTrack.firstElementChild) renderCarousel(carouselIndex);
       }
 
       const buttonTop = moreProjects.getBoundingClientRect().top;
       let followingButton = !expanding;
       showAllProjects = expanding;
-      syncProjectExpansion();
+      syncProjectViews();
 
-      const transition = projectOverflow.getAnimations().find(({ transitionProperty }) => transitionProperty === 'grid-template-rows');
+      const transitions = [carouselView, projectOverflow].flatMap((view) =>
+        view.getAnimations().filter(({ transitionProperty }) => transitionProperty === 'grid-template-rows'));
       function followButton() {
         if (!followingButton) return;
         const shift = moreProjects.getBoundingClientRect().top - buttonTop;
@@ -451,18 +494,19 @@
 
       function settle() {
         if (motion.signal.aborted) return;
-        if (!expanding) {
+        if (expanding) {
+          clearCarousel();
+        } else {
           followButton();
-          extraGrid.replaceChildren();
+          grid.replaceChildren();
         }
         stopProjectMotion();
-        projectOverflow.removeAttribute('data-motion');
+        projectList.removeAttribute('data-motion');
       }
 
       if (expanding) {
-        const firstCard = extraGrid.firstElementChild;
-        if (firstCard) revealProjectCard(firstCard, transition ? 'smooth' : 'instant');
-      } else if (transition) {
+        revealGridStart(transitions.length ? 'smooth' : 'instant');
+      } else if (transitions.length) {
         function letUserScroll() {
           followingButton = false;
           cancelAnimationFrame(projectScrollFrame);
@@ -478,7 +522,7 @@
         projectScrollFrame = requestAnimationFrame(trackButton);
       }
 
-      if (transition) transition.finished.then(settle, settle);
+      if (transitions.length) Promise.allSettled(transitions.map((animation) => animation.finished)).then(settle);
       else settle();
     });
   }
@@ -490,8 +534,9 @@
       filters.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
       activeCategory = button.dataset.category;
       showAllProjects = false;
+      carouselIndex = 1;
       button.setAttribute('aria-pressed', 'true');
-      renderProjects();
+      renderProjects(carouselIndex);
     });
   }
 

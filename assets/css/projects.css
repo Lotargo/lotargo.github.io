@@ -71,6 +71,12 @@
   transition: transform 240ms ease;
 }
 
+.project-visual .project-image-contained {
+  padding: 10px;
+  object-fit: contain;
+  object-position: center;
+}
+
 @media (hover: hover) {
   .project-card:hover { border-color: var(--control-border); }
   .project-card:hover .project-visual img { transform: scale(1.025); }

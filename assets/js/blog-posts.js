@@ -10,6 +10,7 @@
 window.BLOG_POSTS = [
   {
     slug: 'blog-launch',
+    image: './assets/landing-notifications.png',
     date: '2026-06-28',
     notificationId: '2026-06-28-blog-scaffold',
     href: './blog-launch.html',
@@ -38,6 +39,7 @@ window.BLOG_POSTS = [
   },
   {
     slug: 'arithmetic-overfitting',
+    image: './assets/previews/arithmetic-overfitting.webp',
     date: '2026-06-28',
     href: './arithmetic-overfitting.html',
     url: './blog/posts/arithmetic-overfitting.html',
@@ -65,6 +67,7 @@ window.BLOG_POSTS = [
   },
   {
     slug: 'three-sprints',
+    image: './assets/previews/three-sprints.webp',
     date: '2026-06-29',
     href: './three-sprints.html',
     url: './blog/posts/three-sprints.html',
@@ -88,6 +91,7 @@ window.BLOG_POSTS = [
   },
   {
     slug: 'logs-are-not-memory',
+    image: './assets/previews/logs-are-not-memory.webp',
     date: '2026-06-29',
     href: './logs-are-not-memory.html',
     url: './blog/posts/logs-are-not-memory.html',
@@ -111,6 +115,7 @@ window.BLOG_POSTS = [
   },
   {
     slug: 'gemini-safety-filter-layers',
+    image: './assets/gemini-safety-filter-layers.svg?v=20261202-1',
     date: '2026-07-08',
     href: './gemini-safety-filter-layers.html',
     url: './blog/posts/gemini-safety-filter-layers.html',
@@ -142,6 +147,7 @@ window.BLOG_POSTS = [
   },
   {
     slug: 'testing-web-app-ai-sandbox',
+    image: './assets/previews/testing-web-app-ai-sandbox.webp',
     date: '2026-07-10',
     href: './testing-web-app-ai-sandbox.html',
     url: './blog/posts/testing-web-app-ai-sandbox.html',
@@ -173,6 +179,7 @@ window.BLOG_POSTS = [
   },
   {
     slug: 'visual-novel-ai-game',
+    image: './assets/visual-novel-ai-game/images/main-menu.avif',
     date: '2026-07-15',
     notificationId: '2026-07-15-visual-novel-ai-game',
     href: './visual-novel-ai-game.html',
@@ -269,6 +276,7 @@ window.BLOG_POSTS = [
   },
   {
     "slug": "vector-search-was-dead",
+    "image": "./assets/vector-search-was-dead/images/memory-plugin-hero.avif",
     "date": "2026-08-10",
     "href": "./vector-search-was-dead.html",
     "url": "./blog/posts/vector-search-was-dead.html",
@@ -301,6 +309,7 @@ window.BLOG_POSTS = [
   },
   {
     "slug": "agent-memory-runtime-state",
+    "image": "./assets/agent-memory-runtime-state/01_hero_banner.png",
     "date": "2026-08-25",
     "href": "./agent-memory-runtime-state.html",
     "url": "./blog/posts/agent-memory-runtime-state.html",
@@ -333,6 +342,7 @@ window.BLOG_POSTS = [
   },
   {
     "slug": "ai-writes-code-who-is-programmer",
+    "image": "./assets/ai-writes-code-who-is-programmer/01-engineer-vs-vibecoder.avif",
     "date": "2026-08-28",
     "href": "./ai-writes-code-who-is-programmer.html",
     "url": "./blog/posts/ai-writes-code-who-is-programmer.html",
@@ -356,6 +366,7 @@ window.BLOG_POSTS = [
   },
   {
     "slug": "human-centipede",
+    "image": "./assets/human-centipede/images/task-discussion.avif",
     "date": "2026-10-29",
     "href": "./human-centipede.html",
     "url": "./blog/posts/human-centipede.html",
@@ -388,6 +399,7 @@ window.BLOG_POSTS = [
   },
   {
     "slug": "antigravity-hidden-models",
+    "image": "./assets/antigravity-hidden-models/images/hidden-catalog-hero.avif",
     "date": "2026-10-29",
     "href": "./antigravity-hidden-models.html",
     "url": "./blog/posts/antigravity-hidden-models.html",
@@ -420,6 +432,7 @@ window.BLOG_POSTS = [
   },
   {
     "slug": "sonata-learning-report",
+    "image": "./assets/sonata-learning-report/architecture-preview.jpg",
     "date": "2026-10-30",
     "href": "./sonata-learning-report.html",
     "url": "./blog/posts/sonata-learning-report.html",
@@ -443,6 +456,7 @@ window.BLOG_POSTS = [
   },
   {
     "slug": "associative-rag-memory",
+    "image": "./assets/associative-rag-memory/associative-memory-banner.png",
     "date": "2026-11-04",
     "href": "./associative-rag-memory.html",
     "url": "./blog/posts/associative-rag-memory.html",
@@ -475,6 +489,7 @@ window.BLOG_POSTS = [
   },
   {
     "slug": "suno-beast",
+    "image": "./assets/suno-beast/suno-beast-telegram.png",
     "date": "2026-11-04",
     "href": "./suno-beast.html",
     "url": "./blog/posts/suno-beast.html",

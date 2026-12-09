@@ -198,6 +198,7 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
     'assets/js/site-preferences.js',
     'assets/js/main.js',
     'assets/js/projects.js',
+    'assets/js/blog-posts.js',
     'assets/js/blog-index.js',
     'assets/js/blog-post.js'
   ]) {

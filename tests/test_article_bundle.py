@@ -17,7 +17,10 @@ ARTICLE_HTML = """<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Test</title></head>
 <body>
-  <main><article class="post-article"><h1>Test</h1></article></main>
+  <main><article class="post-article"><h1>Test</h1>
+    <img src="../assets/test-article/missing.webp" alt="">
+    <img src="../assets/test-article/cover.webp" alt="">
+  </article></main>
   <script src="../../assets/js/main.js"></script>
   <script src="../../assets/js/blog-post.js"></script>
 </body>
@@ -88,6 +91,7 @@ class ArticleBundleTests(unittest.TestCase):
             blog_posts = (repository / "assets/js/blog-posts.js").read_text(encoding="utf-8")
             self.assertIn('"slug": "test-article"', blog_posts)
             self.assertIn('"notify": true', blog_posts)
+            self.assertIn('"image": "./assets/test-article/cover.webp"', blog_posts)
 
     def test_install_updates_existing_slug_without_duplicate_entry(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

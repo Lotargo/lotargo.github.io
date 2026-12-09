@@ -1090,7 +1090,7 @@ html[lang="en"] .hero-title-toggle {
   text-wrap: pretty;
 }
 
-:is(.cap-tag, .card-meta, .post-meta > [data-lang-content]) {
+:is(.card-meta, .post-meta > [data-lang-content]) {
   padding: 2px 8px;
   border: 1px solid var(--surface-line);
   border-radius: 999px;
@@ -1109,16 +1109,11 @@ html[lang="en"] .hero-title-toggle {
 }
 
 .cap-card {
-  display: grid;
-  align-content: start;
-  gap: 10px;
   padding: clamp(18px, 2.4vw, 28px);
   border: 1px solid var(--surface-line);
   border-radius: 12px;
   background: var(--surface);
 }
-
-.cap-tag { justify-self: start; }
 
 .cap-content h3 {
   margin: 0 0 8px;
@@ -1232,6 +1227,28 @@ html[lang="en"] .hero-title-toggle {
   border-bottom: 1px solid var(--line);
   display: grid;
   gap: 12px;
+}
+
+.post-card-body {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.post-card:has(> .post-card-cover) {
+  grid-template-columns: minmax(0, 1fr) min(29%, 328px);
+  align-items: center;
+  gap: 16px clamp(20px, 3vw, 48px);
+}
+
+.post-card-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--control-radius);
+  background: var(--surface-muted);
 }
 
 .post-toolbar {
@@ -1780,6 +1797,14 @@ html[lang="en"] .hero-title-toggle {
 
   .capabilities {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-card:has(> .post-card-cover) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-card-cover {
+    grid-row: 1;
   }
 
   .blog-telegram-actions .telegram-action,

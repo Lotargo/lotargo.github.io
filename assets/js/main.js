@@ -305,8 +305,9 @@
   }
 
   function projectImage(project, loading) {
+    const fitClass = project.imageFit === 'contain' ? ' class="project-image-contained"' : '';
     return project.image
-      ? `<img src="${safeText(project.image)}" alt="" loading="${loading}" decoding="async">`
+      ? `<img${fitClass} src="${safeText(project.image)}" alt="" loading="${loading}" decoding="async">`
       : categoryIcon(project.category) || categoryIcon('ALL');
   }
 

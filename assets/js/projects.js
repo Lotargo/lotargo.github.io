@@ -189,6 +189,89 @@ window.PORTFOLIO_PROJECTS = [
     "repoUrl": "https://github.com/Lotargo/Academic-Pipeline-Engine"
   },
   {
+    "title": "Metall",
+    "category": "3D",
+    "status": {
+      "en": "Engineering project with an interactive demo",
+      "ru": "Инженерный проект с интерактивным демо"
+    },
+    "summary": {
+      "en": "From part drawing to 3D model and machining estimate.",
+      "ru": "От чертежа детали до 3D-модели и сметы обработки."
+    },
+    "description": {
+      "en": [
+        "Metall connects a part drawing with its 3D model and manufacturing documents. The public showcase follows the part from stock selection through the machining plan to an indicative estimate. It shows which inputs determine operation times and costs.",
+        "The browser demo contains saved results for a shaft and a fitting. You can compare the drawings and models, explore the process plans and estimates, and download STEP files and printable documents."
+      ],
+      "ru": [
+        "Metall связывает чертёж детали с 3D-моделью и документами для производства. В публичной витрине можно проследить путь от выбора заготовки до маршрута обработки и предварительной сметы. Для операций показано, на каких данных основаны расчёты времени и стоимости.",
+        "В браузерном демо доступны результаты обработки двух деталей, вала и штуцера. Можно сопоставить чертежи с моделями, изучить маршруты и сметы, скачать файлы STEP и печатные формы."
+      ]
+    },
+    "stack": {
+      "en": "React, TypeScript, Vite, Three.js, Mock Service Worker (browser demo)",
+      "ru": "React, TypeScript, Vite, Three.js, Mock Service Worker (демо)"
+    },
+    "image": "./assets/img/metall.jpg",
+    "repoUrl": "https://github.com/Lotargo/Metall-DEMO",
+    "landingUrl": "https://lotargo.github.io/Metall-showcase/",
+    "demoUrl": "https://lotargo.github.io/Metall-DEMO/"
+  },
+  {
+    "title": "OpenJobDesk",
+    "category": "UI",
+    "status": {
+      "en": "Local application with a public release",
+      "ru": "Локальное приложение с публичным релизом"
+    },
+    "summary": {
+      "en": "A local workspace for job searches and applications.",
+      "ru": "Локальный кабинет для вакансий и откликов."
+    },
+    "description": {
+      "en": [
+        "OpenJobDesk brings résumés, job listings, and applications together in one local workspace. You can use separate profiles for parallel searches, find listings that match your skills and experience, and see where you have already applied. The search history keeps links, dates, and terms so you can check what changed when you search again.",
+        "The web workspace, CLI, and MCP server share one local PostgreSQL database. You can review your data in a browser and continue with the same profile from Codex or Antigravity. Profiles and history are available for export."
+      ],
+      "ru": [
+        "OpenJobDesk собирает резюме, вакансии и отклики в локальном кабинете. Можно вести несколько поисков с отдельными профилями, подбирать вакансии по навыкам и опыту и видеть, куда уже отправлен отклик. В истории поиска остаются ссылки, даты и условия вакансий, чтобы при повторном поиске было видно, что изменилось.",
+        "Веб-кабинет, CLI и MCP-сервер работают с одной локальной базой PostgreSQL. Данные можно просматривать в браузере и продолжать работу с тем же профилем из Codex или Antigravity. Профили и историю можно экспортировать."
+      ]
+    },
+    "stack": "TypeScript, Node.js, PostgreSQL, Docker Compose, MCP",
+    "image": "./assets/img/openjobdesk.png",
+    "repoUrl": "https://github.com/Lotargo/OpenJobDesk",
+    "docsUrl": "https://github.com/Lotargo/OpenJobDesk/blob/main/docs/guide.md"
+  },
+  {
+    "title": "Voice Input",
+    "category": "AI",
+    "status": {
+      "en": "Public release for Windows",
+      "ru": "Публичный релиз для Windows"
+    },
+    "summary": {
+      "en": "Offline Russian dictation for Windows.",
+      "ru": "Офлайн-диктовка на русском для Windows."
+    },
+    "description": {
+      "en": [
+        "Voice Input turns spoken Russian into text on Windows. A keyboard shortcut starts dictation, and recognized phrases appear in the active field of a browser, editor, or chat. If the field is unavailable, phrases stay in a queue. The built-in editor lets you review and correct the text.",
+        "Recognition runs on the CPU. Vosk Small RU is bundled, and GigaAM or Nemotron can be installed from the model catalog. The public release offers a Windows installer and a portable archive."
+      ],
+      "ru": [
+        "Voice Input превращает русскую речь в текст в Windows. Диктовка включается горячей клавишей, а распознанные фразы поступают в активное поле браузера, редактора или чата. Если поле недоступно, текст остаётся в очереди. Во встроенном редакторе можно его просмотреть и исправить.",
+        "Распознавание выполняется на CPU. Vosk Small RU входит в комплект, а GigaAM и Nemotron можно установить из каталога моделей. В публичном релизе доступны установщик для Windows и portable-архив."
+      ]
+    },
+    "stack": "Rust, Tauri 2, Vosk, sherpa-onnx",
+    "image": "./assets/img/voice-input.png",
+    "imageFit": "contain",
+    "repoUrl": "https://github.com/Lotargo/voice-input",
+    "docsUrl": "https://github.com/Lotargo/voice-input/blob/main/docs/manual.md"
+  },
+  {
     "title": "CSS-Server",
     "category": "RUNTIME",
     "status": {
@@ -277,101 +360,5 @@ window.PORTFOLIO_PROJECTS = [
     "image": "./assets/img/necromancer.png",
     "landingUrl": "https://lotargo.github.io/Necromancer/",
     "repoUrl": "https://github.com/Lotargo/Necromancer"
-  },
-  {
-    "title": "Verification Lab",
-    "category": "VERIFY",
-    "status": {
-      "en": "Reproducibility lab",
-      "ru": "Лаборатория воспроизводимости"
-    },
-    "summary": {
-      "en": "Reproducible checks for RAG, math, and SAT.",
-      "ru": "Воспроизводимые проверки для RAG, математики и SAT."
-    },
-    "description": {
-      "en": [
-        "Verification Lab collects independent experiments that each test a specific property. They cover analytical and numerical checks of a gravitational field, handling corrupted inputs in a retrieval pipeline, classifying singular states, and verifying SAT and 3-SAT results.",
-        "Each experiment comes with executable code, dependencies, results, figures, and a report. A reader can rerun a single experiment, see the conditions of the check, and compare the result with the one in the report."
-      ],
-      "ru": [
-        "Verification Lab собирает автономные эксперименты, каждый из которых проверяет конкретное свойство. Среди задач есть аналитическая и численная проверка гравитационного поля, обработка повреждённых входных данных в retrieval-pipeline, классификация сингулярных состояний и верификация результатов SAT и 3-SAT.",
-        "Для каждого эксперимента собран пакет с исполняемым кодом, зависимостями, результатами, графиками и отчётом. Отдельную проверку можно повторить, сверить её условия и сопоставить полученный результат с отчётом."
-      ]
-    },
-    "proof": {
-      "en": "Repository, reports, and reproducibility packs",
-      "ru": "Репозиторий, отчёты и пакеты для повторной проверки результатов"
-    },
-    "stack": {
-      "en": "Python, symbolic checks, numerical verification, SAT/DPLL/CDCL",
-      "ru": "Python, символьные проверки, численная верификация, SAT/DPLL/CDCL"
-    },
-    "image": "",
-    "landingUrl": "https://github.com/Lotargo/verification-lab-1",
-    "repoUrl": "https://github.com/Lotargo/verification-lab-1"
-  },
-  {
-    "title": "Search Routers",
-    "category": "RUNTIME",
-    "status": {
-      "en": "Proof of concept",
-      "ru": "Proof of Concept"
-    },
-    "summary": {
-      "en": "A two-stage LLM search router in Pascal and assembly.",
-      "ru": "Поисковый роутер на Pascal и ассемблере."
-    },
-    "description": {
-      "en": [
-        "Search Routers takes a query through two routing decisions. The first selects a search strategy based on what the user is asking for. The second determines which sources should be searched. Both stages call a hosted model through the Groq API and consume structured responses.",
-        "The repository compares implementations in Free Pascal and x86-64 assembly. It includes the decision criteria, defaults, and error handling so the scope of the experiment can be tested independently of a larger AI application."
-      ],
-      "ru": [
-        "Search Routers проводит запрос через два этапа. Сначала выбирает стратегию поиска по задаче пользователя, затем определяет область источников. Оба этапа обращаются к модели через Groq API и разбирают структурированные ответы.",
-        "В проекте можно сравнить реализации на Free Pascal и ассемблере x86-64. В репозитории описаны критерии выбора, значения по умолчанию и обработка ошибок. Эксперимент показывает, какой объём клиентской логики нужен для такого маршрута в низкоуровневом стеке."
-      ]
-    },
-    "proof": {
-      "en": "Repository, architecture description, and experimental implementation",
-      "ru": "Репозиторий, описание архитектуры и экспериментальная реализация"
-    },
-    "stack": {
-      "en": "Free Pascal, x86-64 Assembly, Groq API, curl/OpenSSL",
-      "ru": "Free Pascal, ассемблер x86-64, Groq API, curl/OpenSSL"
-    },
-    "image": "",
-    "landingUrl": "https://github.com/Lotargo/Search_Routers",
-    "repoUrl": "https://github.com/Lotargo/Search_Routers"
-  },
-  {
-    "title": "The Living Bunker",
-    "category": "AGENTIC",
-    "status": {
-      "en": "Active prototype",
-      "ru": "Активный прототип"
-    },
-    "summary": {
-      "en": "A multi-agent sandbox with asymmetric information.",
-      "ru": "Песочница агентов в общем мире."
-    },
-    "description": {
-      "en": [
-        "The Living Bunker places several agents in a shared world. Residents have their own roles and see different parts of what happens. Luna, an AI cat, notices details the others cannot see and can communicate only by meowing, so each resident has to interpret partial information.",
-        "The visual interface exposes agent state, spatial context, and scenario events. A control console lets you run repeatable scenarios and observe how residents respond to one another as the world changes. The project uses this setup to study behavior in a small AI society."
-      ],
-      "ru": [
-        "The Living Bunker помещает нескольких агентов в общий мир. У каждого жителя своя роль и свой доступ к происходящему. ИИ-кошка Луна замечает детали, скрытые от остальных, и общается только мяуканьем. Жителям приходится действовать и договариваться с опорой на неполную информацию.",
-        "Визуальный интерфейс показывает состояние агентов, их окружение и события сценария. Через панель управления можно запускать повторяемые ситуации и наблюдать, как жители реагируют друг на друга и на изменения мира. Проект использует эту песочницу для исследования поведения небольшого общества ИИ-агентов."
-      ]
-    },
-    "proof": {
-      "en": "Repository, prototype description, and reproducible scenarios",
-      "ru": "Репозиторий, описание прототипа и воспроизводимые сценарии"
-    },
-    "stack": "Python, Flask, TypeScript/JavaScript, Groq, Cerebras, Pillow, pytest",
-    "image": "",
-    "landingUrl": "https://github.com/Lotargo/The-Living-Bunker",
-    "repoUrl": "https://github.com/Lotargo/The-Living-Bunker"
   }
 ];

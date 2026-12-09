@@ -24,16 +24,18 @@ import tempfile
 import zipfile
 from dataclasses import dataclass
 from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Iterable
+from urllib.parse import unquote, urlsplit
 
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SUPPORTED_ARCHIVES = (".zip", ".tar.gz", ".tgz", ".b64")
 MAX_FILE_SIZE = 95 * 1024 * 1024
 MAX_TOTAL_SIZE = 500 * 1024 * 1024
-ALLOWED_ASSET_SUFFIXES = {
-    ".avif", ".webp", ".png", ".jpg", ".jpeg", ".gif", ".svg",
+IMAGE_ASSET_SUFFIXES = {".avif", ".webp", ".png", ".jpg", ".jpeg", ".gif", ".svg"}
+ALLOWED_ASSET_SUFFIXES = IMAGE_ASSET_SUFFIXES | {
     ".mp4", ".webm", ".mp3", ".ogg", ".wav", ".json", ".txt", ".csv",
 }
 
@@ -281,6 +283,38 @@ def validate_html(path: Path, slug: str) -> None:
             fail(f"Rendered HTML for {slug} is missing required fragment: {fragment}")
 
 
+class ImageSources(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.sources: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "img":
+            source = dict(attrs).get("src")
+            if source:
+                self.sources.append(source.strip())
+
+
+def bundle_preview_image(manifest: BundleManifest) -> str | None:
+    if not manifest.assets_path:
+        return None
+
+    prefix = f"../assets/{manifest.slug}/"
+    parser = ImageSources()
+    parser.feed(manifest.html_path.read_text(encoding="utf-8"))
+    parser.close()
+
+    for source in parser.sources:
+        if not source.startswith(prefix):
+            continue
+        relative = Path(unquote(urlsplit(source).path[len(prefix):]))
+        if relative.anchor or ".." in relative.parts or relative.suffix.lower() not in IMAGE_ASSET_SUFFIXES:
+            continue
+        if (manifest.assets_path / relative).is_file():
+            return f"./assets/{manifest.slug}/{source[len(prefix):]}"
+    return None
+
+
 def build_post_entry(manifest: BundleManifest) -> dict[str, Any]:
     post = manifest.raw["post"]
     entry: dict[str, Any] = {
@@ -293,6 +327,9 @@ def build_post_entry(manifest: BundleManifest) -> dict[str, Any]:
         "shortTitle": post["shortTitle"],
         "description": post["description"],
     }
+    image = bundle_preview_image(manifest)
+    if image:
+        entry["image"] = image
     for field in ("notificationId", "notificationTitle", "notificationText", "notify"):
         if field in post:
             entry[field] = post[field]

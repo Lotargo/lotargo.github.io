@@ -31,6 +31,10 @@
     article.className = 'post-card';
     article.dataset.articleSlug = post.slug;
 
+    const body = document.createElement('div');
+    body.className = 'post-card-body';
+    article.appendChild(body);
+
     const meta = document.createElement('div');
     meta.className = 'post-meta';
 
@@ -38,16 +42,16 @@
     date.textContent = post.date || '';
     meta.appendChild(date);
     addLocalizedText(meta, 'span', post.type || 'Blog');
-    article.appendChild(meta);
+    body.appendChild(meta);
 
     const heading = document.createElement('h3');
     const headingLink = document.createElement('a');
     headingLink.href = post.indexHref || './posts/' + post.slug + '.html';
     addLocalizedText(headingLink, 'span', post.title || post.slug);
     heading.appendChild(headingLink);
-    article.appendChild(heading);
+    body.appendChild(heading);
 
-    addLocalizedText(article, 'p', post.description || '');
+    addLocalizedText(body, 'p', post.description || '');
 
     const readLink = document.createElement('a');
     readLink.className = 'post-link';
@@ -59,7 +63,18 @@
     footer.appendChild(readLink);
     const counters = window.LOTARGO_ENGAGEMENT_SHELL?.createCardSummary(post.slug, headingLink.href);
     if (counters) footer.appendChild(counters);
-    article.appendChild(footer);
+    body.appendChild(footer);
+
+    if (post.image) {
+      const image = document.createElement('img');
+      image.className = 'post-card-cover';
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.addEventListener('error', () => image.remove(), { once: true });
+      image.src = post.image;
+      article.appendChild(image);
+    }
 
     return article;
   }

@@ -25,7 +25,7 @@ on:
       - 'tools/firebase/package-lock.json'
       - '.github/workflows/deploy-pages.yml'
   workflow_run:
-    workflows: ['Import article bundles', 'Publish blog articles to Telegram']
+    workflows: ['Import article bundles']
     branches: [main]
     types: [completed]
 

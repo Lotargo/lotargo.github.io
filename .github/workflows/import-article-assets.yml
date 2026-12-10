@@ -3,6 +3,7 @@ name: Import article bundles
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - '.article-import/**/bundle.zip'
       - '.article-import/**/bundle.tar.gz'
@@ -14,10 +15,6 @@ on:
       - '.asset-import/**/READY'
       - '.github/workflows/import-article-assets.yml'
       - 'scripts/publish_article.py'
-      - 'scripts/telegram_preview.py'
-      - 'scripts/test_telegram_preview.py'
-      - 'scripts/publish_telegram_article.py'
-      - 'scripts/test_publish_telegram_article.py'
 
 permissions:
   contents: write
@@ -28,11 +25,13 @@ concurrency:
 
 jobs:
   import-articles:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Set up Python
@@ -142,11 +141,6 @@ jobs:
               print(f"Decoded staged asset: {target}")
           PY
 
-      - name: Test Telegram edition tools
-        run: |
-          python -m unittest scripts/test_telegram_preview.py
-          python -m unittest scripts/test_publish_telegram_article.py
-
       - name: Render and import standard article bundles
         run: |
           python scripts/publish_article.py import-staged .article-import --root . --allow-empty
@@ -164,17 +158,6 @@ jobs:
           rm -f docs/.asset-pipeline-test*.txt docs/test.bin
           rm -rf blog/assets/visual-novel/hires
 
-      - name: Find changed Telegram publication inputs
-        shell: bash
-        run: |
-          set -euo pipefail
-          git ls-files --modified --others --exclude-standard -- \
-            'blog/content/*' \
-            'blog/assets/**' > "$RUNNER_TEMP/telegram-changed-files"
-
-          echo "Changed article content and assets:"
-          cat "$RUNNER_TEMP/telegram-changed-files" || true
-
       - name: Commit installed publication files
         shell: bash
         run: |
@@ -188,33 +171,3 @@ jobs:
             git commit -m "Render and import staged article bundle"
             git push
           fi
-
-      - name: Publish or update installed articles in Telegram
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_RU_CHAT_ID: ${{ vars.TELEGRAM_RU_CHAT_ID }}
-          BLOG_SITE_URL: https://lotargo.github.io
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m unittest scripts/test_publish_telegram.py
-          python -m unittest scripts/test_publish_telegram_article.py
-          python -m scripts.publish_telegram_article \
-            --root . \
-            --changed-file-list "$RUNNER_TEMP/telegram-changed-files"
-
-      - name: Commit Telegram publication state
-        shell: bash
-        run: |
-          set -euo pipefail
-          state_file="blog/content/telegram-publications.json"
-
-          if [[ ! -f "$state_file" ]] || [[ -z "$(git status --porcelain -- "$state_file")" ]]; then
-            echo "No Telegram publication state changes to commit."
-            exit 0
-          fi
-
-          git add "$state_file"
-          git commit -m "Record Telegram article publication"
-          git pull --rebase origin main
-          git push origin HEAD:main

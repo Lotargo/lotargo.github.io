@@ -94,6 +94,35 @@ with a complete project JSON document for scripted edits. Use
 a draft. `project sync` reports metadata changes and `--apply` writes them.
 [GitHub repository metadata endpoint](https://docs.github.com/en/rest/repos/repos?apiVersion=2022-11-28#get-a-repository)
 
+### Blog sources
+
+Edit bundle manifests and their Markdown in `content/articles/<slug>/`. The
+`entry.json` next to each manifest holds local visibility, display order,
+related projects, and any cover carried over from the old index. The seven
+older articles use the archived HTML and Markdown in `content/legacy/`.
+The Sonata learning report also uses its installed HTML to preserve its
+published layout and metadata.
+
+Local builds generate the blog index and its notifications from these
+records and `content/site/notifications.json`. The existing message links
+come from `content/site/telegram-publications.json`. The migration and local
+build do not send Telegram messages.
+
+To repeat the migration from an installed blog revision, run these commands
+from the same local migration branch.
+
+```bash
+lotargo migrate plan
+lotargo migrate apply --plan .lotargo/migration-plan.json
+lotargo validate
+lotargo build
+```
+
+The plan records the Git revision, source and destination paths, file
+hashes, and HTML comparisons. Reapplying the same plan writes zero files
+when the migrated content matches. GitHub Pages still uses its existing
+deployment workflow until the publication switch.
+
 ## The Blog As A Publishing Engine
 
 Markdown is the semantic source of an article. HTML is a generated publication artifact.

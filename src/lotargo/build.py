@@ -13,14 +13,17 @@ from pathlib import Path, PurePosixPath
 
 from . import __version__
 from .adapters.git import git_root, read_status
-from .catalog import ARTICLE_SCHEMA, TELEGRAM_STATE, read_catalog, validate_site
+from .articles import (
+    ARTICLES, BLOG_CONFIG, BLOG_DIRECTORIES, LEGACY, NOTIFICATIONS, blog_input, managed_blog, plan_blog,
+)
+from .catalog import ARTICLE_SCHEMA, POSTS, TELEGRAM_STATE, read_catalog, read_text, static_array, validate_site
 from .files import (
     PUBLIC_ASSET_TYPES, check_public_data, ordinary_path, public_bytes, state_directory,
 )
 from .project_writes import project_snapshot
 from .projects import (
     ASSET_DIRECTORY, CATEGORIES_FILE, PROJECT_ASSET, PROJECT_DIRECTORY, PROJECT_REGISTRY,
-    PROJECT_SCHEMA, project_input, read_projects, render_registry,
+    PROJECT_SCHEMA, project_input, read_projects, render_registry, slug_from_title,
 )
 from .workspace import OperationError, PROFILE_NAME, SLUG_PATTERN, Workspace, read_workspace
 
@@ -28,8 +31,8 @@ from .workspace import OperationError, PROFILE_NAME, SLUG_PATTERN, Workspace, re
 ROOT_PAGES = {
     "index.html", "blog/index.html", "404.html", "CNAME", "robots.txt", "sitemap.xml", ".nojekyll",
 }
-INPUT_DIRECTORIES = ("assets", "blog/assets", "blog/content", "blog/posts", PROJECT_DIRECTORY)
-SITE_CONFIGURATION = {PROFILE_NAME, ARTICLE_SCHEMA, PROJECT_SCHEMA, CATEGORIES_FILE}
+INPUT_DIRECTORIES = (*BLOG_DIRECTORIES, "assets", "blog/assets", "blog/content", "blog/posts", PROJECT_DIRECTORY)
+SITE_CONFIGURATION = {*BLOG_CONFIG, PROFILE_NAME, ARTICLE_SCHEMA, PROJECT_SCHEMA, CATEGORIES_FILE}
 ARCHIVED_PAGE = re.compile(rf"blog/posts/({SLUG_PATTERN})\.html")
 INSTALLED_SOURCE = re.compile(rf"blog/content/({SLUG_PATTERN})\.([a-z]{{2}}(?:-[A-Z]{{2}})?|article)\.(md|json)")
 FIREBASE_CONFIG = "assets/js/firebase-config.js"
@@ -50,7 +53,7 @@ def source_input(name: str) -> bool:
         return True
     if any(part.startswith(".") or part == "node_modules" for part in parts):
         return False
-    if ARCHIVED_PAGE.fullmatch(name) or INSTALLED_SOURCE.fullmatch(name) or project_input(name):
+    if ARCHIVED_PAGE.fullmatch(name) or INSTALLED_SOURCE.fullmatch(name) or project_input(name) or blog_input(name):
         return True
     return name.startswith(("assets/", "blog/assets/")) and PurePosixPath(name).suffix.lower() in PUBLIC_ASSET_TYPES
 
@@ -63,7 +66,10 @@ def source_files(root: Path) -> set[str]:
             ordinary_path(path, root)
             if path.is_file():
                 result.add(name)
+    uses_content = NOTIFICATIONS in result or (root / ARTICLES).is_dir() or (root / LEGACY).is_dir()
     for name in INPUT_DIRECTORIES:
+        if uses_content and name.startswith("blog/"):
+            continue
         start = root / name
         ordinary_path(start, root)
         if not start.is_dir():
@@ -76,7 +82,7 @@ def source_files(root: Path) -> set[str]:
             for file in files:
                 path = folder / file
                 relative = path.relative_to(root).as_posix()
-                if source_input(relative):
+                if source_input(relative) and (not uses_content or relative != POSTS):
                     ordinary_path(path, root)
                     if not path.is_file():
                         raise OperationError("UNSAFE_PATH", "Expected a regular source file.", path=relative)
@@ -100,7 +106,8 @@ def inspect_site(
     workspace: Workspace, inputs: set[str], selector: str | None = None,
     *, include_drafts: bool = False, check_hidden: bool = False,
 ) -> SitePlan:
-    managed = read_projects(workspace)
+    uses_content = managed_blog(inputs)
+    managed = read_projects(workspace, require_assets=not uses_content)
     visible = managed.visible(include_drafts) if managed is not None else None
     if managed is not None and selector and selector.startswith("project:"):
         project = managed.get(selector.split(":", 1)[1])
@@ -109,20 +116,38 @@ def inspect_site(
         elif project.slug not in visible:
             raise OperationError("PROJECT_HIDDEN", "The project is outside this preview. Drafts are available with --drafts.")
     cards = {slug: project.card() for slug, project in visible.items()} if visible is not None else None
-    catalog = read_catalog(workspace.root, cards)
-    copies = {name: name for name in ROOT_PAGES & inputs}
-    for name in inputs:
-        if name.startswith(("assets/", "blog/assets/")):
-            copies[name] = name
-        if (match := ARCHIVED_PAGE.fullmatch(name)) and match[1] in catalog.articles:
-            copies[name] = name
-        if (match := INSTALLED_SOURCE.fullmatch(name)) and (
-            match[1] in catalog.articles and match[2] in workspace.languages and match[3] == "md"
-        ):
-            copies[name] = name
-    if workspace.telegram_enabled and TELEGRAM_STATE in inputs:
-        copies[TELEGRAM_STATE] = TELEGRAM_STATE
+    copies = {name: name for name in inputs if name in ROOT_PAGES or name.startswith("assets/")}
     generated = {}
+    available_assets = {}
+    if uses_content:
+        revealed = selector.partition(":")[2] if check_hidden and selector and selector.startswith("article:") else None
+        if cards is None:
+            registry = read_text(workspace.root, PROJECT_REGISTRY)
+            records = static_array(registry, "PORTFOLIO_PROJECTS", PROJECT_REGISTRY)
+            cards_for_links = {slug_from_title(project["title"]) for project in records}
+        else:
+            cards_for_links = set(cards)
+        blog = plan_blog(
+            workspace, inputs, cards_for_links, include_drafts=include_drafts, revealed=revealed,
+        )
+        catalog = read_catalog(workspace.root, cards, (blog.posts, blog.notifications))
+        copies.pop(POSTS, None)
+        copies.update(blog.copies)
+        generated.update(blog.generated)
+        available_assets = blog.available_assets
+    else:
+        catalog = read_catalog(workspace.root, cards)
+        for name in inputs:
+            if name.startswith("blog/assets/"):
+                copies[name] = name
+            if (match := ARCHIVED_PAGE.fullmatch(name)) and match[1] in catalog.articles:
+                copies[name] = name
+            if (match := INSTALLED_SOURCE.fullmatch(name)) and (
+                match[1] in catalog.articles and match[2] in workspace.languages and match[3] == "md"
+            ):
+                copies[name] = name
+        if workspace.telegram_enabled and TELEGRAM_STATE in inputs:
+            copies[TELEGRAM_STATE] = TELEGRAM_STATE
     if managed is not None:
         copies.pop(PROJECT_REGISTRY, None)
         generated[PROJECT_REGISTRY] = render_registry(visible, managed.categories)
@@ -133,8 +158,11 @@ def inspect_site(
                     raise OperationError("PATH_CONFLICT", "Two inputs target the same public path.", path=output)
                 copies[output] = name
     public = set(copies) | generated.keys()
+    report = validate_site(
+        workspace, catalog, public, selector, copies=copies, generated=generated, managed_blog=uses_content,
+        available_assets=available_assets,
+    )
     check_path_spellings(public)
-    report = validate_site(workspace, catalog, public, selector)
     return SitePlan(copies, generated, catalog.page_for(selector), report)
 
 

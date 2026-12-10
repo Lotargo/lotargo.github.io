@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import ntpath
 import posixpath
 import re
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from urllib.parse import unquote, urlsplit
 
 from .workspace import OperationError
@@ -17,6 +18,20 @@ PRIVATE_CONTENT = re.compile(
     rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"type"\s*:\s*"service_account"',
 )
 LOCAL_STATE = ".lotargo"
+is_reserved = getattr(ntpath, "isreserved", lambda part: PureWindowsPath(part).is_reserved())
+
+
+def relative_path(value: object, source: str) -> str:
+    if isinstance(value, str):
+        path = PurePosixPath(value)
+        if path.parts and not path.is_absolute() and path.as_posix() == value and all(
+            not part.startswith(".") and not part.endswith((".", " "))
+            and not is_reserved(part)
+            and not any(char in '<>:"|?*\\' or ord(char) < 32 for char in part)
+            for part in path.parts
+        ):
+            return value
+    raise OperationError("UNSAFE_PATH", f"Expected a portable relative path, got {value!r}.", path=source)
 
 
 def ordinary_path(path: Path, root: Path) -> None:

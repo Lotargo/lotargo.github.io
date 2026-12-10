@@ -1,0 +1,19 @@
+[
+  {
+    "id": "2026-06-28-portfolio-updates",
+    "date": "2026-06-28",
+    "type": {
+      "en": "Update",
+      "ru": "Обновление"
+    },
+    "title": {
+      "en": "Living portfolio layer",
+      "ru": "Живой слой портфолио"
+    },
+    "text": {
+      "en": "The landing now has a static notification center that remembers viewed updates.",
+      "ru": "На лендинге появился статический центр уведомлений, который запоминает просмотренные обновления."
+    },
+    "url": "#top"
+  }
+]

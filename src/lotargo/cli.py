@@ -15,6 +15,7 @@ from urllib.parse import quote, unquote, urlsplit
 from . import __version__
 from .adapters.git import git_root, materialize_index, read_status, repository_for_remote, require_git_root
 from .build import build, prepare_tree, source_input, state_directory, validate
+from .migrate import migrate
 from .project_cli import add_project_commands, run_asset, run_project
 from .workspace import OperationError, Workspace, read_workspace, workspace_root
 
@@ -41,6 +42,12 @@ def parser() -> Parser:
     preview.add_argument("entity", nargs="?")
     preview.add_argument("--drafts", action="store_true")
     preview.add_argument("--port", type=int, default=0, help="loopback port (default: choose a free port)")
+    migration = commands.add_parser("migrate", help="move the installed blog into content")
+    actions = migration.add_subparsers(dest="action", required=True)
+    actions.add_parser("plan", help="record a migration plan from the checked-out Git revision")
+    apply = actions.add_parser("apply", help="apply a verified migration plan locally")
+    apply.add_argument("--plan", type=Path, required=True)
+    apply.add_argument("--dry-run", action="store_true")
     add_project_commands(commands)
     return cli
 
@@ -89,7 +96,7 @@ def doctor(workspace: Workspace) -> tuple[dict, list[dict]]:
             "telegram_channel": workspace.telegram_channel if workspace.telegram_enabled else None,
         },
         "tools": tools,
-        "offline_commands": ["doctor", "status", "validate", "build", "preview"],
+        "offline_commands": ["doctor", "status", "validate", "build", "preview", "migrate"],
     }, warnings
 
 
@@ -169,6 +176,15 @@ def say(command: str | None, *, data=None, warnings=(), errors=(), json_mode: bo
             print(data["content_sha256"])
         elif command == "preview":
             print(data["url"], flush=True)
+        elif command == "migrate plan":
+            print(f"Planned {data['articles']} article bundles and {len(data['legacy'])} legacy pages.")
+            print(f"{len(data['conflicts'])} conflicts. Plan saved to {data['plan']}.")
+        elif command == "migrate apply":
+            count = len(data["written_files"])
+            if data["dry_run"]:
+                print(f"The migration would write {count} files.")
+            else:
+                print(f"Migration wrote {count} files.")
         elif command == "project list":
             for project in data["projects"]:
                 print(f"{project['slug']}\t{project['state']}\t{project['title']}")
@@ -203,6 +219,9 @@ def main(argv: list[str] | None = None) -> int:
                 data = validate(workspace, args.entity)
             elif command == "build":
                 data = build(workspace)
+            elif command == "migrate":
+                command = f"migrate {args.action}"
+                data = migrate(workspace, getattr(args, "plan", None), dry_run=getattr(args, "dry_run", False))
             elif command in ("project", "asset"):
                 command = f"{command} {args.action}"
                 if command.startswith("project "):

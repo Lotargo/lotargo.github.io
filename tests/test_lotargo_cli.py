@@ -17,7 +17,7 @@ from lotargo.build import prepare_tree
 from lotargo.catalog import static_array
 from lotargo.cli import main, preview_site
 from lotargo.project_writes import replace_file
-from lotargo.workspace import read_workspace
+from lotargo.workspace import OperationError, read_workspace
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,6 +99,113 @@ class LotargoCliTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", errors="replace"))
         return result.stdout
+
+    def test_migration_is_repeatable_and_uses_the_migrated_sources(self):
+        manifest_path = self.root / "blog/content/example.article.json"
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest["sources"]["tg-RU"] = "content/telegram/notes.ru.md"
+        self.write("blog/content/example.article.json", json.dumps(manifest))
+        self.write("blog/assets/shared/legacy-cover.svg", "<svg></svg>")
+        self.write("blog/assets/example/used.svg", "<svg></svg>")
+        self.write("blog/assets/example/unused.svg", "<svg></svg>")
+        self.write("blog/content/telegram-publications.json", '{"format_version":1,"posts":{"example":{"message_id":19}}}')
+        self.posts[0]["notify"] = False
+        legacy = {**self.posts[0], "slug": "old", "href": "./old.html", "url": "./blog/posts/old.html"}
+        self.posts.append(legacy)
+        self.write_registry()
+        self.write("blog/posts/old.html", '<!doctype html><img src="../assets/example/used.svg" alt="Shared illustration">')
+        self.write("blog/content/old.en.md", "# Archived English")
+        self.write("blog/content/old.ru.md", "# Архив")
+        self.git("init", "--template=", "-q", "-b", "migration")
+        self.git("add", "--all")
+        self.git("-c", "user.name=Lotargo Test", "-c", "user.email=local@example.test",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "Legacy blog fixture")
+        with patch("socket.socket.connect", side_effect=AssertionError("Unexpected network access")) as connect:
+            code, planned = self.command("migrate", "plan")
+            self.assertEqual(code, 0, planned)
+            plan = planned["data"]
+            self.assertEqual(plan["articles"], 1)
+            self.assertEqual(plan["legacy"], ["old"])
+            self.assertEqual(plan["conflicts"], [])
+            original = manifest_path.read_bytes()
+            self.write("blog/content/example.article.json", "{}")
+            code, stale = self.command("migrate", "apply", "--plan", plan["plan"])
+            self.assertEqual(code, 3, stale)
+            self.assertEqual(stale["errors"][0]["code"], "MIGRATION_SOURCE_CHANGED")
+            self.assertFalse((self.root / "content/articles").exists())
+            manifest_path.write_bytes(original)
+            code, first = self.command("migrate", "apply", "--plan", plan["plan"])
+            self.assertEqual(code, 0, first)
+            self.assertTrue(first["data"]["applied"])
+            self.git("add", "--", "content")
+            code, second = self.command("migrate", "apply", "--plan", plan["plan"])
+            self.assertEqual(code, 0, second)
+            self.assertEqual(second["data"]["written_files"], [])
+            self.assertEqual(self.git("diff", "--", "content"), b"")
+            connect.assert_not_called()
+
+        self.write("assets/js/blog-posts.js", "Obsolete file")
+        self.write("blog/posts/example.html", "<!doctype html>Obsolete page")
+        self.write("blog/content/example.en.md", "Obsolete source")
+        output = self.root / ".pages-source"
+        code, built = self.command("build")
+        self.assertEqual(code, 0, built)
+        self.assertIn(b"projects.js", (output / "blog/posts/example.html").read_bytes())
+        self.assertEqual((output / "blog/content/example.en.md").read_text(encoding="utf-8"), "# Example\n")
+        self.assertTrue((output / "blog/assets/shared/legacy-cover.svg").is_file())
+        self.assertTrue((output / "blog/posts/old.html").is_file())
+        self.assertTrue((output / "blog/content/telegram-publications.json").is_file())
+        self.assertTrue((self.root / "content/articles/example/content/telegram/notes.ru.md").is_file())
+        self.assertFalse((output / "blog/content/example.tg-RU.md").exists())
+        self.assertFalse((output / "content").exists())
+
+        entry = self.root / "content/articles/example/entry.json"
+        data = json.loads(entry.read_bytes())
+        self.write("content/articles/example/entry.json", json.dumps({**data, "state": "draft"}))
+        self.write("blog/index.html", '<!doctype html><a href="posts/old.html">Old</a>')
+        code, built = self.command("build")
+        self.assertEqual(code, 0, built)
+        self.assertFalse((output / "blog/posts/example.html").exists())
+        self.assertTrue((output / "blog/assets/example/used.svg").is_file())
+        self.assertFalse((output / "blog/assets/example/unused.svg").exists())
+        state = json.loads((output / "blog/content/telegram-publications.json").read_bytes())
+        self.assertEqual(state["posts"], {})
+        self.assertEqual(
+            static_array((output / "assets/js/blog-posts.js").read_text(encoding="utf-8"), "BLOG_POSTS", "output"),
+            [legacy],
+        )
+        self.assertEqual(self.command("validate", "--staged")[0], 0)
+
+    def test_migrated_blog_preserves_the_m0_baseline(self):
+        baseline = json.loads((ROOT / "tests/fixtures/lotargo-migration-baseline.json").read_bytes())
+        output = self.root / "public"
+        report = prepare_tree(read_workspace(ROOT), output, None, preview=True)
+        self.assertEqual(report["articles"], len(baseline["blog_posts"]))
+        self.assertEqual(report["site_notifications"], len(baseline["site_notifications"]))
+        registry = (output / "assets/js/blog-posts.js").read_text(encoding="utf-8")
+        self.assertEqual(static_array(registry, "BLOG_POSTS", "blog"), baseline["blog_posts"])
+        self.assertEqual(static_array(registry, "BLOG_SITE_NOTIFICATIONS", "blog"), baseline["site_notifications"])
+        self.assertIn("window.BLOG_BUILD_NOTIFICATIONS();", registry)
+        state = (output / "blog/content/telegram-publications.json").read_bytes()
+        self.assertEqual(json.loads(state), baseline["telegram_publications"])
+        self.assertEqual(len(list((output / "blog/content").glob("*.md"))), 40)
+        for path in baseline["blog_asset_paths"]:
+            self.assertTrue((output / path.lstrip("/")).is_file(), path)
+        for folder in (ROOT / "content/legacy").iterdir():
+            legacy = (folder / "article.html").read_bytes()
+            self.assertEqual((output / "blog/posts" / (folder.name + ".html")).read_bytes(), legacy)
+        self.assertFalse((output / "content").exists())
+
+    def test_blog_registry_accepts_only_data_literals(self):
+        source = """
+          /* window.BLOG_POSTS = [{slug: 'comment'}]; */
+          window.BLOG_POSTS = [{slug: 'literal', title: {ru: 'Видимый текст'},}];
+          unrelatedCall();
+        """
+        self.assertEqual(static_array(source, "BLOG_POSTS", "posts")[0]["slug"], "literal")
+        for value in ("[{slug: send()}]", "[{...anything}]", "[{[value]: 1}]", "[{slug: 'a', slug: 'b'}]"):
+            with self.subTest(value=value), self.assertRaises(OperationError):
+                static_array(f"window.BLOG_POSTS = {value};", "BLOG_POSTS", "posts")
 
     def test_build_repeats_and_preserves_last_good_output(self):
         code, first = self.command("build")

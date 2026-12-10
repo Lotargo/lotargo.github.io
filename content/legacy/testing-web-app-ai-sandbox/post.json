@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "state": "published",
+  "order": 60,
+  "projects": [],
+  "post": {
+    "slug": "testing-web-app-ai-sandbox",
+    "image": "./assets/previews/testing-web-app-ai-sandbox.webp",
+    "date": "2026-07-10",
+    "href": "./testing-web-app-ai-sandbox.html",
+    "url": "./blog/posts/testing-web-app-ai-sandbox.html",
+    "type": {
+      "en": "AI-assisted development",
+      "ru": "AI-разработка"
+    },
+    "title": {
+      "en": "Coding Without Codex: How Far Regular ChatGPT Can Go",
+      "ru": "Код без Codex: как далеко можно зайти в обычном ChatGPT"
+    },
+    "shortTitle": {
+      "en": "Coding without Codex",
+      "ru": "Код без Codex"
+    },
+    "notificationTitle": {
+      "en": "New note on coding in regular ChatGPT",
+      "ru": "Новая заметка о разработке в обычном ChatGPT"
+    },
+    "description": {
+      "en": "How much repository work, backend testing, and browser verification can be done in regular ChatGPT Chat without spending the shared Codex and Work agentic allowance.",
+      "ru": "Сколько работы с репозиторием, backend-тестами и браузером можно выполнить в обычном ChatGPT Chat без расхода общего агентского лимита Codex и Work."
+    },
+    "notificationText": {
+      "en": "A practical capability map for GitHub connectors, sandbox tests, Chromium, and deciding when Codex is actually necessary.",
+      "ru": "Практическая карта GitHub-коннекторов, тестов в песочнице, Chromium и границы, после которой действительно нужен Codex."
+    },
+    "notify": true
+  }
+}

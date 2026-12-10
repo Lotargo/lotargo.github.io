@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "state": "published",
+  "order": 20,
+  "projects": [],
+  "post": {
+    "slug": "arithmetic-overfitting",
+    "image": "./assets/previews/arithmetic-overfitting.webp",
+    "date": "2026-06-28",
+    "href": "./arithmetic-overfitting.html",
+    "url": "./blog/posts/arithmetic-overfitting.html",
+    "type": {
+      "en": "AI stability",
+      "ru": "Стабильность ИИ"
+    },
+    "title": {
+      "en": "When a Tiny Mamba Learns Arithmetic",
+      "ru": "Когда маленькая Mamba учится арифметике"
+    },
+    "shortTitle": {
+      "en": "Arithmetic stability article",
+      "ru": "Статья о стабильности арифметики"
+    },
+    "description": {
+      "en": "A technical article about overfitting a 380k parameter Mamba model on two-digit addition, GPU overflow failure modes, state-space stability, and why the final plateau mattered.",
+      "ru": "Техническая статья об overfit-эксперименте: 380k-параметровая Mamba на сложении двухзначных чисел, GPU overflow, стабильность state-space динамики и плато обучения."
+    },
+    "notificationText": {
+      "en": "A technical post on Mamba overfitting, FPU overflows, plateaus, and exact-match errors.",
+      "ru": "Технический пост о Mamba overfit, FPU overflow, плато и exact-match ошибках."
+    },
+    "notify": true
+  }
+}

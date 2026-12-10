@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "state": "published",
+  "order": 40,
+  "projects": [],
+  "post": {
+    "slug": "logs-are-not-memory",
+    "image": "./assets/previews/logs-are-not-memory.webp",
+    "date": "2026-06-29",
+    "href": "./logs-are-not-memory.html",
+    "url": "./blog/posts/logs-are-not-memory.html",
+    "type": {
+      "en": "Research infrastructure",
+      "ru": "Исследовательская инфраструктура"
+    },
+    "title": {
+      "en": "Logs ≠ Memory: Why Research Projects Need ClickHouse",
+      "ru": "Логи ≠ память: зачем исследовательским проектам ClickHouse"
+    },
+    "shortTitle": {
+      "en": "Logs ≠ Memory",
+      "ru": "Логи ≠ память"
+    },
+    "description": {
+      "en": "Why experimental systems need DS/ML tooling, why PostgreSQL and ClickHouse serve different kinds of memory, and how verification bundles turn telemetry into evidence.",
+      "ru": "Почему экспериментальным системам нужен DS/ML-слой, чем память состояния отличается от памяти наблюдений, и как verification bundles превращают телеметрию в доказательства."
+    },
+    "notify": false
+  }
+}

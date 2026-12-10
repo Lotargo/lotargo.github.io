@@ -3,9 +3,11 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import unicodedata
 from pathlib import Path, PurePosixPath
 from typing import Callable
 
+from ..files import relative_path
 from ..workspace import OperationError, SLUG_PATTERN
 
 
@@ -132,9 +134,16 @@ def materialize_index(root: Path, target: Path, include: Callable[[str], bool]) 
             raise OperationError("GIT_CONFLICT", "The Git index contains unresolved conflicts.", exit_code=3)
         raise OperationError("GIT_INDEX_FAILED", "Git could not snapshot the index.", exit_code=4)
     tree = result.stdout.decode("ascii").strip()
+    materialize_tree(root, target, tree, include, error_code="GIT_INDEX_FAILED")
+    return tree
+
+
+def materialize_tree(
+    root: Path, target: Path, tree: str, include: Callable[[str], bool], *, error_code: str = "GIT_TREE_FAILED",
+) -> None:
     listing = run_git(root, "ls-tree", "-r", "-z", tree)
     if listing.returncode:
-        raise OperationError("GIT_INDEX_FAILED", "Git could not list the staged tree.", exit_code=4)
+        raise OperationError(error_code, "Git could not list the source tree.", exit_code=4)
     files = []
     spellings = {}
     for record in listing.stdout.decode("utf-8").split("\0"):
@@ -145,12 +154,15 @@ def materialize_index(root: Path, target: Path, include: Callable[[str], bool]) 
             continue
         mode, kind, oid = info.split()
         posix = PurePosixPath(name)
-        if mode not in ("100644", "100755") or kind != "blob" or posix.is_absolute() or ".." in posix.parts or "\\" in name:
-            raise OperationError("UNSAFE_PATH", "Expected a regular staged file.", path=name)
+        # Public root files such as .nojekyll may start with a dot.
+        if name != ".nojekyll":
+            relative_path(name, name)
+        if mode not in ("100644", "100755") or kind != "blob":
+            raise OperationError("UNSAFE_PATH", "Expected a regular source file.", path=name)
         for component in (posix, *posix.parents):
             spelling = component.as_posix()
-            if spellings.setdefault(spelling.casefold(), spelling) != spelling:
-                raise OperationError("PATH_CONFLICT", "Staged paths differ only in case.", path=name)
+            if spellings.setdefault(unicodedata.normalize("NFC", spelling).casefold(), spelling) != spelling:
+                raise OperationError("PATH_CONFLICT", "Source paths differ only in case.", path=name)
         files.append((oid, name))
     with subprocess.Popen(
         ["git", "cat-file", "--batch"], cwd=root, env=git_environment(),
@@ -162,12 +174,11 @@ def materialize_index(root: Path, target: Path, include: Callable[[str], bool]) 
             process.stdin.flush()
             header = process.stdout.readline().split()
             if len(header) != 3 or header[1] != b"blob":
-                raise OperationError("GIT_INDEX_FAILED", "Could not read staged file.", path=name)
+                raise OperationError(error_code, "Could not read source file.", path=name)
             size = int(header[2])
             data = process.stdout.read(size)
             if len(data) != size or process.stdout.read(1) != b"\n":
-                raise OperationError("GIT_INDEX_FAILED", "Incomplete staged file from Git.", path=name)
+                raise OperationError(error_code, "Incomplete source file from Git.", path=name)
             output = target / name
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_bytes(data)
-    return tree

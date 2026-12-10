@@ -19,8 +19,7 @@ on:
       - 'assets/js/blog-posts.js'
       - 'assets/js/projects.js'
       - 'assets/js/main.js'
-      - 'content/projects/**'
-      - 'content/site/categories.json'
+      - 'content/**'
       - 'requirements-publishing.txt'
       - 'requirements-blog-mcp.txt'
       - '.github/workflows/validate-publishing-tools.yml'
@@ -41,8 +40,7 @@ on:
       - 'assets/js/blog-posts.js'
       - 'assets/js/projects.js'
       - 'assets/js/main.js'
-      - 'content/projects/**'
-      - 'content/site/categories.json'
+      - 'content/**'
       - 'requirements-publishing.txt'
       - 'requirements-blog-mcp.txt'
       - '.github/workflows/validate-publishing-tools.yml'
@@ -73,6 +71,7 @@ jobs:
           python -m unittest discover -s tests -v
           python -m unittest discover -s scripts -v
           lotargo validate
+          lotargo build
 
       - name: Render and validate example bundle
         run: |

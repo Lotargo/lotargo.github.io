@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import ast
 import json
+import math
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -18,11 +18,6 @@ PROJECTS = PROJECT_REGISTRY
 POSTS = "assets/js/blog-posts.js"
 ARTICLE_SCHEMA = "schemas/article-bundle.schema.json"
 TELEGRAM_STATE = "blog/content/telegram-publications.json"
-LEGACY_TOKENS = re.compile(
-    r"""(?P<double>"(?:\\.|[^"\\])*")|(?P<single>'(?:\\.|[^'\\])*')|"""
-    r"""(?P<comment>/\*[\s\S]*?\*/|//[^\n]*)|(?P<key>[A-Za-z_$][\w$]*(?=\s*:))|"""
-    r"""(?P<trailing>,(?=\s*[}\]]))"""
-)
 
 
 @dataclass(frozen=True)
@@ -62,34 +57,64 @@ def read_text(root: Path, path: str) -> str:
         raise invalid(path, "Cannot read the site input as UTF-8.") from exc
 
 
-def json_token(match: re.Match) -> str:
-    if match.lastgroup == "double":
-        return match[0]
-    if match.lastgroup == "single":
-        return json.dumps(ast.literal_eval(match[0]))
-    if match.lastgroup == "key":
-        return json.dumps(match[0])
-    return ""
+def literal(node):
+    if node.type == "Literal" and node.regex is None:
+        if not isinstance(node.value, float) or math.isfinite(node.value):
+            return node.value
+    if node.type == "UnaryExpression" and node.operator == "-" and node.argument.type == "Literal":
+        value = literal(node.argument)
+        if type(value) in (int, float):
+            return -value
+    if node.type == "ArrayExpression" and None not in node.elements:
+        return [literal(element) for element in node.elements]
+    if node.type == "ObjectExpression":
+        items = []
+        for prop in node.properties:
+            if prop.type != "Property" or prop.kind != "init" or prop.computed or prop.method or prop.shorthand:
+                break
+            key = prop.key.name if prop.key.type == "Identifier" else literal(prop.key)
+            if not isinstance(key, str) or key == "__proto__":
+                break
+            items.append((key, literal(prop.value)))
+        else:
+            return unique_fields(items)
+    raise ValueError("Expected a JavaScript data literal.")
+
+
+def global_assignment(statement, name: str) -> bool:
+    if statement.type != "ExpressionStatement":
+        return False
+    expr = statement.expression
+    if expr.type != "AssignmentExpression" or expr.operator != "=":
+        return False
+    lhs = expr.left
+    return (
+        lhs.type == "MemberExpression" and not lhs.computed
+        and lhs.object.type == "Identifier" and lhs.object.name == "window"
+        and lhs.property.type == "Identifier" and lhs.property.name == name
+    )
 
 
 def static_array(source: str, name: str, path: str) -> list[dict]:
-    # Accept legacy literal arrays, never javascript expressions.
-    matches = list(re.finditer(rf"(?m)^[ \t]*window\.{name}[ \t]*=[ \t]*", source))
-    if len(matches) != 1:
-        raise invalid(path, f"Expected one assignment to window.{name}.")
+    from esprima import Error, parseScript
+
     try:
-        literal = LEGACY_TOKENS.sub(json_token, source[matches[0].end():]).lstrip()
-        records, end = json.JSONDecoder(object_pairs_hook=unique_fields).raw_decode(literal)
-        if not literal[end:].lstrip().startswith(";"):
-            raise ValueError("Expected a complete array assignment.")
-    except (ValueError, SyntaxError) as exc:
-        raise invalid(path, f"Cannot read the static window.{name} array.") from exc
+        tree = parseScript(source)
+        matches = [node for node in tree.body if global_assignment(node, name)]
+        if len(matches) != 1:
+            raise ValueError(f"Expected one assignment to window.{name}.")
+        records = literal(matches[0].expression.right)
+    except (Error, ValueError, RecursionError) as exc:
+        raise invalid(path, f"Cannot read the static window.{name} array. {exc}") from exc
     if not isinstance(records, list) or not all(isinstance(item, dict) for item in records):
         raise invalid(path, f"window.{name} must be an array of records.")
     return records
 
 
-def read_catalog(root: Path, project_cards: dict[str, dict] | None = None) -> Catalog:
+def read_catalog(
+    root: Path, project_cards: dict[str, dict] | None = None,
+    blog: tuple[list[dict], list[dict]] | None = None,
+) -> Catalog:
     if project_cards is None:
         projects = static_array(read_text(root, PROJECTS), "PORTFOLIO_PROJECTS", PROJECTS)
         for project in projects:
@@ -98,9 +123,10 @@ def read_catalog(root: Path, project_cards: dict[str, dict] | None = None) -> Ca
                     raise invalid(PROJECTS, f"A project is missing a valid {field}.")
     else:
         projects = list(project_cards.values())
-    blog = read_text(root, POSTS)
-    installed = static_array(blog, "BLOG_POSTS", POSTS)
-    notices = static_array(blog, "BLOG_SITE_NOTIFICATIONS", POSTS)
+    if blog is None:
+        source = read_text(root, POSTS)
+        blog = (static_array(source, "BLOG_POSTS", POSTS), static_array(source, "BLOG_SITE_NOTIFICATIONS", POSTS))
+    installed, notices = blog
     articles = {}
     for post in installed:
         slug = post.get("slug")
@@ -129,6 +155,7 @@ class PageLinks(HTMLParser):
 
 def validate_site(
     workspace: Workspace, catalog: Catalog, public: set[str], selector: str | None = None,
+    *, copies: dict[str, str], generated: dict[str, bytes], managed_blog: bool, available_assets: dict[str, str],
 ) -> dict:
     root = workspace.root
     selected_page = catalog.page_for(selector)
@@ -142,8 +169,13 @@ def validate_site(
         pages = [selected_page if kind == "article" else "index.html"]
 
     def required(path: str, source: str) -> None:
-        if path not in public and f"{path}/index.html" not in public:
-            raise invalid(source, f"Missing public file {path!r}.")
+        if path in public or f"{path}/index.html" in public:
+            return
+        if path in available_assets:
+            copies[path] = available_assets[path]
+            public.add(path)
+            return
+        raise invalid(source, f"Missing public file {path!r}.")
 
     def check_link(source: str, document: str, href: str) -> None:
         if (path := local_reference(document, href, workspace.base_url)) is not None:
@@ -184,7 +216,7 @@ def validate_site(
             check_link(POSTS, "blog/index.html", post["image"])
 
         manifest_path = f"blog/content/{slug}.article.json"
-        if (root / manifest_path).is_file():
+        if not managed_blog and (root / manifest_path).is_file():
             try:
                 raw = json.loads(read_text(root, manifest_path), object_pairs_hook=unique_fields)
                 schema = schema_validator(root / ARTICLE_SCHEMA)
@@ -198,7 +230,8 @@ def validate_site(
                     raise invalid(manifest_path, f"Missing installed source for {language}.")
     for source in pages:
         parser = PageLinks()
-        parser.feed(read_text(root, source))
+        text = generated[source].decode("utf-8") if source in generated else read_text(root, copies[source])
+        parser.feed(text)
         for href in parser.urls:
             check_link(source, source, href)
     return {

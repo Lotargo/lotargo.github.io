@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A technical article about overfitting a 380k parameter Mamba model on two-digit addition, GPU overflow failure modes, state-space stability, and why the final plateau mattered." />
+  <meta name="theme-color" content="#f4f1e8" />
+  <title>When a Tiny Mamba Learns Arithmetic · Lotargo Blog</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
+  <script src="../../assets/js/site-preferences.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/image-viewer.css?v=20260715-3" />
+  <link rel="stylesheet" href="../../assets/css/engagement.css?v=20261114-5" />
+</head>
+<body data-title-en="When a Tiny Mamba Learns Arithmetic · Lotargo Blog" data-title-ru="Когда маленькая Mamba учится арифметике · Блог Lotargo">
+  <header class="site-header" data-js="header">
+    <a class="brand" href="../../" aria-label="Back to landing">
+      <span class="brand-mark" aria-hidden="true">LØ</span>
+      <span class="brand-text">Lotargo</span>
+    </a>
+    <button class="header-menu-toggle" type="button" aria-controls="site-header-menu" aria-expanded="false"><span data-lang-content="en">Menu</span><span data-lang-content="ru">Меню</span></button>
+    <div class="header-panel" id="site-header-menu">
+      <nav class="nav" aria-label="Post navigation">
+        <a href="../../"><span data-lang-content="en">Home</span><span data-lang-content="ru">Главная</span></a>
+        <a href="../"><span data-lang-content="en">Blog</span><span data-lang-content="ru">Блог</span></a>
+        <a href="../../#projects"><span data-lang-content="en">Projects</span><span data-lang-content="ru">Проекты</span></a>
+      </nav>
+      <div class="header-controls">
+        <button class="theme-toggle" type="button" data-js="theme-toggle" aria-label="Switch color theme">
+          <span data-theme-content="light"><span data-lang-content="en">Dark</span><span data-lang-content="ru">Темная</span></span><span data-theme-content="dark"><span data-lang-content="en">Light</span><span data-lang-content="ru">Светлая</span></span>
+        </button>
+        <button class="lang-toggle" type="button" data-js="lang-toggle" aria-label="Switch language">
+          <span data-lang-content="en">RU</span><span data-lang-content="ru">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="top" class="post-shell">
+    <article class="post-article">
+      <div class="post-toolbar">
+        <a class="post-back" href="../"><span data-lang-content="en">Back to blog</span><span data-lang-content="ru">Назад в блог</span></a>
+        <div class="post-meta">
+          <span>2026-06-28</span>
+          <span data-lang-content="en">AI stability</span>
+          <span data-lang-content="ru">Стабильность ИИ</span>
+        </div>
+      </div>
+      <div data-lang-content="en"><h1>When a Tiny Mamba Learns Arithmetic</h1>
+
+<p>The experiment looked small on purpose: train a 380k parameter, 6-layer Mamba-style model on 1,000 examples of two-digit addition without carry. The point was not to solve arithmetic in general. The point was to ask a sharper engineering question: can the model overfit a tiny deterministic task without losing numerical stability?</p>
+
+<p>The answer was mixed in the most useful way. The fourth run stayed stable for 1,000 epochs and produced the target sanity-check answer <code>21+48=69</code>, but exact-match accuracy stayed low: 1.9% on train and 2.5% on validation. That gap is the story.</p>
+
+<h2>Four runs, one stable path</h2>
+
+<p>The first attempts showed two separate failure modes. Increasing batch size improved GPU utilization but exposed unstable state-space dynamics. Adding parameter clamping stabilized the recurrent matrix, but a high learning rate still pushed the optimizer into overflow. The successful configuration was more conservative: batch size 256, learning rate <code>3e-4</code>, and post-step clamping.</p>
+
+<div class="post-table-wrap"><table class="post-table"><thead><tr><th>Run</th><th>Batch</th><th>LR</th><th>Clamp</th><th>Outcome</th></tr></thead><tbody><tr><td>1</td><td>128</td><td><code>1e-3</code></td><td>no</td><td>manually stopped</td></tr><tr><td>2</td><td>256</td><td><code>1e-3</code></td><td>no</td><td>FPU overflow at epoch 400</td></tr><tr><td>3</td><td>512</td><td><code>1e-3</code></td><td>yes</td><td>NaN / FPU overflow</td></tr><tr><td>4</td><td>256</td><td><code>3e-4</code></td><td>yes</td><td>stable to epoch 1000</td></tr></tbody></table></div>
+
+<h2>What stability actually meant</h2>
+
+<p>The key stability principle was simple: the diagonal state transition must remain contracting. If the recurrent state parameter drifts above zero, the scan turns from a decaying system into an expanding one. On GPU, that showed up as invalid floating point operations.</p>
+
+<p>Clamping the state parameter to a negative range kept the recurrence stable. It did not solve optimization by itself, but it separated architectural instability from optimizer instability.</p>
+
+<h2>The plateau</h2>
+
+<p>The loss curve tells the second half of the story:</p>
+
+<div class="post-table-wrap"><table class="post-table"><thead><tr><th>Epoch</th><th>Loss</th></tr></thead><tbody><tr><td>1</td><td>3.0245</td></tr><tr><td>100</td><td>0.8238</td></tr><tr><td>200</td><td>0.2522</td></tr><tr><td>600</td><td>0.2299</td></tr><tr><td>1000</td><td>0.2261</td></tr></tbody></table></div>
+
+<figure class="chart-card"><figcaption>Training loss by epoch</figcaption><svg class="line-chart" viewBox="0 0 720 320" role="img" aria-label="Training loss by epoch"><line x1="58" y1="268" x2="680" y2="268" /><line x1="58" y1="24" x2="58" y2="268" /><polyline points="58.0,24.0 119.6,215.9 181.9,265.7 431.0,267.7 680.0,268.0" /><g><circle cx="58.0" cy="24.0" r="5" /><circle cx="119.6" cy="215.9" r="5" /><circle cx="181.9" cy="265.7" r="5" /><circle cx="431.0" cy="267.7" r="5" /><circle cx="680.0" cy="268.0" r="5" /></g><text x="58.0" y="302">1</text><text x="68.0" y="16.0">3.0245</text><text x="119.6" y="302">100</text><text x="129.6" y="207.9">0.8238</text><text x="181.9" y="302">200</text><text x="191.9" y="257.7">0.2522</text><text x="431.0" y="302">600</text><text x="441.0" y="259.7">0.2299</text><text x="680.0" y="302">1000</text><text x="690.0" y="260.0">0.2261</text></svg></figure>
+
+<p>Most of the learning happened early. From epoch 200 to 1000, the model only improved by 0.0261 loss points. That plateau suggests the fixed learning rate was too coarse for the final stage, and the large batch size removed the stochastic noise that can help escape shallow traps.</p>
+
+<h2>Why exact match stayed low</h2>
+
+<p>The model was not random. It often learned the magnitude and partial structure of the answer, but it failed in ways that matter for exact-match evaluation.</p>
+
+<p>Two error classes dominated:</p>
+
+<ul><li>off-by-one or digit-level approximations, such as <code>41+41 -&gt; 84</code> instead of <code>82</code>;</li><li>generation truncation, where the two-token decode budget was too strict after an unwanted token.</li></ul>
+
+<figure class="chart-card"><figcaption>Bar chart</figcaption><div class="bar-chart"><div class="bar-row"><span>Train EM</span><div><i style="width: 76.00%"></i></div><strong>1.9</strong></div><div class="bar-row"><span>Val EM</span><div><i style="width: 100.00%"></i></div><strong>2.5</strong></div></div></figure>
+
+<p>This is why the model could pass the sanity check <code>21+48=69</code> while still failing the broader exact-match metric.</p>
+
+<h2>What this changes next</h2>
+
+<p>The next experiment should not only train longer. It should change the task interface and the optimizer loop:</p>
+
+<ul><li>add explicit scratchpad tokens so intermediate arithmetic can be represented in the sequence;</li><li>add learning-rate decay when the loss window flattens;</li><li>evaluate with a generation budget that can tolerate a stray separator token;</li><li>track off-by-one and truncation errors separately from total exact match.</li></ul>
+
+<p>The lesson is useful precisely because the model did not reach 100%. The run proved that the state-space core can be made stable, and it exposed the next bottleneck: not recurrence explosion, but the training protocol around a fragile symbolic task.</p></div>
+      <div data-lang-content="ru"><h1>Когда маленькая Mamba учится арифметике</h1>
+
+<p>Эксперимент специально был маленьким: обучить 380k-параметровую 6-слойную Mamba-подобную модель на 1000 примерах сложения двухзначных чисел без переноса. Цель была не в том, чтобы “решить арифметику вообще”. Вопрос был инженерный: сможет ли модель переобучиться на маленькой детерминированной задаче и при этом не потерять численную стабильность?</p>
+
+<p>Ответ получился смешанным, и именно поэтому полезным. Четвёртый запуск стабильно дошёл до 1000 эпох и правильно выдал sanity-check <code>21+48=69</code>, но exact match остался низким: 1.9% на train и 2.5% на validation. В этом разрыве и находится главная история.</p>
+
+<h2>Четыре запуска и один стабильный путь</h2>
+
+<p>Первые попытки показали два разных режима отказа. Увеличение batch size лучше нагружало GPU, но проявило нестабильность state-space динамики. Clamping параметров стабилизировал рекуррентную матрицу, но слишком высокий learning rate всё ещё уводил оптимизатор в overflow. Рабочая конфигурация оказалась более осторожной: batch size 256, learning rate <code>3e-4</code> и clamping после шага оптимизатора.</p>
+
+<div class="post-table-wrap"><table class="post-table"><thead><tr><th>Run</th><th>Batch</th><th>LR</th><th>Clamp</th><th>Outcome</th></tr></thead><tbody><tr><td>1</td><td>128</td><td><code>1e-3</code></td><td>no</td><td>остановлен вручную</td></tr><tr><td>2</td><td>256</td><td><code>1e-3</code></td><td>no</td><td>FPU overflow на эпохе 400</td></tr><tr><td>3</td><td>512</td><td><code>1e-3</code></td><td>yes</td><td>NaN / FPU overflow</td></tr><tr><td>4</td><td>256</td><td><code>3e-4</code></td><td>yes</td><td>стабильно до эпохи 1000</td></tr></tbody></table></div>
+
+<h2>Что на самом деле значила стабильность</h2>
+
+<p>Ключевой принцип был простым: диагональный state transition должен оставаться сжимающим. Если рекуррентный параметр уходит выше нуля, scan превращается из затухающей системы в расширяющуюся. На GPU это проявилось как invalid floating point operation.</p>
+
+<p>Clamping удержал параметр в отрицательной области и стабилизировал рекуррентную часть. Он не решил оптимизацию сам по себе, но отделил архитектурную нестабильность от нестабильности оптимизатора.</p>
+
+<h2>Плато</h2>
+
+<p>Кривая loss показывает вторую половину истории:</p>
+
+<div class="post-table-wrap"><table class="post-table"><thead><tr><th>Epoch</th><th>Loss</th></tr></thead><tbody><tr><td>1</td><td>3.0245</td></tr><tr><td>100</td><td>0.8238</td></tr><tr><td>200</td><td>0.2522</td></tr><tr><td>600</td><td>0.2299</td></tr><tr><td>1000</td><td>0.2261</td></tr></tbody></table></div>
+
+<figure class="chart-card"><figcaption>Training loss by epoch</figcaption><svg class="line-chart" viewBox="0 0 720 320" role="img" aria-label="Training loss by epoch"><line x1="58" y1="268" x2="680" y2="268" /><line x1="58" y1="24" x2="58" y2="268" /><polyline points="58.0,24.0 119.6,215.9 181.9,265.7 431.0,267.7 680.0,268.0" /><g><circle cx="58.0" cy="24.0" r="5" /><circle cx="119.6" cy="215.9" r="5" /><circle cx="181.9" cy="265.7" r="5" /><circle cx="431.0" cy="267.7" r="5" /><circle cx="680.0" cy="268.0" r="5" /></g><text x="58.0" y="302">1</text><text x="68.0" y="16.0">3.0245</text><text x="119.6" y="302">100</text><text x="129.6" y="207.9">0.8238</text><text x="181.9" y="302">200</text><text x="191.9" y="257.7">0.2522</text><text x="431.0" y="302">600</text><text x="441.0" y="259.7">0.2299</text><text x="680.0" y="302">1000</text><text x="690.0" y="260.0">0.2261</text></svg></figure>
+
+<p>Основное обучение произошло рано. С 200 по 1000 эпоху модель улучшилась всего на 0.0261 loss-пункта. Это плато намекает, что фиксированный learning rate стал слишком грубым для финальной стадии, а большой batch size убрал стохастический шум, который иногда помогает выходить из мелких ловушек.</p>
+
+<h2>Почему exact match остался низким</h2>
+
+<p>Модель не отвечала случайно. Часто она схватывала порядок величины и часть структуры ответа, но ошибалась так, что exact-match метрика считала это полным промахом.</p>
+
+<p>Доминировали два класса ошибок:</p>
+
+<ul><li>off-by-one или digit-level approximation, например <code>41+41 -&gt; 84</code> вместо <code>82</code>;</li><li>truncation при генерации, когда двух токенов не хватало после лишнего разделителя или шумового токена.</li></ul>
+
+<figure class="chart-card"><figcaption>Bar chart</figcaption><div class="bar-chart"><div class="bar-row"><span>Train EM</span><div><i style="width: 76.00%"></i></div><strong>1.9</strong></div><div class="bar-row"><span>Val EM</span><div><i style="width: 100.00%"></i></div><strong>2.5</strong></div></div></figure>
+
+<p>Поэтому модель могла проходить sanity-check <code>21+48=69</code>, но всё ещё проваливать широкий exact-match.</p>
+
+<h2>Что это меняет дальше</h2>
+
+<p>Следующий эксперимент должен не просто обучаться дольше. Нужно менять интерфейс задачи и контур оптимизации:</p>
+
+<ul><li>добавить scratchpad-токены, чтобы промежуточная арифметика жила в последовательности;</li><li>включать decay learning rate, когда окно loss становится плоским;</li><li>оценивать генерацию с запасом по длине, чтобы переживать случайный separator-токен;</li><li>отдельно считать off-by-one и truncation ошибки, а не только общий exact match.</li></ul>
+
+<p>Ценность эксперимента именно в том, что он не дошёл до 100%. Запуск показал, что state-space ядро можно стабилизировать, и вывел наружу следующий bottleneck: уже не explosion рекурренса, а протокол обучения вокруг хрупкой символической задачи.</p></div>
+      <div id="feedback" class="engagement-summary engagement-summary--article" data-engagement-shell data-realtime-scope="arithmetic-overfitting">
+        <div class="engagement-reactions" role="group" aria-label="Reactions" data-engagement-aria="reactions">
+          <div class="engagement-reaction-chips">
+            <button class="engagement-reaction" type="button" data-reaction-id="heart" disabled aria-pressed="false" aria-label="Love"><span class="engagement-emoji" aria-hidden="true">❤️</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-heart"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="thumbsup" disabled aria-pressed="false" aria-label="Like" hidden><span class="engagement-emoji" aria-hidden="true">👍</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-thumbsup"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="fire" disabled aria-pressed="false" aria-label="Fire" hidden><span class="engagement-emoji" aria-hidden="true">🔥</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-fire"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="clap" disabled aria-pressed="false" aria-label="Applause" hidden><span class="engagement-emoji" aria-hidden="true">👏</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-clap"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="laugh" disabled aria-pressed="false" aria-label="Funny" hidden><span class="engagement-emoji" aria-hidden="true">😂</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-laugh"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="think" disabled aria-pressed="false" aria-label="Thought-provoking" hidden><span class="engagement-emoji" aria-hidden="true">🤔</span><span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="reaction-think"><span class="engagement-value" data-state="loading">−</span></span></button>
+          </div>
+          <div class="engagement-picker">
+            <button class="engagement-picker-toggle" type="button" disabled aria-expanded="false" aria-controls="reaction-picker" aria-label="Choose a reaction" data-engagement-aria="choose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 11a8 8 0 1 0-8 8M7.5 12.5c1.3 2.3 4.3 2.7 6.3 1M8 8h.01M14 8h.01M18 14v8M14 18h8"/></svg></button>
+            <div id="reaction-picker" class="engagement-picker-panel" role="group" aria-label="Choose a reaction" data-engagement-aria="choose" hidden></div>
+          </div>
+        </div>
+        <span class="engagement-counter" data-engagement-scope="arithmetic-overfitting" data-engagement-field="views"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="engagement-sr-only" data-engagement-label="views">Views</span><span class="engagement-value" data-state="loading">−</span></span>
+        <a href="#comments" data-engagement-copy="comments">Comments</a>
+      </div>
+
+      <nav class="post-pagination" aria-label="Post navigation" data-i18n-aria="post-pagination-aria">
+        <a class="post-page-link" href="./blog-launch.html"><span><span data-lang-content="en">Previous</span><span data-lang-content="ru">Предыдущая</span></span><strong data-lang-content="en">How we added the blog and living updates</strong><strong data-lang-content="ru">Как мы добавили блог и живые уведомления</strong></a>
+        <a class="post-page-link" href="./three-sprints.html"><span><span data-lang-content="en">Next</span><span data-lang-content="ru">Следующая</span></span><strong data-lang-content="en">1000× Faster Backward Pass: Three Sprints That Reshaped the Training Pipeline</strong><strong data-lang-content="ru">1000× быстрее backward pass: три спринта, перестроившие пайплайн обучения</strong></a>
+      </nav>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <span>Oleg Boyko / Lotargo</span>
+    <span>Blog · AI systems · verification</span>
+    <span class="engagement-counter" data-engagement-scope="_site" data-engagement-field="views" data-engagement-shell><span data-engagement-label="visits">Visits</span> <span class="engagement-value" data-state="loading">−</span></span>
+  </footer>
+  <script src="../../assets/js/firebase-config.js?v=20261114-1"></script>
+  <script src="../../assets/js/engagement-shell.js?v=20261114-5"></script>
+  <script src="../../assets/js/main.js?v=20261207-1"></script>
+  <script src="../../assets/js/blog-post.js?v=20261207-1"></script>
+</body>
+</html>

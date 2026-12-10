@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "state": "published",
+  "order": 50,
+  "projects": [],
+  "post": {
+    "slug": "gemini-safety-filter-layers",
+    "image": "./assets/gemini-safety-filter-layers.svg?v=20261202-1",
+    "date": "2026-07-08",
+    "href": "./gemini-safety-filter-layers.html",
+    "url": "./blog/posts/gemini-safety-filter-layers.html",
+    "type": {
+      "en": "Safety architecture",
+      "ru": "Архитектура safety"
+    },
+    "title": {
+      "en": "The Filter Matryoshka: Notes on Gemini Safety Layers",
+      "ru": "Матрёшка фильтров: заметки о safety-слоях Gemini"
+    },
+    "shortTitle": {
+      "en": "The Filter Matryoshka",
+      "ru": "Матрёшка фильтров"
+    },
+    "notificationTitle": {
+      "en": "Gemini safety layers note",
+      "ru": "Заметка о safety-слоях Gemini"
+    },
+    "description": {
+      "en": "A defensive note about input moderation, reasoning traces, final-output filters, and why LLM safety systems should not depend on a single layer.",
+      "ru": "Defensive-разбор input moderation, reasoning-трасс, финального output-фильтра и того, почему безопасная LLM-система не должна зависеть от одного слоя."
+    },
+    "notificationText": {
+      "en": "A defensive article on input moderation, reasoning traces, final-output filters, and control-plane gaps.",
+      "ru": "Defensive-статья про input moderation, reasoning-трассы, финальный output-фильтр и разрывы control plane."
+    },
+    "notify": true
+  }
+}

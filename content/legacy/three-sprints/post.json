@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "state": "published",
+  "order": 30,
+  "projects": [],
+  "post": {
+    "slug": "three-sprints",
+    "image": "./assets/previews/three-sprints.webp",
+    "date": "2026-06-29",
+    "href": "./three-sprints.html",
+    "url": "./blog/posts/three-sprints.html",
+    "type": {
+      "en": "AI systems",
+      "ru": "AI системы"
+    },
+    "title": {
+      "en": "1000× Faster Backward Pass: Three Sprints That Reshaped the Training Pipeline",
+      "ru": "1000× быстрее backward pass: три спринта, перестроившие пайплайн обучения"
+    },
+    "shortTitle": {
+      "en": "1000× Faster Backward Pass",
+      "ru": "1000× быстрее backward pass"
+    },
+    "description": {
+      "en": "How three optimisation sprints eliminated CPU bottlenecks, GPU allocation spikes, and a stubborn loss plateau in a Mamba-3 training pipeline.",
+      "ru": "Как три спринта оптимизации устранили CPU-бутылочные горлышки, скачки аллокаций GPU и упрямое плато потерь в пайплайне обучения Mamba-3."
+    },
+    "notify": false
+  }
+}

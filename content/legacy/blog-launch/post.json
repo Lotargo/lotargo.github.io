@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "state": "published",
+  "order": 10,
+  "projects": [],
+  "post": {
+    "slug": "blog-launch",
+    "image": "./assets/landing-notifications.png",
+    "date": "2026-06-28",
+    "notificationId": "2026-06-28-blog-scaffold",
+    "href": "./blog-launch.html",
+    "url": "./blog/posts/blog-launch.html",
+    "type": {
+      "en": "Site architecture",
+      "ru": "Архитектура сайта"
+    },
+    "title": {
+      "en": "How we added the blog and living updates",
+      "ru": "Как мы добавили блог и живые уведомления"
+    },
+    "shortTitle": {
+      "en": "Blog scaffold is live",
+      "ru": "Заготовка блога готова"
+    },
+    "description": {
+      "en": "The first sample post: blog structure, static notifications, assets, Mermaid, and LaTeX for future technical notes.",
+      "ru": "Первый образец поста: структура блога, статические уведомления, ассеты, Mermaid и LaTeX для будущих технических заметок."
+    },
+    "notificationText": {
+      "en": "A new writing space for development notes, architecture decisions, and project updates.",
+      "ru": "Новое место для заметок о разработке, архитектурных решениях и обновлениях проектов."
+    },
+    "notify": true
+  }
+}

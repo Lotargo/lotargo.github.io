@@ -1,0 +1,44 @@
+{
+  "format_version": 1,
+  "slug": "it-hiring-automation",
+  "date": "2026-12-07",
+  "html": "article.html",
+  "render": {
+    "engine": "markdown",
+    "template": "default"
+  },
+  "sources": {
+    "ru": "content/ru.md",
+    "en": "content/en.md",
+    "tg-RU": "content/telegram.md"
+  },
+  "assets": "assets",
+  "distribution": {
+    "telegram": {
+      "ru": {
+        "presentation": "rich-html",
+        "cover": "assets/telegram-cover.jpg",
+        "article_link": "framed"
+      }
+    }
+  },
+  "post": {
+    "type": {
+      "ru": "Заметки",
+      "en": "Essays"
+    },
+    "title": {
+      "ru": "На отклик отвечает бот. В штат ищут суперсеньора",
+      "en": "A Bot Answers Your Application. They're Hiring a Super-Senior"
+    },
+    "shortTitle": {
+      "ru": "На отклик отвечает бот",
+      "en": "A Bot Answers Your Application"
+    },
+    "description": {
+      "ru": "Почему в IT требуют дипломы и глубокие знания, а после найма ждут результата со скоростью кодинг-агента, почти без времени на проверку.",
+      "en": "Why tech hiring demands credentials and deep technical skills, then expects results at coding-agent speed with almost no time to verify them."
+    },
+    "notify": false
+  }
+}

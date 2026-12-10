@@ -78,6 +78,17 @@
       "source_hash": "sha256:767c18c2862948a8d4b93d68a5cee99930041e50b59b84f1047eb444951a66b7",
       "telegram_source": "it-hiring-automation.tg-RU.md"
     },
+    "pocket-16bit": {
+      "article_url": "https://lotargo.github.io/blog/posts/pocket-16bit.html",
+      "channel_id": -1004375080506,
+      "channel_username": "lotargo_blog",
+      "last_action": "publish",
+      "message_id": 20,
+      "post_url": "https://t.me/lotargo_blog/20",
+      "presentation": "rich-html",
+      "source_hash": "sha256:3044fdd12cb5ba8569963472d03a21b4c93d61c49f25bca6c678cb60ec0cda7b",
+      "telegram_source": "pocket-16bit.tg-RU.md"
+    },
     "sonata-learning-report": {
       "article_url": "https://lotargo.github.io/blog/posts/sonata-learning-report.html",
       "channel_id": -1004375080506,

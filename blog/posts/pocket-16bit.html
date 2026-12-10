@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="How an early NES prototype evolved into a 6-button 3D Sega Mega Drive handheld built with Angular 21, Three.js, Blender, and Genesis Plus GX in WebAssembly." />
+  <meta name="theme-color" content="#f4f1e8" />
+  <title>Pocket 16-Bit: How an 8-Bit Sketch Became a 3D Sega Handheld in the Browser · Lotargo Blog</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
+  <script src="../../assets/js/site-preferences.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/image-viewer.css?v=20260715-3" />
+  <link rel="stylesheet" href="../../assets/css/engagement.css?v=20261114-5" />
+</head>
+<body data-title-en="Pocket 16-Bit: How an 8-Bit Sketch Became a 3D Sega Handheld in the Browser · Lotargo Blog" data-title-ru="Pocket 16-Bit: как 8-битный черновик превратился в 3D-приставку Sega в браузере · Блог Lotargo">
+  <header class="site-header" data-js="header">
+    <a class="brand" href="../../" aria-label="Back to landing">
+      <span class="brand-mark" aria-hidden="true">LØ</span>
+      <span class="brand-text">Lotargo</span>
+    </a>
+    <button class="header-menu-toggle" type="button" aria-controls="site-header-menu" aria-expanded="false"><span data-lang-content="en">Menu</span><span data-lang-content="ru">Меню</span></button>
+    <div class="header-panel" id="site-header-menu">
+      <nav class="nav" aria-label="Post navigation">
+        <a href="../../"><span data-lang-content="en">Home</span><span data-lang-content="ru">Главная</span></a>
+        <a href="../"><span data-lang-content="en">Blog</span><span data-lang-content="ru">Блог</span></a>
+        <a href="../../#projects"><span data-lang-content="en">Projects</span><span data-lang-content="ru">Проекты</span></a>
+      </nav>
+      <div class="header-controls">
+        <button class="theme-toggle" type="button" data-js="theme-toggle" aria-label="Switch color theme">
+          <span data-theme-content="light"><span data-lang-content="en">Dark</span><span data-lang-content="ru">Темная</span></span><span data-theme-content="dark"><span data-lang-content="en">Light</span><span data-lang-content="ru">Светлая</span></span>
+        </button>
+        <button class="lang-toggle" type="button" data-js="lang-toggle" aria-label="Switch language">
+          <span data-lang-content="en">RU</span><span data-lang-content="ru">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="post-shell">
+    <article class="post-article" data-generated-from-markdown="true" data-article-slug="pocket-16bit">
+      <div class="post-toolbar">
+        <a class="post-back" href="../"><span data-lang-content="en">Back to blog</span><span data-lang-content="ru">Назад в блог</span></a>
+        <div class="post-meta">
+          <span>2026-12-10</span>
+          <span data-lang-content="en">Projects</span>
+          <span data-lang-content="ru">Проекты</span>
+        </div>
+      </div>
+
+      <div data-lang-content="en">
+        <h1>Pocket 16-Bit: How an 8-Bit Sketch Became a 3D Sega Handheld in the Browser</h1>
+        <p class="post-lead">It started with a quick spark of inspiration on <code>v0.app</code>: I saw a neat vertical 8-bit handheld concept and wanted to build a static web console like that for GitHub Pages, with zero backend. At first, the project was literally named <strong>Pocket NES</strong> - the repository is still called <code>pocket-nes</code>, and its early <code>metadata.json</code> and <code>jsnes</code> package are still sitting in the tree as reminders of that first draft. Pretty soon, though, I realized I did not want another two-minute 8-bit toy. I wanted a proper 16-bit <strong>Sega Mega Drive / Genesis</strong> with a 6-button layout, a tactile 3D shell, a real CRT shader, and smooth controls across keyboard, gamepads, and mobile touchscreens.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="pocket-16bit-en-images"><img alt="Studio product render concept of the Pocket 16-Bit 6-button handheld console on a dark desk" src="../assets/pocket-16bit/cover.jpg" data-full-src="../assets/pocket-16bit/cover.jpg" loading="lazy" decoding="async" data-caption-en="Pocket 16-Bit shell concept with a 4:3 display, D-pad, and six face buttons"><figcaption data-lang-content="en">Pocket 16-Bit shell concept with a 4:3 display, D-pad, and six face buttons</figcaption></figure>
+        <p>The illustrations in this article are visual concepts generated with Image 3 Pro based on the console's actual design. You can spin the real 3D handheld and play right away in the <a href="https://lotargo.github.io/pocket-nes/">live Pocket 16-Bit demo</a>, or inspect the code and Blender source in the <a href="https://github.com/Lotargo/pocket-nes">GitHub repository</a>.</p>
+
+        <h2 id="why-8-bit-gave-way-to-16-bit-sega">Why 8-Bit Gave Way to 16-Bit Sega</h2>
+
+        <p>The 16-bit library plays in a different league: fighters like <em>Mortal Kombat II</em>, fast platformers like <em>Sonic the Hedgehog</em>, <em>Streets of Rage 2</em>, and <em>Comix Zone</em>, plus a lively modern homebrew port scene. For games like <em>Mortal Kombat II</em> or <em>Comix Zone</em>, three face buttons are not enough. You want the classic 6-button Sega layout: <code>A / B / C</code> on the bottom row, <code>X / Y / Z</code> on top, plus <code>START</code> and <code>MODE</code>.</p>
+
+        <p>Instead of writing a custom emulator, <strong>Pocket 16-Bit</strong> pairs <code>nostalgist</code> with the <code>genesis_plus_gx_libretro</code> WebAssembly core. The Angular 21 app builds into plain static files (<code>ng build --output-mode=static --base-href=./</code>), loading the core and cartridges straight in the browser. Ten games ship ready to play in <code>public/roms/catalog.json</code>: six homebrew releases and ports (<em>Fix-It Felix Jr.</em>, <em>Old Towers</em>, <em>Cave Story MD</em>, <em>IK+ Deluxe</em>, <em>Mega Cheril Perils</em>, <em>Papi Commando Remix</em>) alongside four classics (<em>Mortal Kombat II</em>, <em>Sonic the Hedgehog</em>, <em>Streets of Rage 2</em>, <em>Comix Zone</em>).</p>
+
+        <p>You can also drag and drop your own <code>.bin</code>, <code>.md</code>, <code>.gen</code>, or <code>.smd</code> cartridges (plus <code>.sms</code> and <code>.gg</code> for 8-bit Sega systems). A ROM parser checks file size bounds (16 KB to 16 MB), detects 512-byte <code>.smd</code> copier headers, or validates the standard Sega header at <code>0x100..0x1FF</code> to read the game title and <code>JP / US / EU</code> region flags before storing the cartridge locally in <code>IndexedDB</code>. Quick saves (<code>Save / Load State</code>) live in <code>IndexedDB</code> right next to it.</p>
+
+        <h2 id="from-concept-banner-to-blender-and-threejs">From Concept Banner to Blender and Three.js</h2>
+
+        <p>The shell geometry did not start from dry engineering drawings. Early on, a studio banner established the look: a rounded matte-grey ergonomic 6-button handheld with dark <code>X / Y / Z</code> buttons above rich violet <code>A / B / C</code> buttons. Once that silhouette clicked, the entire console was rebuilt in Blender 5.2 (<code>docs/pocket-16bit.blend</code>) to match the artwork and exported to <code>public/models/pocket-16bit.glb</code>.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="pocket-16bit-en-images"><img alt="Concept illustration transitioning from a 3D wireframe and exploded controls to the live browser handheld" src="../assets/pocket-16bit/blender-to-webgl.jpg" data-full-src="../assets/pocket-16bit/blender-to-webgl.jpg" loading="lazy" decoding="async" data-caption-en="From 3D mesh topology and separate buttons to the interactive WebGL console"><figcaption data-lang-content="en">From 3D mesh topology and separate buttons to the interactive WebGL console</figcaption></figure>
+        <p>Rather than a static prop, the model is rigged as named interactive nodes for <code>Three.js</code>: <code>Btn_A</code> through <code>Btn_Z</code>, <code>Btn_START</code>, <code>Btn_MODE</code>, <code>Dpad_Cross</code>, shoulder triggers <code>Shoulder_L</code> and <code>Shoulder_R</code>, and <code>ScreenSurface</code>. When you press keys on a keyboard, use a gamepad, or click directly on the 3D shell via raycasting, the buttons travel inward (<code>0.010</code> units) and the D-pad tilts up to <code>0.14</code> radians toward the pressed direction. <code>Shoulder_L</code> acts as HOME/Pause, <code>Shoulder_R</code> toggles fullscreen, and you can even click rows inside the 3D cartridge menu itself.</p>
+
+        <p>Physical animation exposed a few subtle geometry bugs along the way. On early builds, deep presses caused the edges of buttons <code>A</code> and <code>X</code> to clip into the angled bezel, which required deepening the pockets and sculpting socket ribs in Blender. I also added a procedural <code>256×256</code> ABS plastic grain bump map to <code>Mat_Shell_Grey</code> so the grey shell catches light like textured plastic rather than flat shading.</p>
+
+        <p>Getting live frames onto the 3D screen follows a pragmatic path: <code>SegaEngine</code> wraps <code>getContext</code> on the emulator's canvas to force <code>preserveDrawingBuffer: true</code> so WebGL keeps the rendered frame intact. On every <code>requestAnimationFrame</code> outside Angular's zone (<code>ngZone.runOutsideAngular</code>), <code>renderConsoleScreen2D</code> draws either the home menu, pause overlay, or live emulator canvas onto a <code>640×480</code> (4:3) offscreen canvas, and <code>THREE.CanvasTexture</code> pushes it straight onto the 3D display.</p>
+
+        <h2 id="one-glsl-crt-shader-for-both-3d-and-fullscreen">One GLSL CRT Shader for Both 3D and Fullscreen</h2>
+
+        <p>I did not want the CRT glass effect to exist only on the 3D handheld and vanish into raw unfiltered pixels the moment you enter fullscreen. So <code>src/app/sega/crt-shader.ts</code> defines a single shared <code>CRT_FRAGMENT_SHADER</code> used in two places:</p>
+
+        <ol>
+        <li>Inside <code>Three.js</code> via <code>THREE.ShaderMaterial</code> on the 3D console screen.</li>
+        <li>In fullscreen and mobile touch layouts via a lightweight standalone WebGL1 runner (<code>FullscreenCrtGlRenderer</code>) layered over the emulator canvas.</li>
+        </ol>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="pocket-16bit-en-images"><img alt="Macro concept close-up of the Pocket 16-Bit curved CRT display and six tactile buttons" src="../assets/pocket-16bit/crt-shader-closeup.jpg" data-full-src="../assets/pocket-16bit/crt-shader-closeup.jpg" loading="lazy" decoding="async" data-caption-en="Curved CRT shader with 224p scanlines, subtle phosphor bloom, and the 6-button cluster"><figcaption data-lang-content="en">Curved CRT shader with 224p scanlines, subtle phosphor bloom, and the 6-button cluster</figcaption></figure>
+        <p>The shader keeps pixels readable while adding genuine CRT character: subtle barrel curvature with smooth bezel edge falloff, beam-modulated 224p horizontal scanlines, a 5-tap phosphor halation bloom on bright highlights, a gentle RGB aperture-grille subpixel mask, and soft corner vignetting. You can toggle the CRT effect live at any time with the <code>CRT</code> button.</p>
+
+        <h2 id="keyboard-ps4xbox-gamepads-and-mobile-multitouch">Keyboard, PS4/Xbox Gamepads, and Mobile Multitouch</h2>
+
+        <p>Input handling turned up a neat quirk in <code>Nostalgist</code> 0.23.0: its internal key map swaps <code>num*</code> and <code>keypad*</code> names compared to RetroArch's <code>Digit*</code> and <code>Numpad*</code> codes. To keep bindings reliable, the engine binds to a dedicated non-colliding set of RetroArch keys (<code>insert</code>, <code>home</code>, <code>pageup</code>, <code>pagedown</code>, <code>end</code>, <code>add</code>, <code>subtract</code>, and so on), while user-facing keyboard mappings in <code>localStorage</code> can be rebound freely and automatically swap keys if two buttons collide.</p>
+
+        <p>Plug-and-play controller support runs through the W3C Gamepad API. Connect a <strong>PS4 DualShock 4</strong>, <strong>PS5 DualSense</strong>, or <strong>Xbox (One / Series / 360)</strong> controller and the UI automatically detects the profile, switches button labels (<code>□ / ✕ / ○ / △</code> and <code>L1 / R1</code> or <code>X / A / B / Y</code> and <code>LB / RB</code>), and maps all six Mega Drive buttons plus analog stick and D-pad.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="pocket-16bit-en-images"><img alt="Concept illustration of mobile landscape touch play alongside a wireless console gamepad" src="../assets/pocket-16bit/mobile-touch-play.jpg" data-full-src="../assets/pocket-16bit/mobile-touch-play.jpg" loading="lazy" decoding="async" data-caption-en="Multitouch controls on a phone alongside PlayStation and Xbox gamepad support"><figcaption data-lang-content="en">Multitouch controls on a phone alongside PlayStation and Xbox gamepad support</figcaption></figure>
+        <p>Mobile touch play got its own dedicated <code>TouchGamepad</code> built on pointer capture:</p>
+
+        <ul>
+        <li><strong>8-sector D-pad</strong> with a radial deadzone and axis hysteresis so sliding into diagonals feels natural without thumb jitter.</li>
+        <li><strong>Sliding face buttons across <code>A/B/C</code> and <code>X/Y/Z</code></strong>: your thumb can glide from one button to the next with a slight stickiness bonus on the active button so midpoints do not flicker.</li>
+        <li><strong>40 ms minimum tap window</strong>: ultra-quick taps that start and end between two 60 Hz emulator frames are held briefly up to 40 ms so jumps and punches always register.</li>
+        <li><strong>Haptics and WebKit safety</strong>: optional Vibration API feedback, automatic pause on tab/app switch (<code>visibilitychange</code>), and CSS <code>transform: scale(...)</code> presentation scaling on touch devices so mobile WebKit does not black out a running WebGL canvas on resize.</li>
+        </ul>
+
+        <h2 id="where-it-stands">Where It Stands</h2>
+
+        <p><strong>Pocket 16-Bit</strong> runs entirely client-side with zero backend, keeps your custom ROMs and save states in <code>IndexedDB</code>, and compiles cleanly to static files for GitHub Pages. Everything described here - the Blender-modeled 3D console, shared GLSL CRT shader, 10 built-in games, custom ROM imports, gamepad profiles, and mobile multitouch - is already live in the main branch.</p>
+
+        <p>You can try it straight in your browser: <a href="https://lotargo.github.io/pocket-nes/">launch Pocket 16-Bit</a> or explore the <a href="https://github.com/Lotargo/pocket-nes">source code and Blender model on GitHub</a>.</p>
+
+        <h2 id="what-is-next-from-ps1-to-ps4-in-the-browser">What Is Next: From PS1 to PS4 in the Browser</h2>
+
+        <p>Stopping at 16-bit is not the plan. Next up is gradually bringing newer console generations into the browser: starting with <strong>PS1</strong>, then <strong>PS2</strong>, and as the icing on the cake, <strong>PS3</strong> and <strong>PS4</strong> emulation.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="pocket-16bit-en-images"><img alt="Concept illustration of running a 3D game inside a Smart TV browser with a wireless gamepad and smartphone on the table and no standalone console" src="../assets/pocket-16bit/browser-next-gen.jpg" data-full-src="../assets/pocket-16bit/browser-next-gen.jpg" loading="lazy" decoding="async" data-caption-en="Future direction: just a Smart TV or smartphone, a browser, and a gamepad, with no console hardware"><figcaption data-lang-content="en">Future direction: just a Smart TV or smartphone, a browser, and a gamepad, with no console hardware</figcaption></figure>
+        <p>It is fair to ask what the point is when anyone can download a desktop emulator and run it on a PC. That is kind of the whole point: anyone can install a native app on a PC, whereas launching a game with no emulator installed - simply by opening a static website with zero server logic - is a much more interesting engineering challenge.</p>
+
+        <p>To be clear, this does not replace cloud gaming. The browser acts strictly as a bridge, while the user's own hardware - whether a smartphone or a desktop - carries the entire workload. On weaker hardware a demanding console will stutter, while on faster hardware it can run smoothly without a single hitch. Networked multiplayer is also not something you can pull off cleanly under this model without significant latency.</p>
+
+        <p>Where it shines is letting you launch your favorite game on almost anything with a modern browser. Picture a new smart TV packed with capable hardware or a recent smartphone: you just open the site, pair a gamepad if you want one, and play. There is no emulator software to install - at most, you load a game image from your own device if it is not bundled in the repository.</p>
+      </div>
+
+      <div data-lang-content="ru">
+        <h1>Pocket 16-Bit: как 8-битный черновик превратился в 3D-приставку Sega в браузере</h1>
+        <p class="post-lead">Идея началась с обычного вдохновения на <code>v0.app</code>: я увидел аккуратный концепт вертикальной 8-битной карманной приставки и захотел собрать похожую веб-консоль, которая работает прямо на GitHub Pages без всякого бэкенда. На старте проект даже назывался <strong>Pocket NES</strong> - от тех первых шагов в репозитории до сих пор остались имя <code>pocket-nes</code>, старый <code>metadata.json</code> и пакет <code>jsnes</code> в зависимостях. Но очень быстро стало ясно, что хочется не очередную 8-битную игрушку на пару минут, а полноценную 16-битную <strong>Sega Mega Drive / Genesis</strong> с 6-кнопочной раскладкой, живым 3D-корпусом, своим CRT-шейдером и нормальным управлением с клавиатуры, геймпадов и телефона.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="pocket-16bit-ru-images"><img alt="Студийный рендер-концепт портативной 6-кнопочной приставки Pocket 16-Bit на тёмном столе" src="../assets/pocket-16bit/cover.jpg" data-full-src="../assets/pocket-16bit/cover.jpg" loading="lazy" decoding="async" data-caption-ru="Концепт корпуса Pocket 16-Bit с экраном 4:3, крестовиной и шестью кнопками"><figcaption data-lang-content="ru">Концепт корпуса Pocket 16-Bit с экраном 4:3, крестовиной и шестью кнопками</figcaption></figure>
+        <p>Иллюстрации в этой статье - визуальные концепты, подготовленные через Image 3 Pro по мотивам реального дизайна консоли. Покрутить саму 3D-модель и запустить игры можно в <a href="https://lotargo.github.io/pocket-nes/">живом демо Pocket 16-Bit</a>, а исходники и файл Blender лежат в <a href="https://github.com/Lotargo/pocket-nes">репозитории на GitHub</a>.</p>
+
+        <h2 id="8-16-sega">Почему от 8 бит ушли к 16-битной Sega</h2>
+
+        <p>В 16-битной эпохе совсем другой масштаб игр: файтинги вроде <em>Mortal Kombat II</em>, динамичные платформеры вроде <em>Sonic the Hedgehog</em>, <em>Streets of Rage 2</em> и <em>Comix Zone</em>, а ещё живая сцена современных homebrew-портов. Но для нормальной игры в тот же <em>Mortal Kombat II</em> или <em>Comix Zone</em> трёх кнопок мало - нужна классическая 6-кнопочная схема Sega: нижний ряд <code>A / B / C</code> и верхний <code>X / Y / Z</code>, плюс <code>START</code> и <code>MODE</code>.</p>
+
+        <p>Эмуляцию в <strong>Pocket 16-Bit</strong> тянет не самописный интерпретатор, а связка <code>nostalgist</code> и WebAssembly-ядро <code>genesis_plus_gx_libretro</code>. Приложение на Angular 21 собирается в обычную статику (<code>ng build --output-mode=static --base-href=./</code>), а ядро и встроенные ROM-ы подгружаются прямо с клиента. Чтобы приставка не требовала поиска файлов на первом заходе, в каталог <code>public/roms/catalog.json</code> сразу вшиты десять игр: шесть homebrew-проектов и портов (<em>Fix-It Felix Jr.</em>, <em>Old Towers</em>, <em>Cave Story MD</em>, <em>IK+ Deluxe</em>, <em>Mega Cheril Perils</em>, <em>Papi Commando Remix</em>) и четыре классических хита (<em>Mortal Kombat II</em>, <em>Sonic the Hedgehog</em>, <em>Streets of Rage 2</em>, <em>Comix Zone</em>).</p>
+
+        <p>Свои картриджи тоже никуда не делись. В консоль можно перетащить <code>.bin</code>, <code>.md</code>, <code>.gen</code> или <code>.smd</code> (а заодно <code>.sms</code> и <code>.gg</code> для 8-битных систем Sega). Парсер проверяет размер файла (от 16 КБ до 16 МБ), ищет 512-байтный заголовок копировщика <code>.smd</code> или стандартный заголовок картриджа Sega по смещению <code>0x100..0x1FF</code> с названием и регионами <code>JP / US / EU</code>, после чего сохраняет ROM локально в <code>IndexedDB</code>. Там же живут и быстрые сохранения (<code>Save / Load State</code>).</p>
+
+        <h2 id="blender-threejs">От сгенерированного баннера к модели в Blender и Three.js</h2>
+
+        <p>Форма корпуса появилась не сразу из сухого чертежа. Сначала для проекта был готов студийный баннер с серой эргономичной приставкой и фиолетовыми кнопками <code>A / B / C</code>. Когда стал понятен удачный силуэт, консоль буквально пересобрали в Blender 5.2 под этот образ (<code>docs/pocket-16bit.blend</code>) и экспортировали в <code>public/models/pocket-16bit.glb</code>.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="pocket-16bit-ru-images"><img alt="Концепт-иллюстрация перехода от 3D-сетки и деталей корпуса к готовой приставке в браузере" src="../assets/pocket-16bit/blender-to-webgl.jpg" data-full-src="../assets/pocket-16bit/blender-to-webgl.jpg" loading="lazy" decoding="async" data-caption-ru="От 3D-топологии с отдельными кнопками и крестовиной к живому WebGL-корпусу"><figcaption data-lang-content="ru">От 3D-топологии с отдельными кнопками и крестовиной к живому WebGL-корпусу</figcaption></figure>
+        <p>Модель сразу делали не монолитной статуэткой, а набором именованных узлов под анимацию в <code>Three.js</code>: <code>Btn_A</code>, <code>Btn_B</code>, <code>Btn_C</code>, <code>Btn_X</code>, <code>Btn_Y</code>, <code>Btn_Z</code>, <code>Btn_START</code>, <code>Btn_MODE</code>, крестовина <code>Dpad_Cross</code>, левый и правый шифты <code>Shoulder_L</code> и <code>Shoulder_R</code>, а также экран <code>ScreenSurface</code>. Когда вы жмёте кнопки на клавиатуре, геймпаде или кликаете мышкой прямо по 3D-модели через raycaster, кнопки уходят внутрь корпуса на <code>0.010</code> единицы, а крестовина наклоняется до <code>0.14</code> радиана в нужную сторону. Левый шифт работает как кнопка HOME/Пауза, правый переключает полный экран, а экранное меню приставки можно нажимать прямо внутри 3D-сцены.</p>
+
+        <p>Без мелких физических багов не обошлось. На ранних сборках при глубоком нажатии край кнопки <code>A</code> и <code>X</code> начинал клиппить с фаской корпуса - пришлось углублять посадочные колодцы в модели и добавлять процедурную карту зернистости ABS-пластика (256×256) на материал <code>Mat_Shell_Grey</code>, чтобы серый корпус ощущался как настоящий пластик, а не гладкий шейдер.</p>
+
+        <p>Живая картинка на 3D-экране устроена прагматично: <code>SegaEngine</code> перехватывает <code>getContext</code> у canvas эмулятора и включает <code>preserveDrawingBuffer: true</code>, чтобы WebGL-буфер игры не очищался между кадрами. Дальше <code>renderConsoleScreen2D</code> рисует меню картриджей, оверлей паузы или сам кадр из эмулятора в offscreen-канвас <code>640×480</code> (4:3), а <code>THREE.CanvasTexture</code> обновляет текстуру в цикле <code>requestAnimationFrame</code> за пределами зоны Angular (<code>ngZone.runOutsideAngular</code>).</p>
+
+        <h2 id="glsl-crt-3d-">Один GLSL CRT-шейдер на 3D-сцену и полный экран</h2>
+
+        <p>Мне не хотелось, чтобы эффект кинескопа существовал только в 3D-режиме, а при развороте на весь монитор превращался в плоские квадратные пиксели или работал по-другому. В итоге в <code>src/app/sega/crt-shader.ts</code> живёт один общий фрагментный шейдер <code>CRT_FRAGMENT_SHADER</code>, который используется в двух местах сразу:</p>
+
+        <ol>
+        <li>Внутри <code>Three.js</code> через <code>THREE.ShaderMaterial</code> прямо на экране 3D-приставки.</li>
+        <li>В полноэкранном и мобильном режимах через лёгкий отдельный рендерер <code>FullscreenCrtGlRenderer</code> на чистом WebGL1 поверх canvas эмулятора.</li>
+        </ol>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="pocket-16bit-ru-images"><img alt="Макро-концепт экрана Pocket 16-Bit с CRT-строками и шестью тактильными кнопками" src="../assets/pocket-16bit/crt-shader-closeup.jpg" data-full-src="../assets/pocket-16bit/crt-shader-closeup.jpg" loading="lazy" decoding="async" data-caption-ru="Эффект CRT-стекла со сканлайнами, лёгким блумом люминофора и 6-кнопочным блоком"><figcaption data-lang-content="ru">Эффект CRT-стекла со сканлайнами, лёгким блумом люминофора и 6-кнопочным блоком</figcaption></figure>
+        <p>Шейдер аккуратно имитирует старый экран без мыла: лёгкое бочкообразное искривление геометрии UV с мягким сглаживанием рамки, горизонтальные сканлайны на 224 строки, 5-точечное свечение ярких пикселей (phosphor halation), едва заметная RGB-маска апертурной решётки и мягкое виньетирование по углам. При желании его можно выключить одной кнопкой <code>CRT</code> прямо на лету.</p>
+
+        <h2 id="ps4xbox">Клавиатура, геймпады PS4/Xbox и мультитач на телефоне</h2>
+
+        <p>В управлении вылезла любопытная деталь с <code>Nostalgist</code> 0.23.0: в его таблице кодов клавиш <code>num*</code> и <code>keypad*</code> перепутаны относительно RetroArch (<code>Digit*</code> и <code>Numpad*</code>). Чтобы клавиши не конфликтовали и не отваливались, движку отдали отдельный непересекающийся набор служебных кодов RetroArch (<code>insert</code>, <code>home</code>, <code>pageup</code>, <code>pagedown</code>, <code>end</code>, <code>add</code>, <code>subtract</code> и так далее), а привязки игрока в UI переназначаются свободно и сохраняются в <code>localStorage</code> с автоматическим обменом клавиш при конфликте.</p>
+
+        <p>Плюс подключено автоопределение контроллеров через W3C Gamepad API: если воткнуть <strong>PS4 DualShock 4</strong>, <strong>PS5 DualSense</strong> или <strong>Xbox (One / Series / 360)</strong>, интерфейс сам подтянет соответствующие обозначения (<code>□ / ✕ / ○ / △</code> и <code>L1 / R1</code> либо <code>X / A / B / Y</code> и <code>LB / RB</code>) и сразу разложит их на все шесть кнопок Sega.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="pocket-16bit-ru-images"><img alt="Концепт игры на смартфоне с сенсорным управлением и беспроводным геймпадом рядом" src="../assets/pocket-16bit/mobile-touch-play.jpg" data-full-src="../assets/pocket-16bit/mobile-touch-play.jpg" loading="lazy" decoding="async" data-caption-ru="Поддержка сенсорного мультитача на телефоне и контроллеров PlayStation / Xbox"><figcaption data-lang-content="ru">Поддержка сенсорного мультитача на телефоне и контроллеров PlayStation / Xbox</figcaption></figure>
+        <p>Отдельная история - мобильный режим. На телефоне после запуска картриджа экран разворачивается в 4:3, а по бокам или снизу появляется собственный <code>TouchGamepad</code> с <code>setPointerCapture</code>:</p>
+
+        <ul>
+        <li><strong>8-секторная крестовина</strong> с мёртвой зоной и гистерезисом, чтобы палец мог спокойно переходить в диагональ и не дёргаться на границе секторов.</li>
+        <li><strong>Скольжение по кнопкам <code>A/B/C</code> и <code>X/Y/Z</code></strong>: можно вести палец от одной кнопки к другой с небольшим «прилипанием» к текущей, не отрывая руки.</li>
+        <li><strong>Минимум 40 мс на короткий тап</strong>: сверхбыстрое касание между двумя кадрами эмулятора (60 Гц) принудительно додерживается до 40 миллисекунд, чтобы прыжок или удар точно дошли до ядра.</li>
+        <li><strong>Виброотклик и защита WebKit</strong>: лёгкая вибрация через Vibration API (отключаемая в настройках), автопауза при сворачивании вкладки и масштабирование экрана через CSS <code>transform: scale(...)</code>, чтобы мобильный WebKit не чернил живой WebGL-буфер при ресайзе.</li>
+        </ul>
+
+        <h2 id="_1">Что в итоге получилось</h2>
+
+        <p><strong>Pocket 16-Bit</strong> полностью работает на клиенте, не требует сервера, хранит загруженные ROM-ы и сейвы в браузерном <code>IndexedDB</code> и собирается в статику для GitHub Pages. Всё, о чём здесь написано - 3D-приставка из Blender, общий CRT-шейдер, 10 встроенных игр, загрузка своих картриджей, профили геймпадов и мобильный мультитач - уже работает в основной ветке.</p>
+
+        <p>Попробовать консоль в деле можно прямо в браузере: <a href="https://lotargo.github.io/pocket-nes/">открыть Pocket 16-Bit</a> или заглянуть в <a href="https://github.com/Lotargo/pocket-nes">код и .blend-исходник на GitHub</a>.</p>
+
+        <h2 id="ps1-ps4">Что дальше: от PS1 до PS4 прямо в браузере</h2>
+
+        <p>На 16 битах останавливаться не хочется. Дальше в планах - постепенно добавлять новые поколения консолей: сначала эмулятор <strong>PS1</strong>, затем <strong>PS2</strong>, а как вишенка на торте - <strong>PS3</strong> и <strong>PS4</strong>.</p>
+
+        <figure class="post-figure post-figure--editorial" data-gallery="pocket-16bit-ru-images"><img alt="Концепт-иллюстрация запуска 3D-игры в браузере Smart TV с беспроводным геймпадом и смартфоном на столе без отдельной приставки" src="../assets/pocket-16bit/browser-next-gen.jpg" data-full-src="../assets/pocket-16bit/browser-next-gen.jpg" loading="lazy" decoding="async" data-caption-ru="Идея на будущее: только экран Smart TV или смартфона, браузер и геймпад, без отдельной консоли"><figcaption data-lang-content="ru">Идея на будущее: только экран Smart TV или смартфона, браузер и геймпад, без отдельной консоли</figcaption></figure>
+        <p>Может показаться: а в чём вообще прикол, если любой желающий может просто скачать готовый эмулятор и запустить его на ПК? В том-то и дело, что поставить десктопную программу на компьютер может каждый, а вот запустить любимую игру без установки эмулятора - просто открыв статический сайт без какой-либо серверной логики - это уже совсем другой инженерный вызов.</p>
+
+        <p>Важно понимать, что такой подход не заменяет облачный гейминг. Фактически браузер здесь выступает только мостом, а всю вычислительную нагрузку берёт на себя устройство пользователя - будь то смартфон или ПК. Поэтому на слабом железе тяжёлая консоль может подтормаживать, а на мощном будет работать ровно и без единого фриза. И сетевую игру по такому принципу без заметных задержек тоже не построишь.</p>
+
+        <p>Зато как способ запустить свою игру «хоть на тапочке» эта идея работает отлично. Представьте, что у вас есть новый Smart TV с приличным железом или свежий смартфон: вы просто открываете сайт в браузере, при необходимости подключаете геймпад и играете. Ничего не нужно устанавливать и настраивать - достаточно лишь подхватить с устройства образ той игры, которой нет в самом репозитории.</p>
+      </div>
+
+      <div id="feedback" class="engagement-summary engagement-summary--article" data-engagement-shell data-realtime-scope="pocket-16bit">
+        <div class="engagement-reactions" role="group" aria-label="Reactions" data-engagement-aria="reactions">
+          <div class="engagement-reaction-chips">
+            <button class="engagement-reaction" type="button" data-reaction-id="heart" disabled aria-pressed="false" aria-label="Love"><span class="engagement-emoji" aria-hidden="true">❤️</span><span class="engagement-counter" data-engagement-scope="pocket-16bit" data-engagement-field="reaction-heart"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="thumbsup" disabled aria-pressed="false" aria-label="Like" hidden><span class="engagement-emoji" aria-hidden="true">👍</span><span class="engagement-counter" data-engagement-scope="pocket-16bit" data-engagement-field="reaction-thumbsup"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="fire" disabled aria-pressed="false" aria-label="Fire" hidden><span class="engagement-emoji" aria-hidden="true">🔥</span><span class="engagement-counter" data-engagement-scope="pocket-16bit" data-engagement-field="reaction-fire"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="clap" disabled aria-pressed="false" aria-label="Applause" hidden><span class="engagement-emoji" aria-hidden="true">👏</span><span class="engagement-counter" data-engagement-scope="pocket-16bit" data-engagement-field="reaction-clap"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="laugh" disabled aria-pressed="false" aria-label="Funny" hidden><span class="engagement-emoji" aria-hidden="true">😂</span><span class="engagement-counter" data-engagement-scope="pocket-16bit" data-engagement-field="reaction-laugh"><span class="engagement-value" data-state="loading">−</span></span></button>
+            <button class="engagement-reaction" type="button" data-reaction-id="think" disabled aria-pressed="false" aria-label="Thought-provoking" hidden><span class="engagement-emoji" aria-hidden="true">🤔</span><span class="engagement-counter" data-engagement-scope="pocket-16bit" data-engagement-field="reaction-think"><span class="engagement-value" data-state="loading">−</span></span></button>
+          </div>
+          <div class="engagement-picker">
+            <button class="engagement-picker-toggle" type="button" disabled aria-expanded="false" aria-controls="reaction-picker" aria-label="Choose a reaction" data-engagement-aria="choose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 11a8 8 0 1 0-8 8M7.5 12.5c1.3 2.3 4.3 2.7 6.3 1M8 8h.01M14 8h.01M18 14v8M14 18h8"/></svg></button>
+            <div id="reaction-picker" class="engagement-picker-panel" role="group" aria-label="Choose a reaction" data-engagement-aria="choose" hidden></div>
+          </div>
+        </div>
+        <span class="engagement-counter" data-engagement-scope="pocket-16bit" data-engagement-field="views"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="engagement-sr-only" data-engagement-label="views">Views</span><span class="engagement-value" data-state="loading">−</span></span>
+        <a href="#comments" data-engagement-copy="comments">Comments</a>
+      </div>
+
+      <nav class="post-pagination" aria-label="Post navigation" data-i18n-aria="post-pagination-aria">
+        <span class="post-page-link is-disabled" aria-disabled="true">
+          <span><span data-lang-content="en">Previous</span><span data-lang-content="ru">Предыдущая</span></span>
+          <strong><span data-lang-content="en">No earlier post</span><span data-lang-content="ru">Нет более ранней статьи</span></strong>
+        </span>
+        <span class="post-page-link is-disabled" aria-disabled="true">
+          <span><span data-lang-content="en">Next</span><span data-lang-content="ru">Следующая</span></span>
+          <strong><span data-lang-content="en">No later post</span><span data-lang-content="ru">Нет более поздней статьи</span></strong>
+        </span>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <span>Oleg Boyko / Lotargo</span>
+    <span>Blog · AI systems · verification</span>
+    <span class="engagement-counter" data-engagement-scope="_site" data-engagement-field="views" data-engagement-shell><span data-engagement-label="visits">Visits</span> <span class="engagement-value" data-state="loading">−</span></span>
+  </footer>
+  <script src="../../assets/js/firebase-config.js?v=20261114-1"></script>
+  <script src="../../assets/js/engagement-shell.js?v=20261114-5"></script>
+  <script src="../../assets/js/main.js?v=20261207-1"></script>
+  <script src="../../assets/js/blog-post.js?v=20261207-1"></script>
+</body>
+</html>

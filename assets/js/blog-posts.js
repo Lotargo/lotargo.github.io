@@ -567,6 +567,30 @@ window.BLOG_POSTS = [
       "en": "How being too lazy to reinstall my usual ad blocker led me to build AdLens for Chrome."
     },
     "notify": false
+  },
+  {
+    "slug": "pocket-16bit",
+    "date": "2026-12-10",
+    "href": "./pocket-16bit.html",
+    "url": "./blog/posts/pocket-16bit.html",
+    "type": {
+      "ru": "Проекты",
+      "en": "Projects"
+    },
+    "title": {
+      "ru": "Pocket 16-Bit: как 8-битный черновик превратился в 3D-приставку Sega в браузере",
+      "en": "Pocket 16-Bit: How an 8-Bit Sketch Became a 3D Sega Handheld in the Browser"
+    },
+    "shortTitle": {
+      "ru": "Pocket 16-Bit: 3D-приставка в браузере",
+      "en": "Pocket 16-Bit in the browser"
+    },
+    "description": {
+      "ru": "Как прототип под NES перерос в 6-кнопочную 3D-консоль Sega Mega Drive на Angular 21, Three.js, Blender и Genesis Plus GX в WebAssembly.",
+      "en": "How an early NES prototype evolved into a 6-button 3D Sega Mega Drive handheld built with Angular 21, Three.js, Blender, and Genesis Plus GX in WebAssembly."
+    },
+    "image": "./assets/pocket-16bit/cover.jpg",
+    "notify": false
   }
 
 ];

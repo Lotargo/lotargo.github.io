@@ -1,0 +1,68 @@
+
+name: Deliver approved Telegram requests
+
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: Exact request returned by the Telegram preview
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      import_run:
+        type: string
+        required: true
+      import_attempt:
+        type: string
+        required: true
+      built_commit:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deliver:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: lotargo-telegram-${{ vars.TELEGRAM_RU_CHAT_ID }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check -e .
+      - name: Download the approval carried by the deployed import
+        if: inputs.import_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMPORT_RUN: ${{ inputs.import_run }}
+          IMPORT_ATTEMPT: ${{ inputs.import_attempt }}
+        run: |
+          gh run download "$IMPORT_RUN" --repo "$GITHUB_REPOSITORY" \
+            --name "lotargo-import-$IMPORT_ATTEMPT" --dir "$RUNNER_TEMP/lotargo-import"
+      - name: Deliver and persist the outcome
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_RU_CHAT_ID: ${{ vars.TELEGRAM_RU_CHAT_ID }}
+          LOTARGO_TELEGRAM_REQUEST: ${{ inputs.request }}
+          IMPORT_RUN: ${{ inputs.import_run }}
+          BUILT_COMMIT: ${{ inputs.built_commit }}
+        run: |
+          args=()
+          if [ -n "$IMPORT_RUN" ]; then
+            args+=(--import-report "$RUNNER_TEMP/lotargo-import/import.json" --built-commit "$BUILT_COMMIT")
+          fi
+          python scripts/telegram_delivery.py "${args[@]}"

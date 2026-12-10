@@ -295,31 +295,18 @@ This synchronizes the blog index, Previous/Next navigation, and landing-page not
 
 ## CI Staging
 
-Upload exactly one transport into:
+The approved publishing call stages a verified `bundle.zip` and its
+`request.json` in `.article-import/<slug>/` on the publication branch. The
+importer verifies the archived bytes, the exact source SHA and the destinations
+before writing the source package under `content/articles/<slug>/`.
+Pages builds the installed sources and regenerates the compatible public
+paths above. Telegram delivery requires the separate approval in the request
+and a successful Pages deployment. A staged package without a matching
+request requires a fresh preview.
 
-```text
-.article-import/<slug>/
-```
-
-Accepted names:
-
-```text
-bundle.zip
-bundle.tar.gz
-bundle.tgz
-bundle.b64
-```
-
-An expanded bundle is accepted when it contains both:
-
-```text
-article.json
-READY
-```
-
-The staging directory name must match the manifest slug.
-
-The CI workflow installs dependencies, renders Markdown, validates the result, installs files, removes staging content, and commits the generated publication.
+Use `lotargo article import PATH` for local archives and expanded bundles.
+The article enters the catalog as a draft. `lotargo article publish SLUG`
+validates its sources and makes it visible in the next build.
 
 ## Validation Rules
 

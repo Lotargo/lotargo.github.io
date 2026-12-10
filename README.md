@@ -120,8 +120,27 @@ lotargo build
 
 The plan records the Git revision, source and destination paths, file
 hashes, and HTML comparisons. Reapplying the same plan writes zero files
-when the migrated content matches. GitHub Pages still uses its existing
-deployment workflow until the publication switch.
+when the migrated content matches. The Pages workflow assembles the same public
+tree from the checked-out release commit.
+
+### Git history
+
+Use the Git index to assemble a release commit. An edit made after staging stays
+in the working copy.
+
+```bash
+lotargo article import examples/article-bundle
+lotargo article publish example-article
+lotargo add article:example-article
+lotargo diff --staged
+lotargo commit -m "Add the example article"
+lotargo push --dry-run
+```
+
+`lotargo log article:example-article` and `lotargo show <rev> article:example-article`
+include installed history from before the migration. `lotargo restore article:example-article
+--source <rev>` previews the change. Add `--apply` to restore only that article
+in the working copy.
 
 ## The Blog As A Publishing Engine
 
@@ -270,29 +289,18 @@ The lower-level `scripts/article_bundle.py` remains available for legacy bundles
 
 ## Automated Bundle Publishing
 
-Upload one package to:
+Use `article_preview` to review the article and any Telegram edition. After
+approval, `article_publish` stages the verified ZIP and its request in
+`.article-import/<slug>/`. The workflow rechecks the approval against the exact
+source commit, installs the package in `content/articles/<slug>/`, and records
+the installation commit used for Pages.
 
-```text
-.article-import/<slug>/bundle.zip
-.article-import/<slug>/bundle.tar.gz
-.article-import/<slug>/bundle.tgz
-.article-import/<slug>/bundle.b64
-```
-
-The `Import article bundles` GitHub Actions workflow:
-
-1. installs the publishing dependency;
-2. safely extracts the transport;
-3. generates `article.html` from Markdown when required;
-4. validates the rendered result and manifest;
-5. installs HTML into `blog/posts/`;
-6. installs Markdown and the manifest into `blog/content/`;
-7. installs binary assets into `blog/assets/<slug>/`;
-8. inserts or updates the article in `assets/js/blog-posts.js`;
-9. removes the staging package;
-10. commits the resulting static files.
-
-The public site never serves the transport archive or Base64 wrapper.
+Ordinary content pushes request a Pages build. An approved bundle requests
+Telegram delivery only after its Pages deployment succeeds. For a separate
+message or an installed article, use `lotargo telegram preview FILE` or
+`lotargo telegram preview article:SLUG`, then use the exact preview ID with
+`lotargo telegram publish`. Review the channel, content and action before
+requesting delivery.
 
 ## Markdown Image Rules
 
@@ -443,11 +451,14 @@ Use the full review procedure in `instructions/skills/review-publication/SKILL.m
 
 ## Deployment Through GitHub Pages
 
-1. Open repository Settings -> Pages.
-2. Select `Deploy from a branch`.
-3. Select `main` and `/ root`.
-4. Save.
-5. Open `https://lotargo.github.io` after the build finishes.
+In the repository's Pages settings, use **GitHub Actions** as the source.
+`deploy-pages.yml` assembles `.pages-source/` from a specific commit of the
+publication branch, prepares the snapshot and deploys the resulting artifact.
+`lotargo deploy status --commit SHA` reports the source, installation and build
+commits, with the run and result when GitHub has a matching release report.
+
+The publication switch and the steps for reverting it are documented in
+[Pages Release and Rollback](docs/PAGES_RELEASE.md).
 
 ## Profile README Button
 

@@ -1,40 +1,16 @@
-# Article Import Staging
 
-Create one subdirectory per article slug:
+# Article import queue
 
-```text
-.article-import/<slug>/
-```
+An approved article publication puts two files in a directory named for its
+slug.
 
-Place exactly one supported transport file inside it:
+- bundle.zip contains the previewed Article Bundle v1.
+- request.json records its fingerprint, archive hash and approved destinations.
 
-```text
-bundle.zip
-bundle.tar.gz
-bundle.tgz
-bundle.b64
-```
+The import workflow checks the archive against the Git commit that queued it.
+It installs the package in content/articles and removes the consumed queue
+entry. Pages generates the public HTML, Markdown and media paths. Any approved
+Telegram edition goes through the delivery workflow after Pages succeeds.
 
-The directory name must match `article.json -> slug` inside the package.
-
-An expanded bundle is also accepted when the directory contains both:
-
-```text
-article.json
-READY
-```
-
-After a successful CI import, the slug directory is removed and the package contents are committed as ordinary files under:
-
-```text
-blog/posts/
-blog/content/
-blog/assets/<slug>/
-```
-
-Read:
-
-```text
-docs/ARTICLE_BUNDLE_STANDARD.md
-instructions/skills/publish-binary-bundle/SKILL.md
-```
+Use lotargo article import for local directory or archive imports. See
+[Article Bundle Standard](../docs/ARTICLE_BUNDLE_STANDARD.md).

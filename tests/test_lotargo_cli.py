@@ -13,6 +13,7 @@ from urllib.error import HTTPError
 from urllib.request import ProxyHandler, build_opener
 from unittest.mock import patch
 
+from lotargo.article_cli import articles
 from lotargo.build import prepare_tree
 from lotargo.catalog import static_array
 from lotargo.cli import main, preview_site
@@ -176,24 +177,27 @@ class LotargoCliTests(unittest.TestCase):
         )
         self.assertEqual(self.command("validate", "--staged")[0], 0)
 
-    def test_migrated_blog_preserves_the_m0_baseline(self):
-        baseline = json.loads((ROOT / "tests/fixtures/lotargo-migration-baseline.json").read_bytes())
+    def test_public_blog_contains_the_published_managed_articles(self):
+        workspace = read_workspace(ROOT)
+        records = articles(workspace)
         output = self.root / "public"
-        report = prepare_tree(read_workspace(ROOT), output, None, preview=True)
-        self.assertEqual(report["articles"], len(baseline["blog_posts"]))
-        self.assertEqual(report["site_notifications"], len(baseline["site_notifications"]))
+        report = prepare_tree(workspace, output, None, preview=True)
         registry = (output / "assets/js/blog-posts.js").read_text(encoding="utf-8")
-        self.assertEqual(static_array(registry, "BLOG_POSTS", "blog"), baseline["blog_posts"])
-        self.assertEqual(static_array(registry, "BLOG_SITE_NOTIFICATIONS", "blog"), baseline["site_notifications"])
+        posts = static_array(registry, "BLOG_POSTS", "blog")
+        published = {slug for slug, (_, entry) in records.items() if entry["state"] == "published"}
+        self.assertEqual(report["articles"], len(published))
+        self.assertEqual({post["slug"] for post in posts}, published)
         self.assertIn("window.BLOG_BUILD_NOTIFICATIONS();", registry)
-        state = (output / "blog/content/telegram-publications.json").read_bytes()
-        self.assertEqual(json.loads(state), baseline["telegram_publications"])
-        self.assertEqual(len(list((output / "blog/content").glob("*.md"))), 40)
-        for path in baseline["blog_asset_paths"]:
-            self.assertTrue((output / path.lstrip("/")).is_file(), path)
-        for folder in (ROOT / "content/legacy").iterdir():
-            legacy = (folder / "article.html").read_bytes()
-            self.assertEqual((output / "blog/posts" / (folder.name + ".html")).read_bytes(), legacy)
+        state = json.loads((output / "blog/content/telegram-publications.json").read_bytes())
+        self.assertEqual(state["format_version"], 1)
+        self.assertTrue(state["posts"].keys() <= published)
+        self.assertEqual(len(list((output / "blog/content").glob("*.md"))), 2 * len(published))
+        for slug in published:
+            name, _ = records[slug]
+            page = output / "blog/posts" / (slug + ".html")
+            self.assertTrue(page.is_file(), slug)
+            if name.startswith("content/legacy/"):
+                self.assertEqual(page.read_bytes(), ((ROOT / name).parent / "article.html").read_bytes())
         self.assertFalse((output / "content").exists())
 
     def test_blog_registry_accepts_only_data_literals(self):

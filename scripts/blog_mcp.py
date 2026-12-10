@@ -28,7 +28,7 @@ from article_bundle import (
     write_zip_file,
 )
 from publish_article import prepare_bundle
-from lotargo.workspace import PROFILE_NAME, read_workspace
+from lotargo.workspace import OperationError, PROFILE_NAME, Workspace, read_workspace
 from scripts.publish_telegram_article import load_article, rich_article_payload
 from scripts.telegram_preview import validate_bundle_telegram_editions
 
@@ -39,10 +39,9 @@ BRANCH = PROFILE.publish_branch if PROFILE else "main"
 SITE = PROFILE.base_url if PROFILE else "https://lotargo.github.io"
 CHANNEL = PROFILE.telegram_channel if PROFILE else "@lotargo_blog"
 TELEGRAM_ENABLED = PROFILE.telegram_enabled if PROFILE else True
-RICH_WORKFLOW = "publish-telegram-rich.yml"
-ARTICLE_WORKFLOW = "publish-blog-to-telegram.yml"
+DELIVERY_WORKFLOW = "deliver-telegram.yml"
 RUN_FIELDS = "databaseId,displayTitle,status,conclusion,url,headSha"
-ARTICLE_PREVIEW_VERSION = 1
+ARTICLE_PREVIEW_VERSION = 2
 HEAD_QUERY = """
 query($owner: String!, $name: String!, $ref: String!, $staged: String!, $publisher: String!) {
   repository(owner: $owner, name: $name) {
@@ -86,7 +85,15 @@ def telegram_channel() -> str:
     return CHANNEL
 
 
-def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes]:
+def prepare_article(
+    bundle: str, output: str | None = None, *, profile: Workspace | None = None,
+) -> tuple[dict, bytes]:
+    target = profile.root if profile else ROOT
+    site = profile.base_url if profile else SITE
+    repository = profile.repository if profile else REPOSITORY
+    branch = profile.publish_branch if profile else BRANCH
+    configured_channel = profile.telegram_channel if profile else CHANNEL
+    enabled = profile.telegram_enabled if profile else TELEGRAM_ENABLED
     with tempfile.TemporaryDirectory(prefix="lotargo-article-") as temporary:
         work = Path(temporary)
         with open_bundle(Path(bundle).expanduser().resolve()) as source:
@@ -94,15 +101,15 @@ def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes
             shutil.copytree(source, draft, symlinks=True)
 
         validate_bundle_tree(draft)
-        prepare_bundle(draft, verbose=False)
+        prepare_bundle(draft, verbose=False, template_path=target / "templates/article.html")
         manifest = load_manifest(draft)
         scratch = work / "preview"
         for directory in ("blog/posts", "blog/content", "blog/assets", "assets/js"):
             (scratch / directory).mkdir(parents=True)
-        shutil.copyfile(ROOT / "assets/js/blog-posts.js", scratch / "assets/js/blog-posts.js")
+        (scratch / "assets/js/blog-posts.js").write_text("window.BLOG_POSTS = [\n];\n", encoding="utf-8")
         install_bundle(manifest, scratch)
         telegram = load_article(
-            scratch, scratch / "blog/content" / f"{manifest.slug}.article.json", SITE
+            scratch, scratch / "blog/content" / f"{manifest.slug}.article.json", site
         )
 
         files = {
@@ -131,8 +138,8 @@ def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes
         telegram_cover = None
         telegram_approval = None
         channel = None
-        if telegram.enabled:
-            channel = telegram_channel()
+        if telegram.enabled and enabled:
+            channel = configured_channel
             telegram_html = telegram.message_html
             if telegram.presentation == "rich-html":
                 telegram_html = rich_article_payload(telegram)["html"]
@@ -140,6 +147,7 @@ def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes
                 telegram_cover = telegram.cover_path.name
             telegram_approval = {
                 "channel": channel,
+                "action": "upsert",
                 "presentation": telegram.presentation,
                 "html_sha256": hashlib.sha256(telegram_html.encode("utf-8")).hexdigest(),
                 "cover_sha256": (
@@ -147,7 +155,7 @@ def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes
                     if telegram.cover_path is not None else None
                 ),
             }
-        destination = {"repository": REPOSITORY, "branch": BRANCH, "site_url": SITE}
+        destination = {"repository": repository, "branch": branch, "site_url": site}
         approval = {
             "version": ARTICLE_PREVIEW_VERSION,
             "operation": "article_publish",
@@ -168,6 +176,8 @@ def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes
             "telegram_presentation": telegram.presentation,
             "telegram_html": telegram_html,
             "telegram_cover": telegram_cover,
+            "telegram_action": "upsert" if channel else None,
+            "html_sha256": approval["html_sha256"],
             "size_bytes": len(data),
             "archive_sha256": hashlib.sha256(data).hexdigest(),
             "preview_id": hashlib.sha256(approval_bytes).hexdigest(),
@@ -219,7 +229,7 @@ def article_publish(bundle: str, preview_id: str) -> dict[str, Any]:
                 "name": name,
                 "ref": f"refs/heads/{branch_name}",
                 "staged": f"{branch_name}:{directory}",
-                "publisher": f"{branch_name}:scripts/blog_mcp.py",
+                "publisher": f"{branch_name}:.github/workflows/deliver-telegram.yml",
             },
         },
     ))["data"]["repository"]
@@ -227,6 +237,7 @@ def article_publish(bundle: str, preview_id: str) -> dict[str, Any]:
         raise RuntimeError(f"The blog publishing integration is awaiting activation on {branch_name}")
     if repository["staged"]:
         raise RuntimeError(f"An import for {slug} is already staged. Check the import run first.")
+    request = bundle_request(result)
     commit = json.loads(github(
         "api", "graphql", "--input", "-",
         data={
@@ -240,6 +251,9 @@ def article_publish(bundle: str, preview_id: str) -> dict[str, Any]:
                         "additions": [{
                             "path": f"{directory}/bundle.zip",
                             "contents": base64.b64encode(data).decode("ascii"),
+                        }, {
+                            "path": f"{directory}/request.json",
+                            "contents": base64.b64encode(json.dumps(request, ensure_ascii=False).encode("utf-8")).decode("ascii"),
                         }],
                     },
                 },
@@ -260,17 +274,38 @@ def article_publish(bundle: str, preview_id: str) -> dict[str, Any]:
     }
 
 
-def telegram_preview(path: str) -> dict[str, Any]:
-    """Preview a standalone Telegram Rich HTML file for the configured channel."""
+def bundle_request(result: dict) -> dict:
+    return {"version": ARTICLE_PREVIEW_VERSION, **{key: result[key] for key in (
+        "slug", "repository", "branch", "site_url", "preview_id", "archive_sha256", "html_sha256",
+        "telegram_channel", "telegram_action",
+    )}}
+
+
+def telegram_preview(path: str, action: str = "upsert") -> dict[str, Any]:
+    """Preview a standalone HTML file or a published article:SLUG at the checked-out SHA."""
+    from lotargo.git_cli import resolve_commit
+    from lotargo.release import direct_request
+    from delivery_inputs import installed_article
+
     channel = telegram_channel()
+    revision = resolve_commit(ROOT, "HEAD")
+    destination = {"repository": REPOSITORY, "branch": BRANCH, "site_url": SITE, "channel": channel}
+    if path.startswith("article:"):
+        slug = path.partition(":")[2]
+        with tempfile.TemporaryDirectory(prefix="telegram-preview-") as directory:
+            result, prior = installed_article(ROOT, revision, slug, Path(directory))
+        if not result["telegram_channel"] or result["telegram_channel"] != channel:
+            raise ValueError("Telegram is disabled for this article or the configured destination changed.")
+        request = direct_request(
+            destination, revision, action=action, article=result,
+            message_id=prior.get("message_id") if action in ("edit", "replace") else None,
+        )
+        return {"channel": channel, "html": result["telegram_html"], "cover": result["telegram_cover"],
+                "preview_id": request["preview_id"], "request": request}
     body = Path(path).expanduser().read_text(encoding="utf-8-sig").strip()
-    if not body or "\0" in body:
-        raise ValueError("Telegram HTML must be nonempty UTF-8 text")
-    encoded = body.encode("utf-8")
-    if len(encoded) > 65_535:
-        raise ValueError("Telegram HTML exceeds the GitHub workflow input limit")
-    preview_id = hashlib.sha256(encoded).hexdigest()
-    return {"channel": channel, "html": body, "preview_id": preview_id}
+    request = direct_request(destination, revision, action=action, body=body)
+    return {"channel": channel, "html": body, "preview_id": request["preview_id"],
+            "post_id": request["post_id"], "request": request}
 
 
 def dispatch(workflow: str, inputs: dict) -> dict:
@@ -285,23 +320,26 @@ def dispatch(workflow: str, inputs: dict) -> dict:
     }
 
 
-def telegram_publish(path: str, preview_id: str) -> dict[str, Any]:
-    """After explicit user approval, queue the exact standalone Telegram Rich HTML preview."""
-    post = telegram_preview(path)
+def telegram_publish(path: str, preview_id: str, action: str = "upsert") -> dict[str, Any]:
+    """After explicit user approval, request delivery of the exact Telegram preview."""
+    post = telegram_preview(path, action)
     if post["preview_id"] != preview_id:
-        raise ValueError("The Telegram post changed since preview. Preview the current file first.")
-    result = dispatch(RICH_WORKFLOW, {"post_id": preview_id, "body": post["html"]})
-    result["post_id"] = preview_id
-    result["channel"] = post["channel"]
-    return result
+        raise ValueError("PREVIEW_STALE: The approved message, source revision or destination changed.")
+    payload = json.dumps(post["request"], ensure_ascii=False, separators=(",", ":"))
+    if len(payload.encode("utf-8")) > 65_535:
+        raise ValueError("Telegram request exceeds the GitHub workflow input limit.")
+    result = dispatch(DELIVERY_WORKFLOW, {"request": payload})
+    return {**result, "post_id": post.get("post_id"), "preview_id": preview_id,
+            "channel": post["channel"], "commit": post["request"]["source_commit"]}
 
 
-def telegram_article(slug: str) -> dict[str, Any]:
-    """After explicit user approval, publish or update an already installed article in Telegram."""
+def telegram_article(slug: str, preview_id: str | None = None, action: str = "upsert") -> dict[str, Any]:
+    """Queue an installed article after approving its current Telegram preview."""
     if not SLUG_RE.fullmatch(slug):
         raise ValueError("Invalid article slug")
-    telegram_channel()
-    return dispatch(ARTICLE_WORKFLOW, {"slug": slug, "dry_run": False, "force": False})
+    if preview_id is None:
+        raise ValueError("PREVIEW_STALE: Preview article:SLUG and approve the current Telegram request first.")
+    return telegram_publish(f"article:{slug}", preview_id, action)
 
 
 def publication_status(commit: str | None = None) -> dict[str, Any]:
@@ -311,7 +349,11 @@ def publication_status(commit: str | None = None) -> dict[str, Any]:
         "run", "list", "--repo", REPOSITORY, "--branch", BRANCH, "--limit", "15",
         "--json", RUN_FIELDS + ",workflowName", *options,
     )
-    return {"runs": json.loads(runs)}
+    result = {"runs": json.loads(runs)}
+    if commit is not None and PROFILE is not None:
+        from lotargo.release import deploy_status
+        result["deployment"] = deploy_status(read_workspace(ROOT), commit)
+    return result
 
 
 def serve() -> None:
@@ -351,14 +393,18 @@ def main() -> int:
 
     preview = commands.add_parser("telegram-preview")
     preview.add_argument("path")
+    preview.add_argument("--action", default="upsert", choices=("upsert", "publish", "edit", "replace"))
     preview.set_defaults(handler=telegram_preview)
     publish = commands.add_parser("telegram-publish")
     publish.add_argument("path")
     publish.add_argument("preview_id")
+    publish.add_argument("--action", default="upsert", choices=("upsert", "publish", "edit", "replace"))
     publish.set_defaults(handler=telegram_publish)
 
     article = commands.add_parser("telegram-article")
     article.add_argument("slug")
+    article.add_argument("--preview-id")
+    article.add_argument("--action", default="upsert", choices=("upsert", "publish", "edit", "replace"))
     article.set_defaults(handler=telegram_article)
     status = commands.add_parser("status")
     status.add_argument("--commit")
@@ -369,6 +415,9 @@ def main() -> int:
     options.pop("command")
     try:
         result = handler(**options)
+    except OperationError as exc:
+        print(f"lotargo-blog: {exc.diagnostic['code']}: {exc.diagnostic['message']}", file=sys.stderr)
+        return exc.exit_code
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         print(f"lotargo-blog: {exc}", file=sys.stderr)
         return 2

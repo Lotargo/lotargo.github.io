@@ -43,7 +43,7 @@ MAX_FILE_SIZE = 95 * 1024 * 1024
 MAX_TOTAL_SIZE = 500 * 1024 * 1024
 IMAGE_ASSET_SUFFIXES = {".avif", ".webp", ".png", ".jpg", ".jpeg", ".gif", ".svg"}
 ALLOWED_ASSET_SUFFIXES = IMAGE_ASSET_SUFFIXES | {
-    ".mp4", ".webm", ".mp3", ".ogg", ".wav", ".json", ".txt", ".csv",
+    ".mp4", ".webm", ".mp3", ".ogg", ".wav", ".json", ".txt", ".csv", ".md",
 }
 is_windows_reserved = getattr(ntpath, "isreserved", lambda name: PureWindowsPath(name).is_reserved())
 

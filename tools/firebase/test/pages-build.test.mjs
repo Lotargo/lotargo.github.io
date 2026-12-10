@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, readdir } from 'node:fs/promis
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import { buildPages, fetchLiveSnapshot, renderCounterValues }
+import { buildPages, fetchLiveSnapshot, readSiteInputs, renderCounterValues, RELEASE_PATH, SNAPSHOT_PATH }
   from '../scripts/build-pages.mjs';
 import { normalizeStatsSnapshot } from '../../../assets/js/engagement/cache.js';
 
@@ -221,4 +221,54 @@ test('an empty Firestore map keeps legacy hearts readable in snapshots', async (
     }
   }) });
   assert.deepEqual(result.counts['example-post'], { views: 12, likes: 3 });
+});
+
+
+test('scheduled releases require matching public content as well as counter values', async () => {
+  const { root, dispose } = await fixture();
+  try {
+    const snapshot = sample();
+    const previousRelease = { repository: 'Lotargo/lotargo.github.io', branch: 'main', content_sha256: 'a'.repeat(64) };
+    const options = { root, snapshot, previousSnapshot: snapshot, previousRelease, skipUnchanged: true };
+    assert.equal((await buildPages({ ...options, release: previousRelease })).deploy, false);
+    const release = { ...previousRelease, content_sha256: 'b'.repeat(64) };
+    const result = await buildPages({ ...options, release });
+    assert.equal(result.deploy, true);
+    assert.deepEqual(JSON.parse(await readFile(path.join(result.outputDir, RELEASE_PATH), 'utf8')), release);
+  } finally { await dispose(); }
+});
+
+test('disabled Firebase builds the Pages tree without accessing Firestore', async () => {
+  const { root, dispose } = await fixture();
+  try {
+    await writeFile(path.join(root, 'assets/js/firebase-config.js'), 'window.LOTARGO_FIREBASE = {enabled: false};');
+    const result = await buildPages({
+      root, siteUrl: 'https://other.example/site/',
+      fetchImpl: async (url) => assert.fail('Unexpected request to ' + url),
+    });
+    assert.equal(result.deploy, true);
+    assert.equal(result.source, 'disabled');
+    assert.equal(result.snapshot, undefined);
+    await assert.rejects(readFile(path.join(result.outputDir, SNAPSHOT_PATH)), { code: 'ENOENT' });
+  } finally { await dispose(); }
+});
+
+test('the engine source builds a Pages artifact without external requests', { skip: !process.env.LOTARGO_PAGES_SOURCE }, async () => {
+  const root = path.resolve(process.env.LOTARGO_PAGES_SOURCE);
+  const {projectId, scopes, posts} = await readSiteInputs(root);
+  const snapshot = { version: 1, projectId, capturedAt: '2026-12-10T00:00:00.000Z',
+    counts: Object.fromEntries(scopes.map((slug, index) => [slug, {views: 100 + index, likes: 1}])) };
+  const release = { repository: 'Lotargo/lotargo.github.io', branch: 'main', built_commit: 'a'.repeat(40),
+    content_sha256: 'a'.repeat(64) };
+  const first = await buildPages({root, release, snapshot, previousSnapshot: snapshot,
+    outputDir: path.join(root, '.pages-build-ci'),
+    fetchImpl: async (url) => assert.fail('Unexpected request to ' + url)});
+  assert.equal(first.deploy, true);
+  assert.deepEqual(await readdir(first.outputDir).then(names => names.sort()), ['.nojekyll', 'assets', 'blog', 'index.html']);
+  const compiled = await readFile(path.join(first.outputDir, 'blog/index.html'), 'utf8');
+  assert.equal((compiled.match(/data-article-slug="/g) || []).length, posts.length);
+  for (const {slug} of posts) {
+    assert.match(await readFile(path.join(first.outputDir, 'blog/posts', slug + '.html'), 'utf8'), /data-static-post-links/);
+  }
+  assert.equal(JSON.parse(await readFile(path.join(first.outputDir, RELEASE_PATH), 'utf8')).built_commit, 'a'.repeat(40));
 });

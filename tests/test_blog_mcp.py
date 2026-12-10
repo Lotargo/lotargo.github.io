@@ -88,7 +88,9 @@ class BlogPublishingTests(unittest.TestCase):
             request["branch"],
             {"repositoryNameWithOwner": preview["repository"], "branchName": preview["branch"]},
         )
-        addition, = request["fileChanges"]["additions"]
+        addition, metadata = request["fileChanges"]["additions"]
+        self.assertEqual(metadata["path"], ".article-import/example-article/request.json")
+        self.assertEqual(json.loads(base64.b64decode(metadata["contents"])), blog_mcp.bundle_request(preview))
         self.assertEqual(addition["path"], ".article-import/example-article/bundle.zip")
         data = base64.b64decode(addition["contents"])
         self.assertEqual(hashlib.sha256(data).hexdigest(), preview["archive_sha256"])
@@ -179,17 +181,24 @@ class BlogPublishingTests(unittest.TestCase):
             result = blog_mcp.telegram_publish(str(post), preview["preview_id"])
         self.assertEqual(result["channel"], "@lotargo_blog")
         self.assertEqual(
-            gh.call_args.kwargs["data"],
-            {"post_id": preview["preview_id"], "body": "<h1>Тезис</h1>"},
+            json.loads(gh.call_args.kwargs["data"]["request"]),
+            preview["request"],
         )
+        self.assertEqual(preview["request"]["body"], "<h1>Тезис</h1>")
+        self.assertEqual(preview["request"]["destination"]["channel"], "@lotargo_blog")
+        self.assertEqual(result["post_id"], preview["post_id"])
+        with patch.object(blog_mcp, "CHANNEL", "@another_destination"), patch.object(blog_mcp, "github") as gh:
+            with self.assertRaisesRegex(ValueError, "PREVIEW_STALE"):
+                blog_mcp.telegram_publish(str(post), preview["preview_id"])
+            gh.assert_not_called()
 
         environment = SimpleNamespace(environ={
-            "POST_HTML": preview["html"], "POST_ID": preview["preview_id"],
+            "POST_HTML": preview["html"], "POST_ID": preview["post_id"],
             "GITHUB_RUN_ID": "12",
         })
         with patch.object(publish_telegram_rich, "os", environment):
             previous = {
-                "databaseId": 11, "displayTitle": f"Telegram Rich Message {preview['preview_id']}",
+                "databaseId": 11, "displayTitle": f"Telegram Rich Message {preview['post_id']}",
                 "conclusion": "success", "url": "https://example.test/11",
             }
             with patch.object(
@@ -204,7 +213,7 @@ class BlogPublishingTests(unittest.TestCase):
         post.write_text("<h1>Тезис</h1>", encoding="utf-8")
         preview = blog_mcp.telegram_preview(str(post))
         environment = SimpleNamespace(environ={
-            "POST_HTML": preview["html"], "POST_ID": preview["preview_id"],
+            "POST_HTML": preview["html"], "POST_ID": preview["post_id"],
             "GITHUB_RUN_ID": "12", "TELEGRAM_BOT_TOKEN": "fixture",
             "TELEGRAM_RU_CHAT_ID": "-1001",
         })

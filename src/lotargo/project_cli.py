@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shlex
 import subprocess
@@ -9,7 +10,7 @@ from pathlib import Path, PurePosixPath
 
 from .adapters import github
 from .adapters.git import run_git
-from .files import PUBLIC_ASSET_TYPES, check_public_data, local_reference, ordinary_path
+from .files import PUBLIC_ASSET_TYPES, check_public_data, local_reference, ordinary_path, unique_fields
 from .project_writes import Write, apply_writes, existing, project_path, project_snapshot, revision
 from .projects import (
     LINK_FIELDS, PROJECT_DIRECTORY, Project, ProjectCatalog, check_project, github_repository,
@@ -85,9 +86,7 @@ def new_project(workspace: Workspace, catalog: ProjectCatalog, slug: str, title,
     return data
 
 
-def edit_project(workspace: Workspace, project: Project, input_file: Path | None):
-    if input_file is not None:
-        return read_json(input_file.expanduser(), str(input_file))[1]
+def edit_file(workspace: Workspace, filename: str, original: bytes) -> bytes:
     command = os.environ.get("VISUAL") or os.environ.get("EDITOR")
     if not command:
         git_editor = run_git(workspace.root, "var", "GIT_EDITOR")
@@ -103,14 +102,24 @@ def edit_project(workspace: Workspace, project: Project, input_file: Path | None
         raise OperationError("EDITOR_UNAVAILABLE", "Could not read the configured editor command.", exit_code=4) from exc
     if not args:
         raise OperationError("EDITOR_UNAVAILABLE", "The configured editor command is empty.", exit_code=4)
-    with tempfile.TemporaryDirectory(prefix="lotargo-project-") as directory:
-        path = Path(directory) / "project.json"
-        path.write_bytes(project.original)
+    with tempfile.TemporaryDirectory(prefix="lotargo-edit-") as directory:
+        path = Path(directory) / filename
+        path.write_bytes(original)
         try:
             subprocess.run([*args, str(path)], cwd=workspace.root, check=True)
         except (OSError, subprocess.SubprocessError) as exc:
             raise OperationError("EDITOR_FAILED", "The editor did not complete successfully.", exit_code=4) from exc
-        return read_json(path, project.name)[1]
+        return path.read_bytes()
+
+
+
+def edit_project(workspace: Workspace, project: Project, input_file: Path | None):
+    if input_file is not None:
+        return read_json(input_file.expanduser(), str(input_file))[1]
+    try:
+        return json.loads(edit_file(workspace, "project.json", project.original), object_pairs_hook=unique_fields)
+    except ValueError as exc:
+        raise OperationError("INVALID_PROJECT", str(exc), path=project.name) from exc
 
 
 def record_write(data: dict, original: Project | None = None) -> Write:

@@ -9,6 +9,7 @@ import { EXTRA_REACTIONS, publicStats, reactionCounts } from '../../../assets/js
 import { readTelegramPublications, renderBlogFirstPaint } from './blog-first-paint.mjs';
 
 export const SNAPSHOT_PATH = 'assets/data/engagement-snapshot.json';
+export const RELEASE_PATH = 'assets/data/page-release.json';
 const PUBLIC_DIRECTORIES = ['assets', 'blog'];
 const PUBLIC_FILES = ['index.html', '404.html', 'CNAME', 'robots.txt', 'sitemap.xml', '.nojekyll'];
 const validScope = (scope) => typeof scope === 'string' && /^[a-z0-9][a-z0-9-]{0,79}$/.test(scope);
@@ -24,12 +25,13 @@ export async function readSiteInputs(root) {
     'firebase-config.js').LOTARGO_FIREBASE;
   const posts = readWindowScript(await readFile(path.join(root, 'assets/js/blog-posts.js'), 'utf8'),
     'blog-posts.js').BLOG_POSTS;
-  if (!config?.enabled || !/^[a-z][a-z0-9-]{4,29}$/.test(config.firebaseConfig?.projectId)
-    || !Array.isArray(posts) || !posts.length) throw new Error('invalid-site-inputs');
+  if (typeof config?.enabled !== 'boolean'
+    || (config.enabled && !/^[a-z][a-z0-9-]{4,29}$/.test(config.firebaseConfig?.projectId))
+    || !Array.isArray(posts)) throw new Error('invalid-site-inputs');
   const slugs = posts.map((post) => post.slug);
   if (slugs.some((slug) => !validScope(slug)) || new Set(slugs).size !== slugs.length
     || slugs.length + 1 > STATS_CACHE_MAX_SCOPES) throw new Error('invalid-site-scopes');
-  return { projectId: config.firebaseConfig.projectId, scopes: ['_site', ...slugs], config, posts };
+  return { projectId: config.firebaseConfig?.projectId, scopes: ['_site', ...slugs], config, posts };
 }
 
 export async function fetchLiveSnapshot({ projectId, scopes, token, fetchImpl = fetch, now = Date.now }) {
@@ -133,7 +135,7 @@ async function htmlFiles(directory) {
 
 export async function buildPages({ root, outputDir = path.join(root, '.pages-build'), token,
   snapshot, previousSnapshot, fetchImpl = fetch, siteUrl = 'https://lotargo.github.io/',
-  skipUnchanged = false, now = Date.now, log = () => {} }) {
+  skipUnchanged = false, release, previousRelease, now = Date.now, log = () => {} }) {
   root = path.resolve(root);
   outputDir = path.resolve(outputDir);
   const relative = path.relative(root, outputDir);
@@ -144,34 +146,54 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   const { projectId, scopes, config, posts } = await readSiteInputs(root);
   const site = new URL(siteUrl);
-  if (site.protocol !== 'https:' || !config.allowedHosts.includes(site.hostname) || site.username || site.password || site.port) {
+  if (site.protocol !== 'https:' || site.username || site.password || site.port
+    || (config.enabled && !config.allowedHosts?.includes(site.hostname))) {
     throw new Error('untrusted-snapshot-site');
   }
   let previous;
-  try {
-    if (previousSnapshot) previous = normalizeStatsSnapshot(previousSnapshot, { projectId, scopes });
-    else {
-      const previousUrl = new URL(SNAPSHOT_PATH, site);
-      previousUrl.searchParams.set('snapshot-check', String(now()));
-      const response = await fetchImpl(previousUrl.href,
-        { signal: AbortSignal.timeout(15000), redirect: 'error', cache: 'no-store' });
-      if (response.ok) previous = normalizeStatsSnapshot(await response.json(), { projectId, scopes });
-    }
-  } catch { /* An unavailable old snapshot is safe when a live export succeeds. */ }
   let current;
-  let source = 'live';
-  if (snapshot) current = normalizeStatsSnapshot(snapshot, { projectId, scopes });
-  else {
-    try { current = await fetchLiveSnapshot({ projectId, scopes, token, fetchImpl, now }); }
-    catch (error) {
-      const code = /^[a-z0-9-]+$/.test(error.message) ? error.message : 'network-read-error';
-      if (!previous) throw new Error(`no-complete-stats-snapshot-${code}`);
-      current = previous;
-      source = 'previous';
-      log('Live statistics unavailable; using the last published snapshot.');
+  let source = config.enabled ? 'live' : 'disabled';
+  if (config.enabled) {
+    try {
+      if (previousSnapshot) previous = normalizeStatsSnapshot(previousSnapshot, { projectId, scopes });
+      else {
+        const previousUrl = new URL(SNAPSHOT_PATH, site);
+        previousUrl.searchParams.set('snapshot-check', String(now()));
+        const response = await fetchImpl(previousUrl.href,
+          { signal: AbortSignal.timeout(15000), redirect: 'error', cache: 'no-store' });
+        if (response.ok) previous = normalizeStatsSnapshot(await response.json(), { projectId, scopes });
+      }
+    } catch { /* An unavailable old snapshot is safe when a live export succeeds. */ }
+    if (snapshot) current = normalizeStatsSnapshot(snapshot, { projectId, scopes });
+    else {
+      try { current = await fetchLiveSnapshot({ projectId, scopes, token, fetchImpl, now }); }
+      catch (error) {
+        const code = /^[a-z0-9-]+$/.test(error.message) ? error.message : 'network-read-error';
+        if (!previous) throw new Error(`no-complete-stats-snapshot-${code}`);
+        current = previous;
+        source = 'previous';
+        log('Live statistics unavailable; using the last published snapshot.');
+      }
     }
   }
-  if (skipUnchanged && previous && sameCounts(current, previous, scopes)) return { deploy: false, source };
+  if (release && !/^[a-f0-9]{64}$/.test(release.content_sha256)) throw new Error('invalid-release-digest');
+  let identicalContent = !release;
+  if (release && skipUnchanged) {
+    try {
+      if (!previousRelease) {
+        const receiptUrl = new URL(RELEASE_PATH, site);
+        receiptUrl.searchParams.set('receipt-check', String(now()));
+        const response = await fetchImpl(receiptUrl.href,
+          { signal: AbortSignal.timeout(15000), redirect: 'error', cache: 'no-store' });
+        if (response.ok) previousRelease = await response.json();
+      }
+      identicalContent = previousRelease?.repository === release.repository && previousRelease?.branch === release.branch
+        && previousRelease?.content_sha256 === release.content_sha256
+        && previousRelease?.pages_recipe_sha256 === release.pages_recipe_sha256;
+    } catch { /* Without a verified receipt, build a new artifact. */ }
+  }
+  const identicalStats = !config.enabled || (previous && sameCounts(current, previous, scopes));
+  if (skipUnchanged && identicalContent && identicalStats) return { deploy: false, source };
   // The verified output path is disposable build output, never a source directory.
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputDir, { recursive: true });
@@ -181,12 +203,23 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   await writeFile(path.join(outputDir, '.nojekyll'), '');
-  const payload = JSON.stringify(current);
-  const version = createHash('sha256').update(payload).digest('hex').slice(0, 16);
-  const configFile = path.join(outputDir, 'assets/js/firebase-config.js');
-  await appendFile(configFile, `\nwindow.LOTARGO_ENGAGEMENT_SNAPSHOT = Object.freeze(${payload});\n`);
-  await mkdir(path.join(outputDir, 'assets/data'), { recursive: true });
-  await writeFile(path.join(outputDir, SNAPSHOT_PATH), payload + '\n');
+  let version = null;
+  if (current || release) await mkdir(path.join(outputDir, 'assets/data'), { recursive: true });
+  if (current) {
+    const payload = JSON.stringify(current);
+    version = createHash('sha256').update(payload).digest('hex').slice(0, 16);
+    const configFile = path.join(outputDir, 'assets/js/firebase-config.js');
+    await appendFile(configFile, `
+window.LOTARGO_ENGAGEMENT_SNAPSHOT = Object.freeze(${payload});
+`);
+    await writeFile(path.join(outputDir, SNAPSHOT_PATH), payload + '\n');
+  }
+  if (release) {
+    const { repository, branch, source_commit, source_commits, install_commit, built_commit, content_sha256, pages_recipe_sha256, run_id } = release;
+    await writeFile(path.join(outputDir, RELEASE_PATH), JSON.stringify({
+      repository, branch, source_commit, source_commits, install_commit, built_commit, content_sha256, pages_recipe_sha256, run_id,
+    }) + '\n');
+  }
   const assetVersions = new Map();
   for (const asset of [
     'assets/css/styles.css',
@@ -209,12 +242,19 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
       assetVersions.set(asset, createHash('sha256').update(content).digest('hex').slice(0, 16));
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
+  // The installed-tree fallback also reads the current ledger of public message links.
+  if (!release) {
+    try {
+      await copyPublicTree(path.join(root, 'content/site/telegram-publications.json'),
+        path.join(outputDir, 'blog/content/telegram-publications.json'));
+    } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
   const telegramPosts = await readTelegramPublications(outputDir);
   const blog = { outputDir, site, posts, telegramPosts, sizes: new Map() };
   for (const file of await htmlFiles(outputDir)) {
     const filename = path.relative(outputDir, file).split(path.sep).join('/');
     const prepared = await renderBlogFirstPaint(await readFile(file, 'utf8'), filename, blog);
-    let html = renderCounterValues(prepared, current);
+    let html = current ? renderCounterValues(prepared, current) : prepared;
     html = html.replace(/(assets\/(?:css|js)\/[a-z-]+\.(?:css|js))(?:\?[^"']*)?/g, (match, assetPath) => {
       const assetVersion = assetVersions.get(assetPath);
       return assetVersion ? `${assetPath}?v=${assetVersion}` : match;
@@ -226,13 +266,28 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
 
 async function main() {
   const args = process.argv.slice(2);
-  const root = process.cwd();
+  const engineReport = args.indexOf('--engine-report');
+  const release = engineReport >= 0 ? JSON.parse(await readFile(args[engineReport + 1], 'utf8')) : undefined;
+  let root = process.cwd();
+  if (release) {
+    if (path.resolve(release.output) !== path.resolve(root, '.pages-source')) throw new Error('invalid-engine-output');
+    root = path.resolve(release.output);
+    release.run_id = process.env.GITHUB_RUN_ID ? Number(process.env.GITHUB_RUN_ID) : null;
+    const recipe = createHash('sha256');
+    for (const relative of ['build-pages.mjs', 'blog-first-paint.mjs', '../package-lock.json']) {
+      recipe.update(await readFile(new URL(relative, import.meta.url)));
+    }
+    release.pages_recipe_sha256 = recipe.digest('hex');
+  }
   const snapshotFile = args.indexOf('--snapshot-file');
   const snapshot = snapshotFile >= 0 ? JSON.parse(await readFile(args[snapshotFile + 1], 'utf8')) : undefined;
-  const result = await buildPages({ root, snapshot, token: process.env.FIRESTORE_ACCESS_TOKEN,
+  const siteUrl = release ? release.base_url.replace(/\/$/, '') + '/' : undefined;
+  const result = await buildPages({ root, snapshot, release, siteUrl, token: process.env.FIRESTORE_ACCESS_TOKEN,
     skipUnchanged: process.env.PAGES_SKIP_UNCHANGED === 'true', log: (message) => process.stdout.write(message + '\n') });
-  process.stdout.write(result.deploy ? `Pages ready: ${result.source} snapshot, ${Object.keys(result.snapshot.counts).length} counters.\n`
-    : 'Statistics unchanged; no deployment needed.\n');
+  const count = Object.keys(result.snapshot?.counts || {}).length;
+  process.stdout.write(result.deploy ? `Pages ready: ${result.source} snapshot, ${count} counters.
+`
+    : 'Site content and statistics unchanged.\n');
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `deploy=${result.deploy}\nsource=${result.source}\n`);
 }
 

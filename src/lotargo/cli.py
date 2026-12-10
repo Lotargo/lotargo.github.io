@@ -14,8 +14,12 @@ from urllib.parse import quote, unquote, urlsplit
 
 from . import __version__
 from .adapters.git import git_root, materialize_index, read_status, repository_for_remote, require_git_root
+from .article_cli import add_article_commands, run_article
 from .build import build, prepare_tree, source_input, state_directory, validate
 from .migrate import migrate
+from .git_cli import COMMANDS as GIT_COMMANDS, add_git_commands, run_git_command
+from .release import deploy_status
+from .files import ordinary_path
 from .project_cli import add_project_commands, run_asset, run_project
 from .workspace import OperationError, Workspace, read_workspace, workspace_root
 
@@ -48,7 +52,22 @@ def parser() -> Parser:
     apply = actions.add_parser("apply", help="apply a verified migration plan locally")
     apply.add_argument("--plan", type=Path, required=True)
     apply.add_argument("--dry-run", action="store_true")
+    deploy = commands.add_parser("deploy", help="read Pages release status")
+    deploy_status_command = deploy.add_subparsers(dest="action", required=True).add_parser("status")
+    deploy_status_command.add_argument("--commit")
+    deploy_status_command.add_argument("--watch", action="store_true")
+    telegram = commands.add_parser("telegram", help="preview and request Telegram delivery")
+    telegram_actions = telegram.add_subparsers(dest="action", required=True)
+    for action in ("preview", "publish"):
+        entry = telegram_actions.add_parser(action)
+        entry.add_argument("source")
+        entry.add_argument("--action", dest="delivery_action", default="upsert",
+                           choices=("upsert", "publish", "edit", "replace"))
+        if action == "publish":
+            entry.add_argument("--preview-id", required=True)
     add_project_commands(commands)
+    add_git_commands(commands)
+    add_article_commands(commands)
     return cli
 
 
@@ -140,6 +159,25 @@ def validate_index(root: Path | None, selector: str | None) -> dict:
     return {**report, "source": "index", "tree": tree}
 
 
+def telegram_command(workspace: Workspace, args) -> dict:
+    script = workspace.root / "scripts/blog_mcp.py"
+    ordinary_path(script, workspace.root)
+    source = args.source if args.source.startswith("article:") else str(Path(args.source).expanduser().resolve())
+    flags = [f"telegram-{args.action}", source]
+    if args.action == "publish":
+        flags.append(args.preview_id)
+    flags.extend(("--action", args.delivery_action))
+    result = subprocess.run(
+        [sys.executable, str(script), *flags], cwd=workspace.root,
+        capture_output=True, encoding="utf-8", errors="replace", timeout=140,
+    )
+    if result.returncode:
+        message = result.stderr.strip()
+        stale = "PREVIEW_STALE:" in message
+        raise OperationError("PREVIEW_STALE" if stale else "TELEGRAM_REQUEST_FAILED", message, exit_code=5 if stale else 2)
+    return json.loads(result.stdout)
+
+
 def say(command: str | None, *, data=None, warnings=(), errors=(), json_mode: bool, short: bool = False) -> None:
     if json_mode:
         print(json.dumps({
@@ -188,7 +226,16 @@ def say(command: str | None, *, data=None, warnings=(), errors=(), json_mode: bo
         elif command == "project list":
             for project in data["projects"]:
                 print(f"{project['slug']}\t{project['state']}\t{project['title']}")
-        elif command and command.startswith(("project ", "asset ")):
+        elif command == "log":
+            for item in data["commits"]:
+                print(f"{item['abbreviated']} {item['subject']}")
+        elif command in ("diff", "restore"):
+            print(data["diff"], end="")
+            for name in data.get("untracked", ()):
+                print(f"?? {name}")
+        elif command in GIT_COMMANDS:
+            print(data.get("output") or json.dumps(data, ensure_ascii=False, indent=2))
+        elif command and command.startswith(("article ", "project ", "asset ", "deploy ", "telegram ")):
             print(json.dumps(data, ensure_ascii=False, indent=2))
     for item in (*warnings, *errors):
         location = f" ({item['path']})" if item.get("path") else ""
@@ -219,9 +266,22 @@ def main(argv: list[str] | None = None) -> int:
                 data = validate(workspace, args.entity)
             elif command == "build":
                 data = build(workspace)
+            elif command in GIT_COMMANDS:
+                data, warnings = run_git_command(workspace, args)
             elif command == "migrate":
                 command = f"migrate {args.action}"
                 data = migrate(workspace, getattr(args, "plan", None), dry_run=getattr(args, "dry_run", False))
+            elif command == "deploy":
+                command = f"deploy {args.action}"
+                data = deploy_status(workspace, args.commit, watch=args.watch)
+            elif command == "telegram":
+                command = f"telegram {args.action}"
+                data = telegram_command(workspace, args)
+            elif command == "article":
+                command = f"article {args.action}"
+                if args.action == "edit" and json_mode and args.input_file is None:
+                    raise OperationError("USAGE", "Use --from FILE to edit in JSON mode.")
+                data = run_article(workspace, args)
             elif command in ("project", "asset"):
                 command = f"{command} {args.action}"
                 if command.startswith("project "):

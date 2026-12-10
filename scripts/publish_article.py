@@ -28,6 +28,7 @@ from article_bundle import (
     validate_bundle_tree,
 )
 from render_article import RenderError, render_bundle
+from lotargo.workspace import OperationError, read_workspace
 from telegram_preview import (
     TelegramPreviewError,
     validate_bundle_telegram_editions,
@@ -54,13 +55,15 @@ def validate_telegram_editions(bundle_root: Path, *, verbose: bool = True) -> No
         )
 
 
-def prepare_bundle(bundle_root: Path, force: bool = False, *, verbose: bool = True) -> Path:
+def prepare_bundle(
+    bundle_root: Path, force: bool = False, *, verbose: bool = True, template_path: Path | None = None,
+) -> Path:
     raw = read_bundle_manifest(bundle_root)
     html_rel = safe_relative_path(raw.get("html", "article.html"), "html")
     html_path = ensure_inside(bundle_root, bundle_root / html_rel)
     should_render = force or "render" in raw or not html_path.is_file()
     if should_render:
-        html_path = render_bundle(bundle_root)
+        html_path = render_bundle(bundle_root, template_path)
     validate_telegram_editions(bundle_root, verbose=verbose)
     return html_path
 
@@ -80,7 +83,19 @@ def validate_command(args: argparse.Namespace) -> None:
         print(f"Valid article bundle: {manifest.slug}")
 
 
+def install_managed(bundle: Path, root: Path, *, expected_slug: str | None = None, force: bool = False) -> dict | None:
+    if not (root / ".github/workflows/deliver-telegram.yml").is_file():
+        return None
+    from article_source import import_bundle
+
+    return import_bundle(read_workspace(root), bundle, update=True, published=True,
+                         expected_slug=expected_slug, force=force)
+
+
 def install_command(args: argparse.Namespace) -> None:
+    if result := install_managed(args.bundle, args.root, force=args.render):
+        print(f"Installed article bundle: {result['slug']}")
+        return
     with open_bundle(args.bundle) as root:
         prepare_bundle(root, force=args.render)
         manifest = load_manifest(root)
@@ -120,17 +135,19 @@ def import_staged_command(args: argparse.Namespace) -> None:
         bundle = discover_staged_bundle(directory)
         if bundle is None:
             continue
-        with open_bundle(bundle) as root:
-            prepare_bundle(root)
-            manifest = load_manifest(root)
-            if manifest.slug != directory.name:
-                fail(
-                    f"Staging directory {directory.name} does not match bundle slug {manifest.slug}"
-                )
-            install_bundle(manifest, args.root)
-            imported += 1
+        if result := install_managed(bundle, args.root, expected_slug=directory.name):
+            slug = result["slug"]
+        else:
+            with open_bundle(bundle) as root:
+                prepare_bundle(root)
+                manifest = load_manifest(root)
+                if manifest.slug != directory.name:
+                    fail(f"Staging directory {directory.name} does not match bundle slug {manifest.slug}")
+                install_bundle(manifest, args.root)
+                slug = manifest.slug
+        imported += 1
         shutil.rmtree(directory)
-        print(f"Imported staged article: {manifest.slug}")
+        print(f"Imported staged article: {slug}")
 
     if imported == 0 and not args.allow_empty:
         fail(f"No ready article bundles found in {staging_root}")
@@ -214,6 +231,9 @@ def main() -> int:
         print(exc.github_annotation(), file=sys.stderr)
         print(f"publish-article: {exc}", file=sys.stderr)
         return 2
+    except OperationError as exc:
+        print(f"publish-article: {exc.diagnostic['message']}", file=sys.stderr)
+        return exc.exit_code
     except (PublishError, BundleError, RenderError) as exc:
         print(f"publish-article: {exc}", file=sys.stderr)
         return 2

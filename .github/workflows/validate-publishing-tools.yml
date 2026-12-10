@@ -7,6 +7,12 @@ on:
       - 'scripts/*article*.py'
       - 'scripts/*telegram*.py'
       - 'scripts/blog_mcp.py'
+      - 'scripts/article_source.py'
+      - 'scripts/site_release.py'
+      - 'scripts/delivery_inputs.py'
+      - 'tools/firebase/scripts/**'
+      - 'tools/firebase/test/pages-build.test.mjs'
+      - 'tools/firebase/package*.json'
       - 'scripts/import_asset_bundle.py'
       - 'src/lotargo/**'
       - 'pyproject.toml'
@@ -28,6 +34,12 @@ on:
       - 'scripts/*article*.py'
       - 'scripts/*telegram*.py'
       - 'scripts/blog_mcp.py'
+      - 'scripts/article_source.py'
+      - 'scripts/site_release.py'
+      - 'scripts/delivery_inputs.py'
+      - 'tools/firebase/scripts/**'
+      - 'tools/firebase/test/pages-build.test.mjs'
+      - 'tools/firebase/package*.json'
       - 'scripts/import_asset_bundle.py'
       - 'src/lotargo/**'
       - 'pyproject.toml'
@@ -72,6 +84,17 @@ jobs:
           python -m unittest discover -s scripts -v
           lotargo validate
           lotargo build
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+
+      - name: Verify the Pages artifact with a local snapshot
+        env:
+          LOTARGO_PAGES_SOURCE: .pages-source
+        run: |
+          npm ci --omit=dev --ignore-scripts --prefix tools/firebase
+          node --test tools/firebase/test/pages-build.test.mjs
 
       - name: Render and validate example bundle
         run: |

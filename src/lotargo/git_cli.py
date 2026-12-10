@@ -384,9 +384,11 @@ def push(workspace: Workspace, args) -> dict:
 
 def run_git_command(workspace: Workspace, args) -> tuple[dict, list[dict]]:
     root = workspace.root
+    command = args.command
+    if command == "add" and not args.entities:
+        raise OperationError("USAGE", "Select an entity or the current directory.")
     if git_root(root) != root:
         raise OperationError("GIT_ROOT_MISMATCH", "The site profile must be at the Git worktree root.")
-    command = args.command
     selected = getattr(args, "entity", None)
     entity = Entity(selected) if selected else None
     if command == "add":

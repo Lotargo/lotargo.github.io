@@ -11,11 +11,13 @@ import tempfile
 from pathlib import Path
 
 from article_bundle import (
-    BundleError, BundleManifest, archive_directory, bundle_preview_image, load_manifest, open_bundle, validate_bundle_tree,
+    BundleError, archive_directory, bundle_preview_image, load_manifest, open_bundle, validate_bundle_tree,
 )
 from publish_article import PublishError, prepare_bundle
 from render_article import RenderError
-from telegram_preview import TelegramPreviewError, validate_bundle_telegram_editions
+from telegram_preview import TelegramPreviewError
+
+from lotargo.bundles import copy_declared_files
 
 from lotargo.article_cli import article_slug, articles, install_article, next_order
 from lotargo.articles import ARTICLES, read_json
@@ -23,22 +25,6 @@ from lotargo.files import ordinary_path, state_directory
 from lotargo.project_writes import project_snapshot, replace_file
 from lotargo.projects import json_bytes
 from lotargo.workspace import OperationError, Workspace, read_workspace
-
-
-def copy_bundle(manifest: BundleManifest, target: Path, *, include_html: bool) -> None:
-    bundle = manifest.root
-    files = {bundle / "article.json", *manifest.source_paths.values()}
-    if include_html:
-        files.add(manifest.html_path)
-    if manifest.assets_path:
-        files.update(path for path in manifest.assets_path.rglob("*") if path.is_file())
-    if (bundle / "distribution.json").is_file():
-        files.add(bundle / "distribution.json")
-        files.update(item.source_path for item in validate_bundle_telegram_editions(bundle))
-    for file in sorted(files):
-        path = target / file.relative_to(bundle)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(file, path)
 
 
 def import_bundle(
@@ -70,7 +56,7 @@ def import_bundle(
         if installed_html:
             entry["html_mode"] = "installed"
         target = work / "article"
-        copy_bundle(manifest, target, include_html=installed_html)
+        copy_declared_files(manifest, target, include_html=installed_html)
         (target / "entry.json").write_bytes(json_bytes(entry))
         return {"entry": entry, **install_article(
             workspace, manifest.slug, target, update=update, dry_run=dry_run,
@@ -93,7 +79,7 @@ def pack_bundle(workspace: Workspace, slug: str, output: Path) -> dict:
         prepare_bundle(target, verbose=False, template_path=root / "templates/article.html")
         package = load_manifest(target)
         staging = target.with_name("bundle")
-        copy_bundle(package, staging, include_html=True)
+        copy_declared_files(package, staging, include_html=True)
         transport = archive_directory(staging, "zip")
     replace_file(output, transport)
     return {"slug": slug, "output": str(output), "size_bytes": len(transport)}

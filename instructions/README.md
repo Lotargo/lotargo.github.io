@@ -1,5 +1,12 @@
 # Publishing Instructions
 
+For a site created with `lotargo init`, use the site's own worktree. Create and
+validate content with the `article`, `project`, and `site` commands. Run
+`lotargo --root PATH preview` to check the current theme and
+`lotargo --root PATH mcp serve` to expose the same operations through MCP.
+[Directory themes](../docs/DIRECTORY_THEMES.md)
+
+
 This directory contains task-specific instructions for people and AI assistants working with the portfolio and blog.
 
 They are deliberately organized as small skills instead of one large repository-wide instruction file. There is no `AGENTS.md` in this project.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lotargo-engine"
-description = "Local CLI for the Lotargo static portfolio"
+description = "Git-backed engine for bilingual static sites"
 requires-python = ">=3.12"
 dynamic = ["version", "dependencies"]
 
@@ -20,3 +20,6 @@ dependencies = {file = ["requirements-publishing.txt"]}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+lotargo = ["scaffold/schemas/*.json", "scaffold/themes/*/templates/*.html", "scaffold/themes/*/assets/*/*"]

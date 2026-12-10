@@ -1,0 +1,45 @@
+
+<!doctype html>
+<html lang="$lang" data-language="$lang" data-color="$color_scheme" data-dock="$dock" data-site="$site_id"
+      data-title-ru="$title_ru" data-title-en="$title_en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="$meta_description">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="$canonical">
+  <title>$meta_title</title>
+  <script src="${base_path}assets/js/field.js"></script>
+  <link rel="stylesheet" href="${base_path}assets/css/field.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#content">
+    <span lang="ru" data-lang-content="ru">К содержанию</span>
+    <span lang="en" data-lang-content="en">Skip to content</span>
+  </a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="$base_path"><span class="brand-mark" aria-hidden="true"></span>$brand</a>
+      <nav class="site-navigation" aria-label="Site navigation" data-i18n-label="navigation">$navigation</nav>
+      <div class="preferences">
+        <div class="languages" role="group" aria-label="Language" data-i18n-label="language">
+          <button type="button" lang="ru" aria-label="Русский" data-language-choice="ru">RU</button>
+          <button type="button" lang="en" aria-label="English" data-language-choice="en">EN</button>
+        </div>
+        <button type="button" class="mode-button" aria-label="Change theme" data-i18n-label="theme" data-color-toggle>
+          <span class="mode-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="frame">$content</main>
+  <footer class="frame site-footer">
+    <a class="brand" href="$base_path">$brand</a>
+    <a href="#top">
+      <span lang="ru" data-lang-content="ru">К началу страницы</span>
+      <span lang="en" data-lang-content="en">Back to top</span>
+      <span aria-hidden="true"> ↑</span>
+    </a>
+  </footer>
+</body>
+</html>

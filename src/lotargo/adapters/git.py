@@ -20,7 +20,8 @@ def git_environment() -> dict[str, str]:
 def run_git(root: Path, *args: str) -> subprocess.CompletedProcess:
     try:
         return subprocess.run(
-            ["git", *args], cwd=root, env=git_environment(), capture_output=True, timeout=30,
+            ["git", *args], cwd=root, env=git_environment(), stdin=subprocess.DEVNULL,
+            capture_output=True, timeout=30,
         )
     except (OSError, subprocess.SubprocessError) as exc:
         raise OperationError("GIT_UNAVAILABLE", "Cannot run local Git.", exit_code=4) from exc

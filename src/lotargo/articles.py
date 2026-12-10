@@ -171,7 +171,7 @@ def check_notifications(workspace: Workspace, posts: list[dict]) -> list[dict]:
 
 def plan_blog(
     workspace: Workspace, inputs: set[str], project_slugs: set[str], *,
-    include_drafts: bool = False, revealed: str | None = None,
+    include_drafts: bool = False, revealed: str | None = None, article_template: str | None = None,
 ) -> BlogPlan:
     plan = BlogPlan()
     groups = defaultdict(set)
@@ -188,7 +188,7 @@ def plan_blog(
             groups[(slug, f"{folder}/{kind}/{slug}")].add(relative_path("/".join(parts), name))
     known = set()
     ranked = []
-    template = None
+    template = article_template
     for (slug, prefix), files in groups.items():
         if slug in known:
             raise invalid(prefix, f"Duplicate article slug {slug!r}.")

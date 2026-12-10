@@ -21,6 +21,7 @@ from .git_cli import COMMANDS as GIT_COMMANDS, add_git_commands, run_git_command
 from .release import deploy_status
 from .files import ordinary_path
 from .project_cli import add_project_commands, run_asset, run_project
+from .site_cli import add_site_commands, init_site, run_config, run_site
 from .workspace import OperationError, Workspace, read_workspace, workspace_root
 
 
@@ -30,7 +31,7 @@ class Parser(argparse.ArgumentParser):
 
 
 def parser() -> Parser:
-    cli = Parser(prog="lotargo", description="Work with the checked-out Lotargo site.")
+    cli = Parser(prog="lotargo", description="Build and manage a bilingual static site.")
     cli.add_argument("--root", type=Path, help="directory containing lotargo.toml")
     cli.add_argument("--json", action="store_true", help="write a JSON result")
     commands = cli.add_subparsers(dest="command", required=True)
@@ -69,6 +70,9 @@ def parser() -> Parser:
     add_project_commands(commands)
     add_git_commands(commands)
     add_article_commands(commands)
+    add_site_commands(commands)
+    mcp = commands.add_parser("mcp", help="serve the site tools over MCP")
+    mcp.add_subparsers(dest="action", required=True).add_parser("serve")
     return cli
 
 
@@ -106,7 +110,7 @@ def doctor(workspace: Workspace) -> tuple[dict, list[dict]]:
         "root": str(workspace.root), "engine_version": __version__,
         "python": ".".join(map(str, sys.version_info[:3])), "schema_version": workspace.schema_version,
         "site": workspace.site_id, "base_url": workspace.base_url, "theme": workspace.theme,
-        "languages": workspace.languages, "ui": {"dock": workspace.dock, "color_scheme": workspace.color_scheme},
+        "languages": workspace.languages, "default_language": workspace.default_language, "ui": {"dock": workspace.dock, "color_scheme": workspace.color_scheme},
         "git_root": str(worktree) if worktree else None, "remote": workspace.remote,
         "publish_branch": workspace.publish_branch, "repository": workspace.repository,
         "remote_repository": configured,
@@ -116,7 +120,7 @@ def doctor(workspace: Workspace) -> tuple[dict, list[dict]]:
             "telegram_channel": workspace.telegram_channel if workspace.telegram_enabled else None,
         },
         "tools": tools,
-        "offline_commands": ["doctor", "status", "validate", "build", "preview", "migrate"],
+        "offline_commands": ["init", "doctor", "status", "validate", "build", "preview", "migrate", "site", "config"],
     }, warnings
 
 
@@ -191,6 +195,8 @@ def say(command: str | None, *, data=None, warnings=(), errors=(), json_mode: bo
     if not errors:
         if command == "version":
             print(data["engine_version"])
+        elif command == "init":
+            print(f"Initialized {data['id']} at {data['root']}.")
         elif command == "doctor":
             print(f"{data['site']} at {data['root']}")
             print(f"Lotargo {data['engine_version']} on Python {data['python']}")
@@ -238,7 +244,7 @@ def say(command: str | None, *, data=None, warnings=(), errors=(), json_mode: bo
                 print(f"?? {name}")
         elif command in GIT_COMMANDS:
             print(data.get("output") or json.dumps(data, ensure_ascii=False, indent=2))
-        elif command and command.startswith(("article ", "project ", "asset ", "deploy ", "telegram ")):
+        elif command and command.startswith(("article ", "project ", "asset ", "deploy ", "telegram ", "site ", "config ")):
             print(json.dumps(data, ensure_ascii=False, indent=2))
     for item in (*warnings, *errors):
         location = f" ({item['path']})" if item.get("path") else ""
@@ -255,6 +261,8 @@ def main(argv: list[str] | None = None) -> int:
         warnings = []
         if command == "version":
             data = {"engine_version": __version__}
+        elif command == "init":
+            data = init_site(args)
         elif command == "validate" and args.staged:
             data = validate_index(args.root, args.entity)
         else:
@@ -274,6 +282,18 @@ def main(argv: list[str] | None = None) -> int:
             elif command == "migrate":
                 command = f"migrate {args.action}"
                 data = migrate(workspace, getattr(args, "plan", None), dry_run=getattr(args, "dry_run", False))
+            elif command == "mcp":
+                from .site_mcp import serve
+                serve(workspace)
+                return 0
+            elif command == "site":
+                command = f"site {args.action}"
+                if args.action == "edit" and json_mode and args.input_file is None:
+                    raise OperationError("USAGE", "Use --from FILE to edit in JSON mode.")
+                data = run_site(workspace, args)
+            elif command == "config":
+                command = f"config {args.action}"
+                data = run_config(workspace, args)
             elif command == "deploy":
                 command = f"deploy {args.action}"
                 data = deploy_status(workspace, args.commit, watch=args.watch)

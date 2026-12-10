@@ -71,6 +71,22 @@ its own temporary tree on loopback with live Firebase disabled. Stop the
 preview with Ctrl+C. GitHub Pages snapshot preparation uses the existing
 deployment workflow.
 
+### A separate site
+
+Install the engine once, then initialize the site's own directory and local Git
+repository.
+
+```bash
+lotargo init ../my-journal --theme field --site-id my-journal --base-url https://my-journal.example/notes
+lotargo --root ../my-journal preview
+```
+
+The new site owns its profile, categories, navigation, content and theme files.
+The preview binds to loopback and uses the path from the site's base URL.
+Edit home or navigation data with `lotargo site edit`, or edit files directly.
+For a separate MCP connection, run `lotargo --root ../my-journal mcp serve`.
+See [Directory themes](docs/DIRECTORY_THEMES.md).
+
 ### Project cards
 
 Projects are edited in `content/projects/<slug>/project.json`. The local build

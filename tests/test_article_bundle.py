@@ -163,7 +163,7 @@ class ArticleBundleTests(unittest.TestCase):
                 with zipfile.ZipFile(data, "w") as archive:
                     for name in names:
                         archive.writestr(name, b"cover")
-                with patch("scripts.article_bundle.MAX_FILE_SIZE", limit):
+                with patch("lotargo.bundles.MAX_FILE_SIZE", limit):
                     with self.assertRaisesRegex(BundleError, error):
                         extract_archive_bytes(data.getvalue(), Path(temporary))
                 self.assertEqual(list(Path(temporary).iterdir()), [])
@@ -175,7 +175,7 @@ class ArticleBundleTests(unittest.TestCase):
                 member = tarfile.TarInfo("assets/cover.webp")
                 member.size = 5
                 archive.addfile(member, io.BytesIO(b"cover"))
-            with patch("scripts.article_bundle.MAX_TOTAL_SIZE", 4):
+            with patch("lotargo.bundles.MAX_TOTAL_SIZE", 4):
                 with self.assertRaisesRegex(BundleError, "500 MiB"):
                     extract_archive_bytes(data.getvalue(), Path(temporary))
             self.assertEqual(list(Path(temporary).iterdir()), [])

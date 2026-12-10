@@ -241,9 +241,10 @@ test('scheduled releases require matching public content as well as counter valu
 test('disabled Firebase builds the Pages tree without accessing Firestore', async () => {
   const { root, dispose } = await fixture();
   try {
-    await writeFile(path.join(root, 'assets/js/firebase-config.js'), 'window.LOTARGO_FIREBASE = {enabled: false};');
+    await rm(path.join(root, 'assets/js/firebase-config.js'));
     const result = await buildPages({
       root, siteUrl: 'https://other.example/site/',
+      release: { engagement: false, branch: 'main', content_sha256: 'a'.repeat(64) },
       fetchImpl: async (url) => assert.fail('Unexpected request to ' + url),
     });
     assert.equal(result.deploy, true);

@@ -34,6 +34,7 @@ class Workspace:
     base_url: str
     theme: str
     languages: tuple[str, ...]
+    default_language: str
     dock: str
     color_scheme: str
     remote: str
@@ -110,11 +111,14 @@ def read_workspace(root: Path) -> Workspace:
     if not valid_url:
         raise invalid("site.base_url")
     theme = read("site.theme", str, "lotargo")
-    if theme != "lotargo":
+    if re.fullmatch(SLUG_PATTERN, theme) is None:
         raise invalid("site.theme")
     languages = read("site.languages", list, ["ru", "en"])
     if tuple(languages) not in (("ru", "en"), ("en", "ru")):
         raise invalid("site.languages")
+    default_language = read("site.default_language", str, languages[0])
+    if default_language not in languages:
+        raise invalid("site.default_language")
     dock = read("ui.dock", str, "top")
     if dock not in ("top", "right", "bottom", "left"):
         raise invalid("ui.dock")
@@ -140,7 +144,7 @@ def read_workspace(root: Path) -> Workspace:
         if (telegram_enabled or value is not None) and re.fullmatch(pattern, value or "") is None:
             raise invalid(field)
     return Workspace(
-        root, version, site_id, base_url.rstrip("/"), theme, tuple(languages), dock,
+        root, version, site_id, base_url.rstrip("/"), theme, tuple(languages), default_language, dock,
         color_scheme, remote, publish_branch, repository, engagement, telegram_enabled,
         telegram_channel, telegram_bot,
     )

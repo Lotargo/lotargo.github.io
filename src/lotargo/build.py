@@ -25,6 +25,7 @@ from .projects import (
     ASSET_DIRECTORY, CATEGORIES_FILE, PROJECT_ASSET, PROJECT_DIRECTORY, PROJECT_REGISTRY,
     PROJECT_SCHEMA, project_input, read_projects, render_registry, slug_from_title,
 )
+from .theme import HOME, NAVIGATION, Theme, theme_input, theme_root
 from .workspace import OperationError, PROFILE_NAME, SLUG_PATTERN, Workspace, read_workspace
 
 
@@ -32,7 +33,7 @@ ROOT_PAGES = {
     "index.html", "blog/index.html", "404.html", "CNAME", "robots.txt", "sitemap.xml", ".nojekyll",
 }
 INPUT_DIRECTORIES = (*BLOG_DIRECTORIES, "assets", "blog/assets", "blog/content", "blog/posts", PROJECT_DIRECTORY)
-SITE_CONFIGURATION = {*BLOG_CONFIG, PROFILE_NAME, ARTICLE_SCHEMA, PROJECT_SCHEMA, CATEGORIES_FILE}
+SITE_CONFIGURATION = {*BLOG_CONFIG, PROFILE_NAME, ARTICLE_SCHEMA, PROJECT_SCHEMA, CATEGORIES_FILE, HOME, NAVIGATION}
 ARCHIVED_PAGE = re.compile(rf"blog/posts/({SLUG_PATTERN})\.html")
 INSTALLED_SOURCE = re.compile(rf"blog/content/({SLUG_PATTERN})\.([a-z]{{2}}(?:-[A-Z]{{2}})?|article)\.(md|json)")
 FIREBASE_CONFIG = "assets/js/firebase-config.js"
@@ -53,7 +54,7 @@ def source_input(name: str) -> bool:
         return True
     if any(part.startswith(".") or part == "node_modules" for part in parts):
         return False
-    if ARCHIVED_PAGE.fullmatch(name) or INSTALLED_SOURCE.fullmatch(name) or project_input(name) or blog_input(name):
+    if ARCHIVED_PAGE.fullmatch(name) or INSTALLED_SOURCE.fullmatch(name) or project_input(name) or blog_input(name) or theme_input(name):
         return True
     return name.startswith(("assets/", "blog/assets/")) and PurePosixPath(name).suffix.lower() in PUBLIC_ASSET_TYPES
 
@@ -67,7 +68,10 @@ def source_files(root: Path) -> set[str]:
             if path.is_file():
                 result.add(name)
     uses_content = NOTIFICATIONS in result or (root / ARTICLES).is_dir() or (root / LEGACY).is_dir()
-    for name in INPUT_DIRECTORIES:
+    workspace = read_workspace(root)
+    theme = theme_root(workspace)
+    directories = (*INPUT_DIRECTORIES, theme) if theme is not None else INPUT_DIRECTORIES
+    for name in directories:
         if uses_content and name.startswith("blog/"):
             continue
         start = root / name
@@ -107,6 +111,10 @@ def inspect_site(
     *, include_drafts: bool = False, check_hidden: bool = False,
 ) -> SitePlan:
     uses_content = managed_blog(inputs)
+    base = theme_root(workspace)
+    if base is not None and not uses_content:
+        raise OperationError("INVALID_CONTENT", "A directory theme needs a managed blog and site notifications.", path=NOTIFICATIONS)
+    theme = Theme(workspace, base) if base is not None else None
     managed = read_projects(workspace, require_assets=not uses_content)
     visible = managed.visible(include_drafts) if managed is not None else None
     if managed is not None and selector and selector.startswith("project:"):
@@ -119,6 +127,13 @@ def inspect_site(
     copies = {name: name for name in inputs if name in ROOT_PAGES or name.startswith("assets/")}
     generated = {}
     available_assets = {}
+    if theme:
+        if cards is None:
+            raise OperationError("PROJECT_CATALOG_REQUIRED", "A directory theme needs a category catalog.", path=CATEGORIES_FILE)
+        for output, source in theme.public_assets(inputs).items():
+            if output in copies:
+                raise OperationError("PATH_CONFLICT", "The site and theme declare the same public asset.", path=output)
+            copies[output] = source
     if uses_content:
         revealed = selector.partition(":")[2] if check_hidden and selector and selector.startswith("article:") else None
         if cards is None:
@@ -129,6 +144,7 @@ def inspect_site(
             cards_for_links = set(cards)
         blog = plan_blog(
             workspace, inputs, cards_for_links, include_drafts=include_drafts, revealed=revealed,
+            article_template=theme.templates["article.html"] if theme else None,
         )
         catalog = read_catalog(workspace.root, cards, (blog.posts, blog.notifications))
         copies.pop(POSTS, None)
@@ -157,13 +173,21 @@ def inspect_site(
                 if output in copies:
                     raise OperationError("PATH_CONFLICT", "Two inputs target the same public path.", path=output)
                 copies[output] = name
+    if theme:
+        pages = theme.pages(catalog, cards, managed.categories, generated)
+        for name in pages:
+            copies.pop(name, None)
+        generated.update(pages)
     public = set(copies) | generated.keys()
     report = validate_site(
         workspace, catalog, public, selector, copies=copies, generated=generated, managed_blog=uses_content,
         available_assets=available_assets,
     )
     check_path_spellings(public)
-    return SitePlan(copies, generated, catalog.page_for(selector), report)
+    page = catalog.page_for(selector)
+    if theme and selector and selector.startswith("project:"):
+        page = "#project-" + selector.split(":", 1)[1]
+    return SitePlan(copies, generated, page, report)
 
 
 def validate(workspace: Workspace, selector: str | None = None) -> dict:

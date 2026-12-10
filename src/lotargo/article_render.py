@@ -272,13 +272,17 @@ def render_document(manifest: dict, sources: dict[str, str], template: str) -> s
         "title_en": html.escape(title_en, quote=True),
         "title_ru": html.escape(title_ru, quote=True),
         "description_en": html.escape(localized(post.get("description"), "en", "description"), quote=True),
+        "description_ru": html.escape(localized(post.get("description"), "ru", "description"), quote=True),
         "type_en": html.escape(localized(post.get("type"), "en", "type"), quote=True),
         "type_ru": html.escape(localized(post.get("type"), "ru", "type"), quote=True),
         "body_en": bodies["en"],
         "body_ru": bodies["ru"],
     }
 
-    return Template(template).substitute(values).rstrip() + "\n"
+    try:
+        return Template(template).substitute(values).rstrip() + "\n"
+    except (KeyError, ValueError) as exc:
+        raise RenderError(f"Invalid article template placeholder. {exc}") from exc
 
 
 def render_bundle(bundle_root: Path, template_path: Path) -> Path:

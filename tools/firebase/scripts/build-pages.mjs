@@ -20,9 +20,10 @@ function readWindowScript(source, filename) {
   return structuredClone(context.window);
 }
 
-export async function readSiteInputs(root) {
-  const config = readWindowScript(await readFile(path.join(root, 'assets/js/firebase-config.js'), 'utf8'),
-    'firebase-config.js').LOTARGO_FIREBASE;
+export async function readSiteInputs(root, { engagement } = {}) {
+  const config = engagement === false ? { enabled: false } :
+    readWindowScript(await readFile(path.join(root, 'assets/js/firebase-config.js'), 'utf8'),
+      'firebase-config.js').LOTARGO_FIREBASE;
   const posts = readWindowScript(await readFile(path.join(root, 'assets/js/blog-posts.js'), 'utf8'),
     'blog-posts.js').BLOG_POSTS;
   if (typeof config?.enabled !== 'boolean'
@@ -144,7 +145,7 @@ export async function buildPages({ root, outputDir = path.join(root, '.pages-bui
     || !/^\.pages-build(?:-|$)/.test(relative.split(path.sep)[0])) throw new Error('unsafe-pages-output');
   try { if ((await lstat(outputDir)).isSymbolicLink()) throw new Error('unsafe-pages-output'); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
-  const { projectId, scopes, config, posts } = await readSiteInputs(root);
+  const { projectId, scopes, config, posts } = await readSiteInputs(root, { engagement: release?.engagement });
   const site = new URL(siteUrl);
   if (site.protocol !== 'https:' || site.username || site.password || site.port
     || (config.enabled && !config.allowedHosts?.includes(site.hostname))) {

@@ -15,6 +15,7 @@ from .files import ordinary_path, relative_path, state_directory, unique_fields
 from .project_cli import STATES, edit_file
 from .project_writes import project_snapshot, replace_file
 from .projects import json_bytes
+from .theme import theme_root
 from .workspace import OperationError, SLUG_PATTERN, Workspace
 
 
@@ -108,6 +109,9 @@ def install_article(
 
 
 def bundle_command(workspace: Workspace, args) -> dict:
+    if theme_root(workspace) is not None:
+        from .site_bundle import run_site_bundle
+        return run_site_bundle(workspace, args)
     script = workspace.root / "scripts/article_source.py"
     ordinary_path(script, workspace.root)
     flags = [args.action]

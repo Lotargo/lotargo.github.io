@@ -315,7 +315,7 @@ def render_bundle(bundle_root: Path, template_path: Path | None = None) -> Path:
     if bundle_root not in output_path.parents:
         fail("Rendered HTML path escapes bundle root")
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(rendered, encoding="utf-8")
+    output_path.write_text(rendered, encoding="utf-8", newline="\n")
     return output_path
 
 

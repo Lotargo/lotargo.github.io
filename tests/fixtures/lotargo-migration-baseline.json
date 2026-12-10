@@ -1,0 +1,1678 @@
+{
+  "format_version": 1,
+  "source_commit": "29c64f0b48e633b84ba89bf0707c28bc2ee5d816",
+  "home_path": "/",
+  "blog_path": "/blog/",
+  "projects": [
+    {
+      "title": "Agentic Circuit",
+      "category": "AGENTIC",
+      "status": {
+        "en": "Active open-source agent runtime",
+        "ru": "Активный open-source агентный runtime"
+      },
+      "summary": {
+        "en": "An agent runtime with fast and parallel reasoning paths.",
+        "ru": "Агентный runtime с двумя режимами рассуждения."
+      },
+      "description": {
+        "en": [
+          "Agentic Circuit accepts requests through an OpenAI-compatible API. A straightforward request can go directly to synthesis. For a more involved query, the router starts several analyses in parallel and combines their conclusions into one answer from a shared personality.",
+          "Both paths use structured long-term memory scoped by user, workspace, project, and conversation. Retrieval combines text and vector search, with rules for which facts to keep and when to supersede them. The gateway supports provider fallback and can serve as the backend for OpenWebUI."
+        ],
+        "ru": [
+          "Agentic Circuit принимает запросы через OpenAI-совместимый API. Простой запрос может сразу перейти к синтезу ответа. Для более сложного маршрутизатор запускает параллельный разбор с нескольких перспектив, а их выводы объединяются в один ответ от общего ядра личности.",
+          "Оба маршрута используют долговременную память с изоляцией по пользователю, рабочему пространству, проекту и разговору. Поиск совмещает текстовое и векторное совпадение, а правила хранения определяют, какие факты сохранять и когда их пересматривать. Шлюз поддерживает резервных провайдеров и подключение OpenWebUI."
+        ]
+      },
+      "proof": {
+        "en": "Public repository, architecture diagrams, OpenAPI reference, tests, and live benchmark workflows",
+        "ru": "Публичный репозиторий, архитектурные схемы, OpenAPI-документация, тесты и live benchmark workflows"
+      },
+      "stack": "TypeScript, Python, LangGraph, FastAPI, Qdrant, TEI, OpenWebUI, Docker",
+      "image": "./assets/img/agentic_circuit.png",
+      "landingUrl": "https://github.com/Lotargo/Agentic-Circuit",
+      "repoUrl": "https://github.com/Lotargo/Agentic-Circuit"
+    },
+    {
+      "title": "Sonata AI",
+      "category": "AI",
+      "status": {
+        "en": "Research platform / public technical dossier",
+        "ru": "Исследовательская платформа / публичное техническое досье"
+      },
+      "summary": {
+        "en": "Research on a custom ML runtime in Pascal, assembly, and CUDA.",
+        "ru": "Собственный ML-рантайм на Pascal и CUDA."
+      },
+      "description": {
+        "en": [
+          "Sonata is a research platform for tensor computation, automatic differentiation, and neural network training. Its runtime is written in Free Pascal, with selected CPU operations accelerated in x86-64 assembly and a CUDA C++ backend for GPU computation. The project implements the data layout, gradient graph, and hardware dispatch within the runtime.",
+          "The public dossier documents individual subsystems, architectural decisions, and experimental results. It includes the hardware and conditions used for benchmarks, along with known limitations. The runtime source lives in a private repository."
+        ],
+        "ru": [
+          "Sonata исследует низкоуровневую реализацию тензорных вычислений, автоматического дифференцирования и обучения нейросетей. Рантайм написан на Free Pascal, часть операций для CPU ускорена ассемблером x86-64, а вычисления на GPU выполняет бэкенд на CUDA C++. Движок сам управляет размещением данных, графом градиентов и запуском операций.",
+          "Публичное техническое досье описывает отдельные подсистемы, принятые архитектурные решения и результаты экспериментов. Для бенчмарков указаны оборудование, условия измерений и известные ограничения. Исходный код движка хранится в закрытом репозитории."
+        ]
+      },
+      "proof": {
+        "en": "Technical dossier, notes, test results, and benchmarks",
+        "ru": "Техническое досье, заметки, результаты тестов и бенчмарков"
+      },
+      "stack": {
+        "en": "Free Pascal, x86-64 Assembly, CUDA C++, custom runtime",
+        "ru": "Free Pascal, ассемблер x86-64, CUDA C++, собственный runtime"
+      },
+      "image": "./assets/img/sonata.png",
+      "landingUrl": "https://lotargo.github.io/public_sonata_ai_landing/",
+      "repoUrl": "https://github.com/Lotargo/public_sonata_ai_landing"
+    },
+    {
+      "title": "memory_plugin",
+      "category": "RAG",
+      "status": {
+        "en": "Open source / local tools for AI coding agents",
+        "ru": "Open-source / локальные инструменты для AI coding agents"
+      },
+      "summary": {
+        "en": "Long-term memory for coding agents through MCP.",
+        "ru": "Долговременная память для coding agents через MCP."
+      },
+      "description": {
+        "en": [
+          "The plugin carries project conventions, decisions, and investigation notes across sessions in MCP-compatible coding clients. Short facts and working instructions live in a Notebook. Project context follows the Git repository across checkouts, with separate scopes for unrelated projects and global notes.",
+          "A knowledge base uses text and vector search to retrieve details from notes, documents, and code, together with links to the source. A local web panel lets users review records, edit instructions, and manage sources and backups. Storage and embedding inference run locally by default."
+        ],
+        "ru": [
+          "Плагин переносит договорённости по проекту, архитектурные решения и результаты расследований между сессиями в coding-клиентах с поддержкой MCP. Короткие факты и правила работы хранятся в Notebook. Контекст привязан к Git-репозиторию и доступен в его разных рабочих копиях, а глобальные записи и другие проекты изолированы.",
+          "База знаний ищет по заметкам, документам и коду с помощью текстового и векторного поиска и возвращает ссылки на источники. В локальной веб-панели можно просматривать записи, править инструкции, управлять источниками и резервными копиями. Хранение и вычисление эмбеддингов по умолчанию выполняются локально."
+        ]
+      },
+      "proof": {
+        "en": "Live landing, npm package, public repository, documentation, and tests",
+        "ru": "Рабочий лендинг, npm-пакет, публичный репозиторий, документация и тесты"
+      },
+      "stack": "Node.js, MCP, SQLite FTS5, local embeddings, Turso",
+      "image": "./assets/img/memory_plugin.webp",
+      "landingUrl": "https://lotargo.github.io/memory_plugin/",
+      "repoUrl": "https://github.com/Lotargo/memory_plugin"
+    },
+    {
+      "title": "3D Face Reconstruction",
+      "category": "3D",
+      "status": {
+        "en": "R&D prototype / browser 3D demo",
+        "ru": "R&D-прототип / браузерное 3D-демо"
+      },
+      "summary": {
+        "en": "A 3D head asset reconstructed from smartphone photos.",
+        "ru": "Трёхмерная модель головы из нескольких фотографий."
+      },
+      "description": {
+        "en": [
+          "This prototype explores how to produce a 3D head asset from one to three smartphone photographs. The pipeline combines DECA with a standalone FLAME2023 decoder. It covers head geometry, UV textures, and material masks, with diagnostics for the mesh and UV layout.",
+          "A Three.js viewer displays the result in the browser so the geometry and texture can be inspected together. The asset can be exported as GLB, OBJ, or PLY. The research notes record the role of additional views and the limitations observed during reconstruction."
+        ],
+        "ru": [
+          "Прототип исследует, как получить трёхмерный ассет головы по одной, двум или трём фотографиям со смартфона. Пайплайн объединяет реконструкцию через DECA и отдельный декодер FLAME2023. Он охватывает геометрию головы, UV-текстуру и маски материалов, а диагностика помогает проверить сетку и UV-развёртку.",
+          "Результат можно открыть в Three.js-просмотрщике и оценить геометрию вместе с текстурой прямо в браузере. Для дальнейшей работы предусмотрен экспорт в GLB, OBJ и PLY. В исследовательских заметках описаны роль дополнительных ракурсов и ограничения, выявленные при реконструкции."
+        ]
+      },
+      "proof": {
+        "en": "Three.js demo, GLB/OBJ/PLY export, reconstruction pipeline, diagnostics, and research notes",
+        "ru": "Three.js-демо, экспорт GLB/OBJ/PLY, pipeline реконструкции, диагностика и исследовательские заметки"
+      },
+      "stack": "Python, PyTorch, DECA, FLAME2023, Three.js, GLB/OBJ/PLY",
+      "image": "./assets/img/3d_face_reconstruction.png",
+      "landingUrl": "https://lotargo.github.io/3D_Face_Reconstruction/",
+      "repoUrl": "https://github.com/Lotargo/3D_Face_Reconstruction"
+    },
+    {
+      "title": "Nexus API Balancer",
+      "category": "INFRA",
+      "status": {
+        "en": "Infrastructure project",
+        "ru": "Инфраструктурный проект"
+      },
+      "summary": {
+        "en": "One API for several AI providers.",
+        "ru": "Один API для нескольких ИИ-провайдеров."
+      },
+      "description": {
+        "en": [
+          "This Rust gateway collects models from multiple AI providers in one registry and exposes them through an OpenAI-compatible API. A client gets a single model list, and the balancer chooses an eligible route using provider priorities and capabilities such as chat or speech transcription.",
+          "The registry updates as providers change their model lists. Client isolation keeps access scoped, and latency logs help trace where a request went and which provider responded. The gateway groups model discovery, routing, and connection diagnostics in one service."
+        ],
+        "ru": [
+          "Шлюз на Rust собирает модели нескольких ИИ-провайдеров в одном реестре и предоставляет их через OpenAI-совместимый API. Клиент получает общий список моделей, а балансировщик выбирает доступный маршрут с учётом приоритета провайдера и возможностей, например чата или распознавания речи.",
+          "Реестр обновляется по мере изменения списков моделей у провайдеров. Изоляция клиентов ограничивает доступ, а журналы задержек помогают проследить, куда ушёл запрос и кто на него ответил. Обнаружение моделей, маршрутизация и диагностика соединений собраны в одном сервисе."
+        ]
+      },
+      "proof": {
+        "en": "Live landing, repository, and architecture documentation",
+        "ru": "Рабочий лендинг, репозиторий и архитектурная документация"
+      },
+      "stack": "Rust, Tokio, Axum, SQLx, SQLite, JWT, Scalar",
+      "image": "./assets/img/nexus.png",
+      "landingUrl": "https://lotargo.github.io/Nexus_API_Balancer/",
+      "repoUrl": "https://github.com/Lotargo/Nexus_API_Balancer"
+    },
+    {
+      "title": "Academic Pipeline Engine",
+      "category": "AGENTIC",
+      "status": {
+        "en": "Local agentic workspace",
+        "ru": "Локальная агентная среда"
+      },
+      "summary": {
+        "en": "Research and document production in a single workflow.",
+        "ru": "От исследования до готового документа в одном процессе."
+      },
+      "description": {
+        "en": [
+          "This local workspace takes a document from a brief to a finished file. Before writing starts, the pipeline records the artifact type, audience, structure, and template requirements. OCR and web research can supply material for the draft, and the workspace keeps the history of the job.",
+          "The workflow goes through planning, drafting, and review. A writer and reviewer work alongside rule-based quality checks, while the separate export stage renders and checks DOCX or PDF files. Earlier work can be continued or revised with its existing context."
+        ],
+        "ru": [
+          "Локальная рабочая среда ведёт документ от задания до готового файла. Перед написанием пайплайн фиксирует тип работы, аудиторию, структуру и требования шаблона. При подготовке материалов можно подключить OCR и поиск в интернете, а история сохраняет ход работы по этапам.",
+          "После плана и черновика идёт ревью. Пара Writer/Reviewer дополняется проверками по правилам, а отдельный этап экспорта собирает и проверяет DOCX или PDF. Предыдущую работу можно продолжить или переработать с учётом её контекста."
+        ]
+      },
+      "proof": {
+        "en": "Live landing, repository, and workflow documentation",
+        "ru": "Рабочий лендинг, репозиторий и документация процессов"
+      },
+      "stack": "Python, FastAPI, Next.js, React, TypeScript, SQLite, Docker",
+      "image": "./assets/img/academic_pipeline.png",
+      "landingUrl": "https://lotargo.github.io/Academic-Pipeline-Engine/",
+      "repoUrl": "https://github.com/Lotargo/Academic-Pipeline-Engine"
+    },
+    {
+      "title": "Pocket 16-Bit",
+      "category": "3D",
+      "summary": {
+        "en": "A 3D Sega Mega Drive handheld in the browser.",
+        "ru": "Портативная 3D-приставка Sega Mega Drive в браузере."
+      },
+      "description": {
+        "en": [
+          "Pocket 16-Bit runs Genesis Plus GX in WebAssembly and displays the game on an interactive 3D handheld. The console was modeled in Blender and renders in Three.js. You can rotate the body and see the buttons and D-pad move as you play.",
+          "Play with a keyboard or gamepad, remap the controls, and switch to full screen with a CRT effect. The browser keeps your imported ROM files and quick saves in IndexedDB."
+        ],
+        "ru": [
+          "Pocket 16-Bit запускает эмулятор Genesis Plus GX через WebAssembly и выводит игру на экран трёхмерной приставки. Корпус смоделирован в Blender и отрисовывается в Three.js. Приставку можно поворачивать, а кнопки и крестовина двигаются во время игры.",
+          "Играть можно с клавиатуры или геймпада, переназначать кнопки и переключаться в полноэкранный режим с эффектом CRT. Загруженные ROM-файлы и быстрые сохранения остаются в браузере, в IndexedDB."
+        ]
+      },
+      "stack": "Angular 21, TypeScript, Three.js, Blender, Nostalgist, Genesis Plus GX (WebAssembly), IndexedDB",
+      "image": "./assets/img/pocket-16bit.webp",
+      "repoUrl": "https://github.com/Lotargo/pocket-nes",
+      "demoUrl": "https://lotargo.github.io/pocket-nes/"
+    },
+    {
+      "title": "Metall",
+      "category": "3D",
+      "status": {
+        "en": "Engineering project with an interactive demo",
+        "ru": "Инженерный проект с интерактивным демо"
+      },
+      "summary": {
+        "en": "From part drawing to 3D model and machining estimate.",
+        "ru": "От чертежа детали до 3D-модели и сметы обработки."
+      },
+      "description": {
+        "en": [
+          "Metall connects a part drawing with its 3D model and manufacturing documents. The public showcase follows the part from stock selection through the machining plan to an indicative estimate. It shows which inputs determine operation times and costs.",
+          "The browser demo contains saved results for a shaft and a fitting. You can compare the drawings and models, explore the process plans and estimates, and download STEP files and printable documents."
+        ],
+        "ru": [
+          "Metall связывает чертёж детали с 3D-моделью и документами для производства. В публичной витрине можно проследить путь от выбора заготовки до маршрута обработки и предварительной сметы. Для операций показано, на каких данных основаны расчёты времени и стоимости.",
+          "В браузерном демо доступны результаты обработки двух деталей, вала и штуцера. Можно сопоставить чертежи с моделями, изучить маршруты и сметы, скачать файлы STEP и печатные формы."
+        ]
+      },
+      "stack": {
+        "en": "React, TypeScript, Vite, Three.js, Mock Service Worker (browser demo)",
+        "ru": "React, TypeScript, Vite, Three.js, Mock Service Worker (демо)"
+      },
+      "image": "./assets/img/metall.jpg",
+      "repoUrl": "https://github.com/Lotargo/Metall-DEMO",
+      "landingUrl": "https://lotargo.github.io/Metall-showcase/",
+      "demoUrl": "https://lotargo.github.io/Metall-DEMO/"
+    },
+    {
+      "title": "OpenJobDesk",
+      "category": "UI",
+      "status": {
+        "en": "Local application with a public release",
+        "ru": "Локальное приложение с публичным релизом"
+      },
+      "summary": {
+        "en": "A local workspace for job searches and applications.",
+        "ru": "Локальный кабинет для вакансий и откликов."
+      },
+      "description": {
+        "en": [
+          "OpenJobDesk brings résumés, job listings, and applications together in one local workspace. You can use separate profiles for parallel searches, find listings that match your skills and experience, and see where you have already applied. The search history keeps links, dates, and terms so you can check what changed when you search again.",
+          "The web workspace, CLI, and MCP server share one local PostgreSQL database. You can review your data in a browser and continue with the same profile from Codex or Antigravity. Profiles and history are available for export."
+        ],
+        "ru": [
+          "OpenJobDesk собирает резюме, вакансии и отклики в локальном кабинете. Можно вести несколько поисков с отдельными профилями, подбирать вакансии по навыкам и опыту и видеть, куда уже отправлен отклик. В истории поиска остаются ссылки, даты и условия вакансий, чтобы при повторном поиске было видно, что изменилось.",
+          "Веб-кабинет, CLI и MCP-сервер работают с одной локальной базой PostgreSQL. Данные можно просматривать в браузере и продолжать работу с тем же профилем из Codex или Antigravity. Профили и историю можно экспортировать."
+        ]
+      },
+      "stack": "TypeScript, Node.js, PostgreSQL, Docker Compose, MCP",
+      "image": "./assets/img/openjobdesk.png",
+      "repoUrl": "https://github.com/Lotargo/OpenJobDesk",
+      "docsUrl": "https://github.com/Lotargo/OpenJobDesk/blob/main/docs/guide.md"
+    },
+    {
+      "title": "Voice Input",
+      "category": "AI",
+      "status": {
+        "en": "Public release for Windows",
+        "ru": "Публичный релиз для Windows"
+      },
+      "summary": {
+        "en": "Offline Russian dictation for Windows.",
+        "ru": "Офлайн-диктовка на русском для Windows."
+      },
+      "description": {
+        "en": [
+          "Voice Input turns spoken Russian into text on Windows. A keyboard shortcut starts dictation, and recognized phrases appear in the active field of a browser, editor, or chat. If the field is unavailable, phrases stay in a queue. The built-in editor lets you review and correct the text.",
+          "Recognition runs on the CPU. Vosk Small RU is bundled, and GigaAM or Nemotron can be installed from the model catalog. The public release offers a Windows installer and a portable archive."
+        ],
+        "ru": [
+          "Voice Input превращает русскую речь в текст в Windows. Диктовка включается горячей клавишей, а распознанные фразы поступают в активное поле браузера, редактора или чата. Если поле недоступно, текст остаётся в очереди. Во встроенном редакторе можно его просмотреть и исправить.",
+          "Распознавание выполняется на CPU. Vosk Small RU входит в комплект, а GigaAM и Nemotron можно установить из каталога моделей. В публичном релизе доступны установщик для Windows и portable-архив."
+        ]
+      },
+      "stack": "Rust, Tauri 2, Vosk, sherpa-onnx",
+      "image": "./assets/img/voice-input.png",
+      "imageFit": "contain",
+      "repoUrl": "https://github.com/Lotargo/voice-input",
+      "docsUrl": "https://github.com/Lotargo/voice-input/blob/main/docs/manual.md"
+    },
+    {
+      "title": "AdLens",
+      "category": "UI",
+      "status": {
+        "en": "Browser extension with a public release",
+        "ru": "Расширение для браузера с публичным релизом"
+      },
+      "summary": {
+        "en": "Local ad blocking for Chrome.",
+        "ru": "Локальная блокировка рекламы в Chrome."
+      },
+      "description": {
+        "en": [
+          "AdLens blocks ad requests and hides promotional elements on web pages. Its panel shows what the extension hid on the current page.",
+          "The rules run locally in Chrome. You can turn filtering off for a site or add your own rules for elements the built-in filters miss."
+        ],
+        "ru": [
+          "AdLens блокирует рекламные запросы и скрывает рекламные элементы на страницах. В панели можно посмотреть, что именно расширение скрыло на текущей странице.",
+          "Правила работают локально в Chrome. Для отдельного сайта фильтрацию можно отключить. Если встроенные фильтры пропустили элемент, можно добавить собственное правило."
+        ]
+      },
+      "stack": "JavaScript, Chrome Extensions API, Manifest V3",
+      "image": "./assets/img/adlens-banner.png",
+      "imageFit": "contain",
+      "repoUrl": "https://github.com/Lotargo/adlens"
+    },
+    {
+      "title": "Logos v7",
+      "category": "AI",
+      "status": {
+        "en": "Research engine with documented experiments",
+        "ru": "Исследовательский движок с описанием экспериментов"
+      },
+      "summary": {
+        "en": "Evolutionary search for formulas in data.",
+        "ru": "Эволюционный поиск формул по данным."
+      },
+      "description": {
+        "en": [
+          "Logos v7 explores symbolic regression. It represents candidate formulas as syntax trees and evolves them to find expressions that fit the input data.",
+          "The search engine runs in Common Lisp. Prolog describes domain constraints, and native C and CUDA backends score candidates. The version's documentation includes convergence plots and experiment results."
+        ],
+        "ru": [
+          "Logos v7 исследует символьную регрессию. Движок представляет формулы в виде синтаксических деревьев и применяет эволюционный поиск, чтобы подобрать выражения, описывающие исходные данные.",
+          "Поиск работает на Common Lisp, ограничения предметной области задаются на Prolog, а реализации на C и CUDA оценивают формулы. В документации версии собраны графики сходимости и результаты экспериментов."
+        ]
+      },
+      "stack": "Common Lisp (SBCL), SWI-Prolog, C, CUDA",
+      "image": "./assets/img/logos-v7-convergence.png",
+      "imageFit": "contain",
+      "repoUrl": "https://github.com/Lotargo/Logos",
+      "docsUrl": "https://github.com/Lotargo/Logos/tree/main/v7"
+    },
+    {
+      "title": "Suno Beast",
+      "category": "UI",
+      "status": {
+        "en": "Browser extension with a local companion",
+        "ru": "Расширение для браузера с локальным помощником"
+      },
+      "summary": {
+        "en": "Save a Suno track as it plays.",
+        "ru": "Сохранение треков Suno при прослушивании."
+      },
+      "description": {
+        "en": [
+          "Suno Beast records a track as it plays in the browser. The extension sends the recording to a local companion that saves the audio as MP3 or WAV.",
+          "The companion handles conversion through FFmpeg and saves cover art and track metadata when available. The repository documents installation on Windows and macOS."
+        ],
+        "ru": [
+          "Suno Beast записывает трек прямо во время прослушивания в браузере. Расширение передаёт запись локальному помощнику, который сохраняет аудио в MP3 или WAV.",
+          "Помощник конвертирует звук через FFmpeg и сохраняет доступные обложки и метаданные треков. В репозитории есть инструкции по установке для Windows и macOS."
+        ]
+      },
+      "stack": "JavaScript, Node.js, FFmpeg, Manifest V3",
+      "image": "./blog/assets/suno-beast/suno-beast-telegram.png",
+      "repoUrl": "https://github.com/Lotargo/suno_beast"
+    },
+    {
+      "title": "Security Audit Plugin",
+      "category": "VERIFY",
+      "status": {
+        "en": "Public security review tool",
+        "ru": "Публичный инструмент аудита безопасности"
+      },
+      "summary": {
+        "en": "Security reviews via MCP.",
+        "ru": "Аудит безопасности через MCP."
+      },
+      "description": {
+        "en": [
+          "The plugin gives MCP clients a way to review security within an explicitly defined scope. Findings can be exported as SARIF for review alongside the code.",
+          "A TypeScript MCP server passes work to a Rust service. Docker isolates the tools from the host, and the audit rules constrain which actions are available."
+        ],
+        "ru": [
+          "Плагин позволяет проводить аудит безопасности из MCP-клиента в заданных границах. Результаты можно выгрузить в SARIF и разобрать рядом с исходным кодом.",
+          "MCP-сервер на TypeScript передаёт работу сервису на Rust. Docker изолирует инструменты от хоста, а правила аудита ограничивают доступные действия."
+        ]
+      },
+      "stack": "TypeScript, Node.js, Rust, MCP, Docker, SARIF",
+      "image": "./assets/img/security-audit-plugin.webp",
+      "repoUrl": "https://github.com/Lotargo/security_audit_plugin"
+    },
+    {
+      "title": "CSS-Server",
+      "category": "RUNTIME",
+      "status": {
+        "en": "Browser runtime experiment",
+        "ru": "Эксперимент с браузерным runtime"
+      },
+      "summary": {
+        "en": "An experiment in computing with the DOM and CSS.",
+        "ru": "Эксперимент с вычислениями через HTML, DOM и CSS."
+      },
+      "description": {
+        "en": [
+          "CSS-Server explores what computation can happen inside a static page. The DOM holds task state, CSS rules classify and compute results, and JavaScript or Rust connect the evaluation layer to input and output.",
+          "A calculator is the proof module. Its arithmetic, conversions, and graphing provide concrete cases for exercising the runtime. In the public demo, GitHub Pages serves the files and the browser executes the computation locally."
+        ],
+        "ru": [
+          "CSS-Server исследует вычисления внутри статической страницы. DOM хранит состояние задачи, правила CSS вычисляют и классифицируют результаты, а JavaScript или Rust связывают вычислительный слой со вводом и выводом.",
+          "Проверочный модуль проекта выполнен в виде калькулятора. Арифметика, преобразования и построение графиков дают конкретные задачи для проверки работы рантайма. В публичном демо GitHub Pages раздаёт файлы, а расчёты выполняются локально в браузере."
+        ]
+      },
+      "proof": {
+        "en": "Live demo, repository, and browser-runtime proof module",
+        "ru": "Рабочее демо, репозиторий и proof-модуль браузерного runtime"
+      },
+      "stack": "Rust, Tauri, HTML, CSS, SCSS, JavaScript, SQLite",
+      "image": "./assets/img/css_server.png",
+      "landingUrl": "https://lotargo.github.io/css-server/",
+      "repoUrl": "https://github.com/Lotargo/css-server"
+    },
+    {
+      "title": "ComfyUI Meta Viewer",
+      "category": "UI",
+      "status": {
+        "en": "Local tool",
+        "ru": "Локальный инструмент"
+      },
+      "summary": {
+        "en": "A local ComfyUI gallery with prompts and workflows.",
+        "ru": "Локальная галерея ComfyUI с промптами и workflow."
+      },
+      "description": {
+        "en": [
+          "The viewer indexes image folders and reads the generation data embedded in each file. Alongside the picture, it shows the prompt, sampler settings, model and LoRA references, and the ComfyUI node graph that produced it.",
+          "You can search the collection by filename or generation metadata, and organize the results with virtual albums, tags, and favorites over the original folders. Opening an asset gives you its visual result and workflow in the same view, which helps compare runs and revisit an earlier setup."
+        ],
+        "ru": [
+          "Галерея индексирует папки с изображениями и читает параметры генерации из файлов. Рядом с картинкой можно увидеть промпт, настройки сэмплера, модель, LoRA и граф узлов ComfyUI, который использовался при генерации.",
+          "По коллекции можно искать по имени файла и параметрам генерации, а результаты раскладывать по виртуальным альбомам, тегам и избранному поверх исходных папок. Изображение и его workflow доступны в одном окне, поэтому удобно сравнивать результаты и возвращаться к настройкам прежней генерации."
+        ]
+      },
+      "proof": {
+        "en": "Live landing, public repository, and gallery interface",
+        "ru": "Рабочий лендинг, публичный репозиторий и интерфейс галереи"
+      },
+      "stack": "Python, Flask, SQLite, Pydantic, Pillow, Vanilla JS, Fuse.js",
+      "image": "./assets/img/comfyui_meta_viewer.png",
+      "landingUrl": "https://lotargo.github.io/ComfyUI-Meta-Viewer/",
+      "repoUrl": "https://github.com/Lotargo/ComfyUI-Meta-Viewer"
+    },
+    {
+      "title": "Necromancer",
+      "category": "AI",
+      "status": {
+        "en": "Experimental application",
+        "ru": "Экспериментальное приложение"
+      },
+      "summary": {
+        "en": "A local AI chat styled as a retro terminal.",
+        "ru": "Локальный ИИ-чат в интерфейсе ретро-терминала."
+      },
+      "description": {
+        "en": [
+          "Necromancer puts a CRT-style console and mechanical sound effects around a local AI chat. The web interface communicates with a Free Pascal backend, and PostgreSQL keeps conversations and sessions available when a user returns.",
+          "A separate load balancer handles model providers. The chat can draw on search and retrieved context, and its interface supports several languages. The repository documents how the frontend, backend, database, and provider layer fit together."
+        ],
+        "ru": [
+          "Necromancer оформляет локальный ИИ-чат как CRT-консоль с механическими звуками. Веб-интерфейс работает с бэкендом на Free Pascal, а PostgreSQL хранит историю и состояние сессий, чтобы к разговору можно было вернуться.",
+          "Запросами к моделям управляет отдельный балансировщик провайдеров. В чате можно использовать поиск и контекст из RAG, а интерфейс поддерживает несколько языков. Документация репозитория показывает, как связаны веб-клиент, бэкенд, база и слой работы с моделями."
+        ]
+      },
+      "proof": {
+        "en": "Live landing, repository, and a fully stylized working interface",
+        "ru": "Рабочий лендинг, репозиторий и полноценный стилизованный интерфейс"
+      },
+      "stack": "Free Pascal, PHP, Lua/LuaJIT, PostgreSQL, Docker, JavaScript, Canvas",
+      "image": "./assets/img/necromancer.png",
+      "landingUrl": "https://lotargo.github.io/Necromancer/",
+      "repoUrl": "https://github.com/Lotargo/Necromancer"
+    }
+  ],
+  "blog_posts": [
+    {
+      "slug": "blog-launch",
+      "image": "./assets/landing-notifications.png",
+      "date": "2026-06-28",
+      "notificationId": "2026-06-28-blog-scaffold",
+      "href": "./blog-launch.html",
+      "url": "./blog/posts/blog-launch.html",
+      "type": {
+        "en": "Site architecture",
+        "ru": "Архитектура сайта"
+      },
+      "title": {
+        "en": "How we added the blog and living updates",
+        "ru": "Как мы добавили блог и живые уведомления"
+      },
+      "shortTitle": {
+        "en": "Blog scaffold is live",
+        "ru": "Заготовка блога готова"
+      },
+      "description": {
+        "en": "The first sample post: blog structure, static notifications, assets, Mermaid, and LaTeX for future technical notes.",
+        "ru": "Первый образец поста: структура блога, статические уведомления, ассеты, Mermaid и LaTeX для будущих технических заметок."
+      },
+      "notificationText": {
+        "en": "A new writing space for development notes, architecture decisions, and project updates.",
+        "ru": "Новое место для заметок о разработке, архитектурных решениях и обновлениях проектов."
+      },
+      "notify": true
+    },
+    {
+      "slug": "arithmetic-overfitting",
+      "image": "./assets/previews/arithmetic-overfitting.webp",
+      "date": "2026-06-28",
+      "href": "./arithmetic-overfitting.html",
+      "url": "./blog/posts/arithmetic-overfitting.html",
+      "type": {
+        "en": "AI stability",
+        "ru": "Стабильность ИИ"
+      },
+      "title": {
+        "en": "When a Tiny Mamba Learns Arithmetic",
+        "ru": "Когда маленькая Mamba учится арифметике"
+      },
+      "shortTitle": {
+        "en": "Arithmetic stability article",
+        "ru": "Статья о стабильности арифметики"
+      },
+      "description": {
+        "en": "A technical article about overfitting a 380k parameter Mamba model on two-digit addition, GPU overflow failure modes, state-space stability, and why the final plateau mattered.",
+        "ru": "Техническая статья об overfit-эксперименте: 380k-параметровая Mamba на сложении двухзначных чисел, GPU overflow, стабильность state-space динамики и плато обучения."
+      },
+      "notificationText": {
+        "en": "A technical post on Mamba overfitting, FPU overflows, plateaus, and exact-match errors.",
+        "ru": "Технический пост о Mamba overfit, FPU overflow, плато и exact-match ошибках."
+      },
+      "notify": true
+    },
+    {
+      "slug": "three-sprints",
+      "image": "./assets/previews/three-sprints.webp",
+      "date": "2026-06-29",
+      "href": "./three-sprints.html",
+      "url": "./blog/posts/three-sprints.html",
+      "type": {
+        "en": "AI systems",
+        "ru": "AI системы"
+      },
+      "title": {
+        "en": "1000× Faster Backward Pass: Three Sprints That Reshaped the Training Pipeline",
+        "ru": "1000× быстрее backward pass: три спринта, перестроившие пайплайн обучения"
+      },
+      "shortTitle": {
+        "en": "1000× Faster Backward Pass",
+        "ru": "1000× быстрее backward pass"
+      },
+      "description": {
+        "en": "How three optimisation sprints eliminated CPU bottlenecks, GPU allocation spikes, and a stubborn loss plateau in a Mamba-3 training pipeline.",
+        "ru": "Как три спринта оптимизации устранили CPU-бутылочные горлышки, скачки аллокаций GPU и упрямое плато потерь в пайплайне обучения Mamba-3."
+      },
+      "notify": false
+    },
+    {
+      "slug": "logs-are-not-memory",
+      "image": "./assets/previews/logs-are-not-memory.webp",
+      "date": "2026-06-29",
+      "href": "./logs-are-not-memory.html",
+      "url": "./blog/posts/logs-are-not-memory.html",
+      "type": {
+        "en": "Research infrastructure",
+        "ru": "Исследовательская инфраструктура"
+      },
+      "title": {
+        "en": "Logs ≠ Memory: Why Research Projects Need ClickHouse",
+        "ru": "Логи ≠ память: зачем исследовательским проектам ClickHouse"
+      },
+      "shortTitle": {
+        "en": "Logs ≠ Memory",
+        "ru": "Логи ≠ память"
+      },
+      "description": {
+        "en": "Why experimental systems need DS/ML tooling, why PostgreSQL and ClickHouse serve different kinds of memory, and how verification bundles turn telemetry into evidence.",
+        "ru": "Почему экспериментальным системам нужен DS/ML-слой, чем память состояния отличается от памяти наблюдений, и как verification bundles превращают телеметрию в доказательства."
+      },
+      "notify": false
+    },
+    {
+      "slug": "gemini-safety-filter-layers",
+      "image": "./assets/gemini-safety-filter-layers.svg?v=20261202-1",
+      "date": "2026-07-08",
+      "href": "./gemini-safety-filter-layers.html",
+      "url": "./blog/posts/gemini-safety-filter-layers.html",
+      "type": {
+        "en": "Safety architecture",
+        "ru": "Архитектура safety"
+      },
+      "title": {
+        "en": "The Filter Matryoshka: Notes on Gemini Safety Layers",
+        "ru": "Матрёшка фильтров: заметки о safety-слоях Gemini"
+      },
+      "shortTitle": {
+        "en": "The Filter Matryoshka",
+        "ru": "Матрёшка фильтров"
+      },
+      "notificationTitle": {
+        "en": "Gemini safety layers note",
+        "ru": "Заметка о safety-слоях Gemini"
+      },
+      "description": {
+        "en": "A defensive note about input moderation, reasoning traces, final-output filters, and why LLM safety systems should not depend on a single layer.",
+        "ru": "Defensive-разбор input moderation, reasoning-трасс, финального output-фильтра и того, почему безопасная LLM-система не должна зависеть от одного слоя."
+      },
+      "notificationText": {
+        "en": "A defensive article on input moderation, reasoning traces, final-output filters, and control-plane gaps.",
+        "ru": "Defensive-статья про input moderation, reasoning-трассы, финальный output-фильтр и разрывы control plane."
+      },
+      "notify": true
+    },
+    {
+      "slug": "testing-web-app-ai-sandbox",
+      "image": "./assets/previews/testing-web-app-ai-sandbox.webp",
+      "date": "2026-07-10",
+      "href": "./testing-web-app-ai-sandbox.html",
+      "url": "./blog/posts/testing-web-app-ai-sandbox.html",
+      "type": {
+        "en": "AI-assisted development",
+        "ru": "AI-разработка"
+      },
+      "title": {
+        "en": "Coding Without Codex: How Far Regular ChatGPT Can Go",
+        "ru": "Код без Codex: как далеко можно зайти в обычном ChatGPT"
+      },
+      "shortTitle": {
+        "en": "Coding without Codex",
+        "ru": "Код без Codex"
+      },
+      "notificationTitle": {
+        "en": "New note on coding in regular ChatGPT",
+        "ru": "Новая заметка о разработке в обычном ChatGPT"
+      },
+      "description": {
+        "en": "How much repository work, backend testing, and browser verification can be done in regular ChatGPT Chat without spending the shared Codex and Work agentic allowance.",
+        "ru": "Сколько работы с репозиторием, backend-тестами и браузером можно выполнить в обычном ChatGPT Chat без расхода общего агентского лимита Codex и Work."
+      },
+      "notificationText": {
+        "en": "A practical capability map for GitHub connectors, sandbox tests, Chromium, and deciding when Codex is actually necessary.",
+        "ru": "Практическая карта GitHub-коннекторов, тестов в песочнице, Chromium и границы, после которой действительно нужен Codex."
+      },
+      "notify": true
+    },
+    {
+      "slug": "visual-novel-ai-game",
+      "image": "./assets/visual-novel-ai-game/images/main-menu.avif",
+      "date": "2026-07-15",
+      "notificationId": "2026-07-15-visual-novel-ai-game",
+      "href": "./visual-novel-ai-game.html",
+      "url": "./blog/posts/visual-novel-ai-game.html",
+      "type": {
+        "en": "AI game development",
+        "ru": "Разработка AI-игры"
+      },
+      "title": {
+        "en": "Visual Novel: Starting an AI Game That Breaks the Fourth Wall",
+        "ru": "Visual Novel: начинаю разработку AI-игры, которая ломает четвёртую стену"
+      },
+      "shortTitle": {
+        "en": "Starting Visual Novel",
+        "ru": "Начинаю Visual Novel"
+      },
+      "notificationTitle": {
+        "en": "A new AI visual novel project",
+        "ru": "Новый проект AI-визуальной новеллы"
+      },
+      "description": {
+        "en": "A new project combining free AI dialogue, persistent character memory, dynamic visual scenes, interactive choices, ComfyUI generation, and adaptive music.",
+        "ru": "Новый проект, объединяющий свободный диалог с ИИ, память персонажа, динамические визуальные сцены, интерактивный выбор, генерацию через ComfyUI и адаптивную музыку."
+      },
+      "notificationText": {
+        "en": "The first public concept note: scene-first UX, layered and cinematic modes, music, memory, and the path from MVP to Steam.",
+        "ru": "Первая публичная концепция: scene-first UX, составной и cinematic-режимы, музыка, память и путь от MVP до Steam."
+      },
+      "notify": true
+    },
+    {
+      "slug": "telegram-blog-publishing",
+      "date": "2026-07-24",
+      "href": "./telegram-blog-publishing.html",
+      "url": "./blog/posts/telegram-blog-publishing.html",
+      "type": {
+        "en": "Publishing infrastructure",
+        "ru": "Инфраструктура публикации"
+      },
+      "title": {
+        "en": "Blog and Telegram Without a Separate Backend",
+        "ru": "Блог и Telegram без отдельного бэкенда"
+      },
+      "shortTitle": {
+        "en": "Blog and Telegram",
+        "ru": "Блог и Telegram"
+      },
+      "description": {
+        "en": "How one Article Bundle pipeline publishes complete bilingual pages and a separate Telegram edition with validation, duplicate protection, and discussion backlinks.",
+        "ru": "Как единый конвейер Article Bundle публикует двуязычные страницы и отдельную Telegram-редакцию с валидацией, защитой от дублей и обратными ссылками на обсуждение."
+      },
+      "notificationId": "2026-07-24-telegram-blog-publishing",
+      "notificationTitle": {
+        "en": "Telegram publishing is live",
+        "ru": "Публикация в Telegram запущена"
+      },
+      "notificationText": {
+        "en": "The publishing pipeline now supports complete website articles and a separate Telegram editorial format.",
+        "ru": "Конвейер публикации теперь поддерживает полные статьи на сайте и отдельный редакционный формат для Telegram."
+      },
+      "notify": true
+    },
+    {
+      "slug": "telegram-editions-two-formats",
+      "date": "2026-07-24",
+      "href": "./telegram-editions-two-formats.html",
+      "url": "./blog/posts/telegram-editions-two-formats.html",
+      "type": {
+        "en": "Publishing infrastructure",
+        "ru": "Инфраструктура публикации"
+      },
+      "title": {
+        "en": "One Topic, Two Editions: Giving Telegram Its Own Article Format",
+        "ru": "Одна тема, две редакции: отдельный формат статьи для Telegram"
+      },
+      "shortTitle": {
+        "en": "One Topic, Two Editions",
+        "ru": "Одна тема, две редакции"
+      },
+      "description": {
+        "en": "Why the blog now keeps complete bilingual articles while Telegram receives a separate compact edition with its own formatting, cover, and discussion thread.",
+        "ru": "Почему блог теперь хранит полные двуязычные статьи, а Telegram получает отдельную компактную редакцию со своим форматированием, обложкой и веткой обсуждения."
+      },
+      "notificationId": "2026-07-24-telegram-editions-two-formats",
+      "notificationTitle": {
+        "en": "Telegram editions are now independent",
+        "ru": "Telegram-редакции стали самостоятельными"
+      },
+      "notificationText": {
+        "en": "A production test of separate website and Telegram article editions inside one Article Bundle.",
+        "ru": "Production-тест отдельных редакций статьи для сайта и Telegram внутри одного Article Bundle."
+      },
+      "notify": true
+    },
+    {
+      "slug": "vector-search-was-dead",
+      "image": "./assets/vector-search-was-dead/images/memory-plugin-hero.avif",
+      "date": "2026-08-10",
+      "href": "./vector-search-was-dead.html",
+      "url": "./blog/posts/vector-search-was-dead.html",
+      "type": {
+        "en": "Debugging notes",
+        "ru": "Разбор дефекта"
+      },
+      "title": {
+        "en": "All Tests Green, Vector Search Dead: How Uint8Array Disabled Half an Engine",
+        "ru": "Все тесты зелёные, а векторный поиск мёртв: как Uint8Array отключил половину движка"
+      },
+      "shortTitle": {
+        "en": "All tests green, vector search dead",
+        "ru": "Все тесты зелёные, а поиск мёртв"
+      },
+      "description": {
+        "en": "A Buffer.isBuffer() guard discarded every stored vector because node:sqlite returns BLOBs as Uint8Array. Retrieval silently fell back to BM25 for two days while twelve test suites stayed green — because all of them ran with embeddings disabled.",
+        "ru": "Проверка Buffer.isBuffer() отбрасывала все сохранённые векторы, потому что node:sqlite возвращает BLOB как Uint8Array. Поиск двое суток тихо работал на одном BM25, а двенадцать тестовых сьютов оставались зелёными — потому что все они шли с отключёнными эмбеддингами."
+      },
+      "notificationId": "2026-08-10-vector-search-was-dead",
+      "notificationTitle": {
+        "en": "When green tests hide a dead subsystem",
+        "ru": "Когда зелёные тесты скрывают мёртвую подсистему"
+      },
+      "notificationText": {
+        "en": "A post-mortem of a silent retrieval regression in @lotargo/memory_plugin: the driver type boundary, the blind spot in offline tests, and the smoke test that now guards it.",
+        "ru": "Разбор тихой регрессии поиска в @lotargo/memory_plugin: граница типов драйвера, слепая зона офлайн-тестов и smoke-тест, который её закрывает."
+      },
+      "notify": true
+    },
+    {
+      "slug": "agent-memory-runtime-state",
+      "image": "./assets/agent-memory-runtime-state/01_hero_banner.png",
+      "date": "2026-08-25",
+      "href": "./agent-memory-runtime-state.html",
+      "url": "./blog/posts/agent-memory-runtime-state.html",
+      "type": {
+        "en": "AI infrastructure",
+        "ru": "AI-инфраструктура"
+      },
+      "title": {
+        "en": "When Agent Memory Becomes Runtime State: RAG, Persona, and Hidden Dependencies",
+        "ru": "Когда память агента становится частью runtime: RAG, persona и скрытые зависимости"
+      },
+      "shortTitle": {
+        "en": "Memory as Runtime State",
+        "ru": "Память как runtime state"
+      },
+      "description": {
+        "en": "How a simple agent notebook evolves into hot memory, RAG, project scopes and persistent persona — and why that turns agent state into a runtime dependency that must be isolated.",
+        "ru": "Как простой блокнот агента превращается в hot memory, RAG, project scopes и persistent persona — и почему после этого состояние агента становится runtime-зависимостью, которую нужно изолировать."
+      },
+      "notificationId": "2026-08-25-agent-memory-runtime-state",
+      "notificationTitle": {
+        "en": "New article: memory as runtime state",
+        "ru": "Новая статья: память как runtime state"
+      },
+      "notificationText": {
+        "en": "From notebook memory and RAG to persona, ambient agent state, benchmark contamination, and runtime isolation.",
+        "ru": "От блокнота и RAG до persona, ambient agent state, загрязнения benchmark'ов и изоляции runtime."
+      },
+      "notify": true
+    },
+    {
+      "slug": "ai-writes-code-who-is-programmer",
+      "image": "./assets/ai-writes-code-who-is-programmer/01-engineer-vs-vibecoder.avif",
+      "date": "2026-08-28",
+      "href": "./ai-writes-code-who-is-programmer.html",
+      "url": "./blog/posts/ai-writes-code-who-is-programmer.html",
+      "type": {
+        "en": "AI-assisted development",
+        "ru": "AI-разработка"
+      },
+      "title": {
+        "en": "If AI Writes the Code, Who Is the Programmer?",
+        "ru": "Если код пишет ИИ, кто тогда программист?"
+      },
+      "shortTitle": {
+        "en": "Who Is the Programmer?",
+        "ru": "Кто тогда программист?"
+      },
+      "description": {
+        "en": "How vibe coding and AI agents are changing the developer’s role: from writing code by hand to defining intent, orchestrating tools, verifying results, and owning the working system.",
+        "ru": "Как вайбкодинг и AI-агенты меняют роль разработчика: от ручного написания кода к постановке задач, оркестрации, проверке результата и ответственности за работающую систему."
+      },
+      "notify": false
+    },
+    {
+      "slug": "human-centipede",
+      "image": "./assets/human-centipede/images/task-discussion.avif",
+      "date": "2026-10-29",
+      "href": "./human-centipede.html",
+      "url": "./blog/posts/human-centipede.html",
+      "type": {
+        "en": "Development antipatterns",
+        "ru": "Антипаттерны разработки"
+      },
+      "title": {
+        "en": "The Human Centipede",
+        "ru": "Человеческая многоножка"
+      },
+      "shortTitle": {
+        "en": "The Human Centipede",
+        "ru": "Человеческая многоножка"
+      },
+      "description": {
+        "en": "A new pattern in modern development: changing requirements, repeated reinterpretation, AI agents, and responsibility for the result dissolving along the chain.",
+        "ru": "Новый паттерн современной разработки: меняющиеся требования, многократное переосмысление задач, AI-агенты и растворяющаяся по цепочке ответственность за результат."
+      },
+      "notificationId": "2026-10-29-human-centipede",
+      "notificationTitle": {
+        "en": "The Human Centipede",
+        "ru": "Человеческая многоножка"
+      },
+      "notificationText": {
+        "en": "How competent developers and reasonable changes can still produce a broken product.",
+        "ru": "Как хорошие разработчики и разумные корректировки всё равно приводят к плохому продукту."
+      },
+      "notify": true
+    },
+    {
+      "slug": "antigravity-hidden-models",
+      "image": "./assets/antigravity-hidden-models/images/hidden-catalog-hero.avif",
+      "date": "2026-10-29",
+      "href": "./antigravity-hidden-models.html",
+      "url": "./blog/posts/antigravity-hidden-models.html",
+      "type": {
+        "en": "AI infrastructure",
+        "ru": "AI-инфраструктура"
+      },
+      "title": {
+        "en": "Antigravity's Hidden Models",
+        "ru": "Скрытые модели Antigravity"
+      },
+      "shortTitle": {
+        "en": "Antigravity beyond the model picker",
+        "ru": "Antigravity за пределами селектора"
+      },
+      "description": {
+        "en": "Older Gemini models, Tab helpers and images: custom pipelines and the economics of Pro / Ultra in a short illustrated article.",
+        "ru": "Старые Gemini, Tab-модели и изображения: собственные пайплайны и экономика Pro / Ultra в короткой статье с иллюстрациями."
+      },
+      "notificationId": "2026-10-29-antigravity-hidden-models",
+      "notificationTitle": {
+        "en": "New article: Antigravity's hidden models",
+        "ru": "Новая статья: скрытые модели Antigravity"
+      },
+      "notificationText": {
+        "en": "Native model discovery, specialist pipelines and observations about Pro / Ultra quota accounting.",
+        "ru": "Нативный каталог моделей, специализированные пайплайны и наблюдения об учёте квот Pro / Ultra."
+      },
+      "notify": false
+    },
+    {
+      "slug": "sonata-learning-report",
+      "image": "./assets/sonata-learning-report/architecture-preview.jpg",
+      "date": "2026-10-30",
+      "href": "./sonata-learning-report.html",
+      "url": "./blog/posts/sonata-learning-report.html",
+      "type": {
+        "en": "Research report",
+        "ru": "Исследование"
+      },
+      "title": {
+        "ru": "Sonata: нейросетевой движок с нуля на Free Pascal и CUDA",
+        "en": "Sonata: A Neural Engine Built from Scratch in Free Pascal and CUDA"
+      },
+      "shortTitle": {
+        "ru": "Sonata: собственный движок и модели",
+        "en": "Sonata: our own engine and models"
+      },
+      "description": {
+        "ru": "Собственный код нейросетевого движка, слоёв и обучения на Free Pascal/CUDA; модели обучены с нуля. Происхождение реализации и весов, результаты и проверки.",
+        "en": "A neural engine, layers and training implemented from scratch in Free Pascal/CUDA, with self-trained models. Implementation and weight provenance, results and verification."
+      },
+      "notify": false
+    },
+    {
+      "slug": "associative-rag-memory",
+      "image": "./assets/associative-rag-memory/associative-memory-banner.png",
+      "date": "2026-11-04",
+      "href": "./associative-rag-memory.html",
+      "url": "./blog/posts/associative-rag-memory.html",
+      "type": {
+        "ru": "Идея и практика",
+        "en": "Idea and practice"
+      },
+      "title": {
+        "ru": "Когда RAG начинает вспоминать",
+        "en": "When RAG Starts Remembering"
+      },
+      "shortTitle": {
+        "ru": "Когда RAG начинает вспоминать",
+        "en": "When RAG starts remembering"
+      },
+      "description": {
+        "ru": "Ассоциативная память поверх RAG: почему история обращений мешает точному поиску, но может сделать поведение ИИ более человечным.",
+        "en": "Associative memory over RAG: why access history can hinder exact retrieval yet make AI behaviour more humanlike."
+      },
+      "notificationId": "2026-11-04-associative-rag-memory",
+      "notificationTitle": {
+        "ru": "Ассоциативная память поверх RAG",
+        "en": "Associative memory over RAG"
+      },
+      "notificationText": {
+        "ru": "Почему свободные ассоциации мешают точному поиску и интересны для личной памяти агента.",
+        "en": "Why free associations hinder exact retrieval and offer possibilities for personal agent memory."
+      },
+      "notify": false
+    },
+    {
+      "slug": "suno-beast",
+      "image": "./assets/suno-beast/suno-beast-telegram.png",
+      "date": "2026-11-04",
+      "href": "./suno-beast.html",
+      "url": "./blog/posts/suno-beast.html",
+      "type": {
+        "ru": "Проект",
+        "en": "Project"
+      },
+      "title": {
+        "ru": "Suno Beast: слушаешь трек, а он сохраняется",
+        "en": "Suno Beast: Your First Listen Saves the Track"
+      },
+      "shortTitle": {
+        "ru": "Suno Beast: слушаешь и сохраняешь",
+        "en": "Suno Beast: listen and keep"
+      },
+      "description": {
+        "ru": "Ограничения скачивания в Suno, привычка слушать музыку в своём плеере и идея сохранять новую генерацию во время первого прослушивания.",
+        "en": "Suno download limits, the habit of listening in your own player, and the idea of saving a new generation during its first listen."
+      },
+      "notificationId": "2026-11-04-suno-beast",
+      "notificationTitle": {
+        "ru": "Suno Beast: слушаешь и сохраняешь",
+        "en": "Suno Beast: listen and keep"
+      },
+      "notificationText": {
+        "ru": "Личная музыкальная коллекция, сохранение во время прослушивания и права на сгенерированные песни.",
+        "en": "A personal music collection, saving during playback, and rights to generated songs."
+      },
+      "notify": false
+    },
+    {
+      "slug": "it-hiring-automation",
+      "image": "./assets/it-hiring-automation/desk-cover.webp",
+      "date": "2026-12-07",
+      "href": "./it-hiring-automation.html",
+      "url": "./blog/posts/it-hiring-automation.html",
+      "type": {
+        "ru": "Заметки",
+        "en": "Essays"
+      },
+      "title": {
+        "ru": "На отклик отвечает бот. В штат ищут суперсеньора",
+        "en": "A Bot Answers Your Application. They're Hiring a Super-Senior"
+      },
+      "shortTitle": {
+        "ru": "На отклик отвечает бот",
+        "en": "A Bot Answers Your Application"
+      },
+      "description": {
+        "ru": "Почему в IT требуют дипломы и глубокие знания, а после найма ждут результата со скоростью кодинг-агента, почти без времени на проверку.",
+        "en": "Why tech hiring demands credentials and deep technical skills, then expects results at coding-agent speed with almost no time to verify them."
+      },
+      "notify": false
+    },
+    {
+      "slug": "adlens",
+      "image": "./assets/adlens/cover.jpg",
+      "date": "2026-12-07",
+      "href": "./adlens.html",
+      "url": "./blog/posts/adlens.html",
+      "type": {
+        "ru": "Проекты",
+        "en": "Projects"
+      },
+      "title": {
+        "ru": "Убрать рекламу. Оставить страницу",
+        "en": "Hide the Ads. Keep the Page Working"
+      },
+      "shortTitle": {
+        "ru": "Как работает AdLens",
+        "en": "How AdLens Works"
+      },
+      "description": {
+        "ru": "Как из лени установить привычное расширение вырос AdLens, свой блокировщик рекламы для Chrome.",
+        "en": "How being too lazy to reinstall my usual ad blocker led me to build AdLens for Chrome."
+      },
+      "notify": false
+    },
+    {
+      "slug": "pocket-16bit",
+      "date": "2026-12-10",
+      "href": "./pocket-16bit.html",
+      "url": "./blog/posts/pocket-16bit.html",
+      "type": {
+        "ru": "Проекты",
+        "en": "Projects"
+      },
+      "title": {
+        "ru": "Pocket 16-Bit: как 8-битный черновик превратился в 3D-приставку Sega в браузере",
+        "en": "Pocket 16-Bit: How an 8-Bit Sketch Became a 3D Sega Handheld in the Browser"
+      },
+      "shortTitle": {
+        "ru": "Pocket 16-Bit: 3D-приставка в браузере",
+        "en": "Pocket 16-Bit in the browser"
+      },
+      "description": {
+        "ru": "Как прототип под NES перерос в 6-кнопочную 3D-консоль Sega Mega Drive на Angular 21, Three.js, Blender и Genesis Plus GX в WebAssembly.",
+        "en": "How an early NES prototype evolved into a 6-button 3D Sega Mega Drive handheld built with Angular 21, Three.js, Blender, and Genesis Plus GX in WebAssembly."
+      },
+      "image": "./assets/pocket-16bit/cover.jpg",
+      "notify": false
+    }
+  ],
+  "site_notifications": [
+    {
+      "id": "2026-06-28-portfolio-updates",
+      "date": "2026-06-28",
+      "type": {
+        "en": "Update",
+        "ru": "Обновление"
+      },
+      "title": {
+        "en": "Living portfolio layer",
+        "ru": "Живой слой портфолио"
+      },
+      "text": {
+        "en": "The landing now has a static notification center that remembers viewed updates.",
+        "ru": "На лендинге появился статический центр уведомлений, который запоминает просмотренные обновления."
+      },
+      "url": "#top"
+    }
+  ],
+  "articles": [
+    {
+      "slug": "blog-launch",
+      "public_path": "/blog/posts/blog-launch.html",
+      "manifest_path": null,
+      "source_paths": {
+        "en": "blog/content/blog-launch.en.md",
+        "ru": "blog/content/blog-launch.ru.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/blog-index.png",
+        "blog/assets/landing-notifications.png"
+      ]
+    },
+    {
+      "slug": "arithmetic-overfitting",
+      "public_path": "/blog/posts/arithmetic-overfitting.html",
+      "manifest_path": null,
+      "source_paths": {
+        "en": "blog/content/arithmetic-overfitting.en.md",
+        "ru": "blog/content/arithmetic-overfitting.ru.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/previews/arithmetic-overfitting.webp"
+      ]
+    },
+    {
+      "slug": "three-sprints",
+      "public_path": "/blog/posts/three-sprints.html",
+      "manifest_path": null,
+      "source_paths": {
+        "en": "blog/content/three-sprints.en.md",
+        "ru": "blog/content/three-sprints.ru.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/previews/three-sprints.webp"
+      ]
+    },
+    {
+      "slug": "logs-are-not-memory",
+      "public_path": "/blog/posts/logs-are-not-memory.html",
+      "manifest_path": null,
+      "source_paths": {
+        "en": "blog/content/logs-are-not-memory.en.md",
+        "ru": "blog/content/logs-are-not-memory.ru.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/previews/logs-are-not-memory.webp"
+      ]
+    },
+    {
+      "slug": "gemini-safety-filter-layers",
+      "public_path": "/blog/posts/gemini-safety-filter-layers.html",
+      "manifest_path": null,
+      "source_paths": {
+        "en": "blog/content/gemini-safety-filter-layers.en.md",
+        "ru": "blog/content/gemini-safety-filter-layers.ru.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/gemini-safety-filter-layers-mobile-v2.svg",
+        "blog/assets/gemini-safety-filter-layers-tablet-v2.svg",
+        "blog/assets/gemini-safety-filter-layers.svg"
+      ]
+    },
+    {
+      "slug": "testing-web-app-ai-sandbox",
+      "public_path": "/blog/posts/testing-web-app-ai-sandbox.html",
+      "manifest_path": null,
+      "source_paths": {
+        "en": "blog/content/testing-web-app-ai-sandbox.en.md",
+        "ru": "blog/content/testing-web-app-ai-sandbox.ru.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/previews/testing-web-app-ai-sandbox.webp"
+      ]
+    },
+    {
+      "slug": "visual-novel-ai-game",
+      "public_path": "/blog/posts/visual-novel-ai-game.html",
+      "manifest_path": null,
+      "source_paths": {
+        "en": "blog/content/visual-novel-ai-game.en.md",
+        "ru": "blog/content/visual-novel-ai-game.ru.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/visual-novel-ai-game/images/cinematic-cafe.avif",
+        "blog/assets/visual-novel-ai-game/images/cinematic-library.avif",
+        "blog/assets/visual-novel-ai-game/images/cinematic-rainy-city.avif",
+        "blog/assets/visual-novel-ai-game/images/layered-apartment.avif",
+        "blog/assets/visual-novel-ai-game/images/layered-classroom.avif",
+        "blog/assets/visual-novel-ai-game/images/layered-park.avif",
+        "blog/assets/visual-novel-ai-game/images/main-menu.avif"
+      ]
+    },
+    {
+      "slug": "telegram-blog-publishing",
+      "public_path": "/blog/posts/telegram-blog-publishing.html",
+      "manifest_path": "blog/content/telegram-blog-publishing.article.json",
+      "source_paths": {
+        "en": "blog/content/telegram-blog-publishing.en.md",
+        "ru": "blog/content/telegram-blog-publishing.ru.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg"
+      ]
+    },
+    {
+      "slug": "telegram-editions-two-formats",
+      "public_path": "/blog/posts/telegram-editions-two-formats.html",
+      "manifest_path": "blog/content/telegram-editions-two-formats.article.json",
+      "source_paths": {
+        "en": "blog/content/telegram-editions-two-formats.en.md",
+        "ru": "blog/content/telegram-editions-two-formats.ru.md",
+        "tg-EN": "blog/content/telegram-editions-two-formats.tg-EN.md",
+        "tg-RU": "blog/content/telegram-editions-two-formats.tg-RU.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/telegram-editions-two-formats/cover.png"
+      ]
+    },
+    {
+      "slug": "vector-search-was-dead",
+      "public_path": "/blog/posts/vector-search-was-dead.html",
+      "manifest_path": "blog/content/vector-search-was-dead.article.json",
+      "source_paths": {
+        "en": "blog/content/vector-search-was-dead.en.md",
+        "ru": "blog/content/vector-search-was-dead.ru.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/vector-search-was-dead/images/memory-plugin-hero.avif"
+      ]
+    },
+    {
+      "slug": "agent-memory-runtime-state",
+      "public_path": "/blog/posts/agent-memory-runtime-state.html",
+      "manifest_path": "blog/content/agent-memory-runtime-state.article.json",
+      "source_paths": {
+        "en": "blog/content/agent-memory-runtime-state.en.md",
+        "ru": "blog/content/agent-memory-runtime-state.ru.md",
+        "tg-RU": "blog/content/agent-memory-runtime-state.tg-RU.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/agent-memory-runtime-state/01_hero_banner.png",
+        "blog/assets/agent-memory-runtime-state/02_project_evolution.png",
+        "blog/assets/agent-memory-runtime-state/03_hot_memory_vs_cold_rag.png",
+        "blog/assets/agent-memory-runtime-state/04_fact_vs_directive.png",
+        "blog/assets/agent-memory-runtime-state/05_persona_as_runtime_state.png",
+        "blog/assets/agent-memory-runtime-state/06_cli_provider_configuration_bleed.png",
+        "blog/assets/agent-memory-runtime-state/07_cli_runtime_isolation.png",
+        "blog/assets/agent-memory-runtime-state/08_agent_state_is_dependency.png",
+        "blog/assets/agent-memory-runtime-state/09_context_budget_reality.png",
+        "blog/assets/agent-memory-runtime-state/10_guiding_principle.png"
+      ]
+    },
+    {
+      "slug": "ai-writes-code-who-is-programmer",
+      "public_path": "/blog/posts/ai-writes-code-who-is-programmer.html",
+      "manifest_path": "blog/content/ai-writes-code-who-is-programmer.article.json",
+      "source_paths": {
+        "en": "blog/content/ai-writes-code-who-is-programmer.en.md",
+        "ru": "blog/content/ai-writes-code-who-is-programmer.ru.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/ai-writes-code-who-is-programmer/01-engineer-vs-vibecoder.avif",
+        "blog/assets/ai-writes-code-who-is-programmer/02-abstraction-ladder.avif",
+        "blog/assets/ai-writes-code-who-is-programmer/03-intent-to-engineering.avif",
+        "blog/assets/ai-writes-code-who-is-programmer/04-it-works-but-why.avif",
+        "blog/assets/ai-writes-code-who-is-programmer/05-polished-outside-chaos-inside.avif",
+        "blog/assets/ai-writes-code-who-is-programmer/06-ai-orchestra.avif",
+        "blog/assets/ai-writes-code-who-is-programmer/07-team-vs-solo.avif",
+        "blog/assets/ai-writes-code-who-is-programmer/08-maintenance-after-launch.avif",
+        "blog/assets/ai-writes-code-who-is-programmer/09-wall-of-reality.avif",
+        "blog/assets/ai-writes-code-who-is-programmer/10-two-paths-one-result.avif"
+      ]
+    },
+    {
+      "slug": "human-centipede",
+      "public_path": "/blog/posts/human-centipede.html",
+      "manifest_path": "blog/content/human-centipede.article.json",
+      "source_paths": {
+        "en": "blog/content/human-centipede.en.md",
+        "ru": "blog/content/human-centipede.ru.md",
+        "tg-RU": "blog/content/human-centipede.tg-RU.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/human-centipede/images/agent-handoff.avif",
+        "blog/assets/human-centipede/images/product-rejection.avif",
+        "blog/assets/human-centipede/images/requirements-fallout.avif",
+        "blog/assets/human-centipede/images/task-discussion.avif",
+        "blog/assets/human-centipede/images/user-facing-failure.avif"
+      ]
+    },
+    {
+      "slug": "antigravity-hidden-models",
+      "public_path": "/blog/posts/antigravity-hidden-models.html",
+      "manifest_path": "blog/content/antigravity-hidden-models.article.json",
+      "source_paths": {
+        "en": "blog/content/antigravity-hidden-models.en.md",
+        "ru": "blog/content/antigravity-hidden-models.ru.md",
+        "tg-RU": "blog/content/antigravity-hidden-models.tg-RU.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/antigravity-hidden-models/images/hidden-catalog-hero.avif",
+        "blog/assets/antigravity-hidden-models/images/selector-and-native-catalog.avif",
+        "blog/assets/antigravity-hidden-models/images/specialist-model-pipeline.avif",
+        "blog/assets/antigravity-hidden-models/images/subscription-and-quota-observation.avif",
+        "blog/assets/antigravity-hidden-models/verification.txt"
+      ]
+    },
+    {
+      "slug": "sonata-learning-report",
+      "public_path": "/blog/posts/sonata-learning-report.html",
+      "manifest_path": "blog/content/sonata-learning-report.article.json",
+      "source_paths": {
+        "en": "blog/content/sonata-learning-report.en.md",
+        "ru": "blog/content/sonata-learning-report.ru.md",
+        "tg-RU": "blog/content/sonata-learning-report.tg-RU.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/sonata-learning-report/architecture-preview.jpg",
+        "blog/assets/sonata-learning-report/artifact-checksums.json",
+        "blog/assets/sonata-learning-report/contextual-facts.png",
+        "blog/assets/sonata-learning-report/dialogue-metrics.csv",
+        "blog/assets/sonata-learning-report/grounding-metrics.csv",
+        "blog/assets/sonata-learning-report/language-learning.png",
+        "blog/assets/sonata-learning-report/language-metrics.csv",
+        "blog/assets/sonata-learning-report/results.json",
+        "blog/assets/sonata-learning-report/sonata-architecture-en-mobile.svg",
+        "blog/assets/sonata-learning-report/sonata-architecture-en.svg",
+        "blog/assets/sonata-learning-report/sonata-architecture-ru-mobile.svg",
+        "blog/assets/sonata-learning-report/sonata-architecture-ru.svg"
+      ]
+    },
+    {
+      "slug": "associative-rag-memory",
+      "public_path": "/blog/posts/associative-rag-memory.html",
+      "manifest_path": "blog/content/associative-rag-memory.article.json",
+      "source_paths": {
+        "en": "blog/content/associative-rag-memory.en.md",
+        "ru": "blog/content/associative-rag-memory.ru.md",
+        "tg-RU": "blog/content/associative-rag-memory.tg-RU.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/associative-rag-memory/association-loop-en.svg",
+        "blog/assets/associative-rag-memory/association-loop-ru.svg",
+        "blog/assets/associative-rag-memory/associative-memory-banner.png"
+      ]
+    },
+    {
+      "slug": "suno-beast",
+      "public_path": "/blog/posts/suno-beast.html",
+      "manifest_path": "blog/content/suno-beast.article.json",
+      "source_paths": {
+        "en": "blog/content/suno-beast.en.md",
+        "ru": "blog/content/suno-beast.ru.md",
+        "tg-RU": "blog/content/suno-beast.tg-RU.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/suno-beast/metadata-en.png",
+        "blog/assets/suno-beast/metadata-ru.png",
+        "blog/assets/suno-beast/recording-en.png",
+        "blog/assets/suno-beast/recording-ru.png",
+        "blog/assets/suno-beast/settings-en.png",
+        "blog/assets/suno-beast/settings-ru.png",
+        "blog/assets/suno-beast/suno-beast-telegram.png"
+      ]
+    },
+    {
+      "slug": "it-hiring-automation",
+      "public_path": "/blog/posts/it-hiring-automation.html",
+      "manifest_path": "blog/content/it-hiring-automation.article.json",
+      "source_paths": {
+        "en": "blog/content/it-hiring-automation.en.md",
+        "ru": "blog/content/it-hiring-automation.ru.md",
+        "tg-RU": "blog/content/it-hiring-automation.tg-RU.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/it-hiring-automation/desk-cover.webp",
+        "blog/assets/it-hiring-automation/friday-deadline.webp"
+      ]
+    },
+    {
+      "slug": "adlens",
+      "public_path": "/blog/posts/adlens.html",
+      "manifest_path": "blog/content/adlens.article.json",
+      "source_paths": {
+        "en": "blog/content/adlens.en.md",
+        "ru": "blog/content/adlens.ru.md",
+        "tg-RU": "blog/content/adlens.tg-RU.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/adlens/cover.jpg"
+      ]
+    },
+    {
+      "slug": "pocket-16bit",
+      "public_path": "/blog/posts/pocket-16bit.html",
+      "manifest_path": "blog/content/pocket-16bit.article.json",
+      "source_paths": {
+        "en": "blog/content/pocket-16bit.en.md",
+        "ru": "blog/content/pocket-16bit.ru.md",
+        "tg-RU": "blog/content/pocket-16bit.tg-RU.md"
+      },
+      "media_paths": [
+        "assets/img/favicon.svg",
+        "blog/assets/pocket-16bit/blender-to-webgl.jpg",
+        "blog/assets/pocket-16bit/browser-next-gen.jpg",
+        "blog/assets/pocket-16bit/cover.jpg",
+        "blog/assets/pocket-16bit/crt-shader-closeup.jpg",
+        "blog/assets/pocket-16bit/mobile-touch-play.jpg"
+      ]
+    }
+  ],
+  "project_media_paths": [
+    "assets/img/3d_face_reconstruction.png",
+    "assets/img/academic_pipeline.png",
+    "assets/img/adlens-banner.png",
+    "assets/img/agentic_circuit.png",
+    "assets/img/comfyui_meta_viewer.png",
+    "assets/img/css_server.png",
+    "assets/img/logos-v7-convergence.png",
+    "assets/img/memory_plugin.webp",
+    "assets/img/metall.jpg",
+    "assets/img/necromancer.png",
+    "assets/img/nexus.png",
+    "assets/img/openjobdesk.png",
+    "assets/img/pocket-16bit.webp",
+    "assets/img/security-audit-plugin.webp",
+    "assets/img/sonata.png",
+    "assets/img/voice-input.png",
+    "blog/assets/suno-beast/suno-beast-telegram.png"
+  ],
+  "blog_asset_paths": [
+    "blog/assets/README.md",
+    "blog/assets/adlens/cover.jpg",
+    "blog/assets/agent-memory-runtime-state/01_hero_banner.png",
+    "blog/assets/agent-memory-runtime-state/02_project_evolution.png",
+    "blog/assets/agent-memory-runtime-state/03_hot_memory_vs_cold_rag.png",
+    "blog/assets/agent-memory-runtime-state/04_fact_vs_directive.png",
+    "blog/assets/agent-memory-runtime-state/05_persona_as_runtime_state.png",
+    "blog/assets/agent-memory-runtime-state/06_cli_provider_configuration_bleed.png",
+    "blog/assets/agent-memory-runtime-state/07_cli_runtime_isolation.png",
+    "blog/assets/agent-memory-runtime-state/08_agent_state_is_dependency.png",
+    "blog/assets/agent-memory-runtime-state/09_context_budget_reality.png",
+    "blog/assets/agent-memory-runtime-state/10_guiding_principle.png",
+    "blog/assets/agent-memory-runtime-state/manifest.json",
+    "blog/assets/ai-writes-code-who-is-programmer/01-engineer-vs-vibecoder.avif",
+    "blog/assets/ai-writes-code-who-is-programmer/02-abstraction-ladder.avif",
+    "blog/assets/ai-writes-code-who-is-programmer/03-intent-to-engineering.avif",
+    "blog/assets/ai-writes-code-who-is-programmer/04-it-works-but-why.avif",
+    "blog/assets/ai-writes-code-who-is-programmer/05-polished-outside-chaos-inside.avif",
+    "blog/assets/ai-writes-code-who-is-programmer/06-ai-orchestra.avif",
+    "blog/assets/ai-writes-code-who-is-programmer/07-team-vs-solo.avif",
+    "blog/assets/ai-writes-code-who-is-programmer/08-maintenance-after-launch.avif",
+    "blog/assets/ai-writes-code-who-is-programmer/09-wall-of-reality.avif",
+    "blog/assets/ai-writes-code-who-is-programmer/10-two-paths-one-result.avif",
+    "blog/assets/antigravity-hidden-models/ILLUSTRATIONS.md",
+    "blog/assets/antigravity-hidden-models/images/hidden-catalog-hero.avif",
+    "blog/assets/antigravity-hidden-models/images/selector-and-native-catalog.avif",
+    "blog/assets/antigravity-hidden-models/images/specialist-model-pipeline.avif",
+    "blog/assets/antigravity-hidden-models/images/subscription-and-quota-observation.avif",
+    "blog/assets/antigravity-hidden-models/manifest.json",
+    "blog/assets/antigravity-hidden-models/originals/hidden-catalog-hero.png",
+    "blog/assets/antigravity-hidden-models/originals/selector-and-native-catalog.png",
+    "blog/assets/antigravity-hidden-models/originals/specialist-model-pipeline.png",
+    "blog/assets/antigravity-hidden-models/originals/subscription-and-quota-observation.png",
+    "blog/assets/antigravity-hidden-models/prompts.json",
+    "blog/assets/antigravity-hidden-models/verification.txt",
+    "blog/assets/associative-rag-memory/association-loop-en.svg",
+    "blog/assets/associative-rag-memory/association-loop-ru.svg",
+    "blog/assets/associative-rag-memory/associative-memory-banner.png",
+    "blog/assets/associative-rag-memory/associative-memory-telegram.png",
+    "blog/assets/blog-generator-index-preview.png",
+    "blog/assets/blog-generator-post-preview.png",
+    "blog/assets/blog-index.png",
+    "blog/assets/gemini-safety-filter-layers-mobile-v2.svg",
+    "blog/assets/gemini-safety-filter-layers-mobile.svg",
+    "blog/assets/gemini-safety-filter-layers-tablet-v2.svg",
+    "blog/assets/gemini-safety-filter-layers-tablet.svg",
+    "blog/assets/gemini-safety-filter-layers.svg",
+    "blog/assets/human-centipede/images/agent-handoff.avif",
+    "blog/assets/human-centipede/images/product-rejection.avif",
+    "blog/assets/human-centipede/images/requirements-fallout.avif",
+    "blog/assets/human-centipede/images/task-discussion.avif",
+    "blog/assets/human-centipede/images/telegram-cover.jpg",
+    "blog/assets/human-centipede/images/user-facing-failure.avif",
+    "blog/assets/human-centipede/manifest.json",
+    "blog/assets/it-hiring-automation/desk-cover.webp",
+    "blog/assets/it-hiring-automation/friday-deadline.webp",
+    "blog/assets/it-hiring-automation/telegram-cover.jpg",
+    "blog/assets/landing-notifications.png",
+    "blog/assets/pocket-16bit/blender-to-webgl.jpg",
+    "blog/assets/pocket-16bit/browser-next-gen.jpg",
+    "blog/assets/pocket-16bit/cover.jpg",
+    "blog/assets/pocket-16bit/crt-shader-closeup.jpg",
+    "blog/assets/pocket-16bit/mobile-touch-play.jpg",
+    "blog/assets/previews/arithmetic-overfitting.webp",
+    "blog/assets/previews/logs-are-not-memory.webp",
+    "blog/assets/previews/testing-web-app-ai-sandbox.webp",
+    "blog/assets/previews/three-sprints.webp",
+    "blog/assets/sonata-learning-report/architecture-preview.jpg",
+    "blog/assets/sonata-learning-report/artifact-checksums.json",
+    "blog/assets/sonata-learning-report/contextual-facts.png",
+    "blog/assets/sonata-learning-report/dialogue-metrics.csv",
+    "blog/assets/sonata-learning-report/grounding-metrics.csv",
+    "blog/assets/sonata-learning-report/language-learning.png",
+    "blog/assets/sonata-learning-report/language-metrics.csv",
+    "blog/assets/sonata-learning-report/results.json",
+    "blog/assets/sonata-learning-report/sonata-architecture-en-mobile.svg",
+    "blog/assets/sonata-learning-report/sonata-architecture-en.svg",
+    "blog/assets/sonata-learning-report/sonata-architecture-ru-mobile.svg",
+    "blog/assets/sonata-learning-report/sonata-architecture-ru.svg",
+    "blog/assets/suno-beast/metadata-en.png",
+    "blog/assets/suno-beast/metadata-ru.png",
+    "blog/assets/suno-beast/recording-en.png",
+    "blog/assets/suno-beast/recording-ru.png",
+    "blog/assets/suno-beast/settings-en.png",
+    "blog/assets/suno-beast/settings-ru.png",
+    "blog/assets/suno-beast/suno-beast-telegram.png",
+    "blog/assets/telegram-editions-two-formats/cover.png",
+    "blog/assets/vector-search-was-dead/images/memory-plugin-hero.avif",
+    "blog/assets/vector-search-was-dead/manifest.json",
+    "blog/assets/visual-novel-ai-game/images/cinematic-cafe.avif",
+    "blog/assets/visual-novel-ai-game/images/cinematic-library.avif",
+    "blog/assets/visual-novel-ai-game/images/cinematic-rainy-city.avif",
+    "blog/assets/visual-novel-ai-game/images/layered-apartment.avif",
+    "blog/assets/visual-novel-ai-game/images/layered-classroom.avif",
+    "blog/assets/visual-novel-ai-game/images/layered-park.avif",
+    "blog/assets/visual-novel-ai-game/images/main-menu.avif",
+    "blog/assets/visual-novel-ai-game/manifest.json",
+    "blog/assets/visual-novel/main-menu.svg",
+    "blog/assets/visual-novel/scene-modes.svg"
+  ],
+  "telegram_publications": {
+    "format_version": 1,
+    "posts": {
+      "adlens": {
+        "article_url": "https://lotargo.github.io/blog/posts/adlens.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "last_action": "publish",
+        "message_id": 19,
+        "post_url": "https://t.me/lotargo_blog/19",
+        "presentation": "rich-html",
+        "source_hash": "sha256:ca55aa880dfaa9c40688b0b5c36a88e39524bd1d5275c4b4e23b6f4a76782de1",
+        "telegram_source": "adlens.tg-RU.md"
+      },
+      "agent-memory-runtime-state": {
+        "article_url": "https://lotargo.github.io/blog/posts/agent-memory-runtime-state.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "last_action": "publish",
+        "message_id": 8,
+        "post_url": "https://t.me/lotargo_blog/8",
+        "presentation": "link-preview",
+        "source_hash": "sha256:8bd08c7d4aa9078fee9df241fd0efd9806d3e322f16d37bbedfdc35525439ce2",
+        "telegram_source": "agent-memory-runtime-state.tg-RU.md"
+      },
+      "ai-writes-code-who-is-programmer": {
+        "article_url": "https://lotargo.github.io/blog/posts/ai-writes-code-who-is-programmer.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "last_action": "publish",
+        "message_id": 9,
+        "post_url": "https://t.me/lotargo_blog/9",
+        "presentation": "link-preview",
+        "source_hash": "sha256:b14dd9f86c5046949005a36876c62e15178bcbec4be376eb2226e98d975b7170",
+        "telegram_source": null
+      },
+      "antigravity-hidden-models": {
+        "article_url": "https://lotargo.github.io/blog/posts/antigravity-hidden-models.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "last_action": "publish",
+        "message_id": 14,
+        "post_url": "https://t.me/lotargo_blog/14",
+        "presentation": "link-preview",
+        "source_hash": "sha256:3b5c475d01ae88fa98e2f6cd1e8d0252a7ed2fe16fb5a134f84a60158d158c4a",
+        "telegram_source": "antigravity-hidden-models.tg-RU.md"
+      },
+      "associative-rag-memory": {
+        "article_url": "https://lotargo.github.io/blog/posts/associative-rag-memory.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "last_action": "publish",
+        "message_id": 16,
+        "post_url": "https://t.me/lotargo_blog/16",
+        "presentation": "photo-caption",
+        "source_hash": "sha256:ee7423bb816c2342e8477e629254a1d76380612162f112559e9f6d7398b8d9e8",
+        "telegram_source": "associative-rag-memory.tg-RU.md"
+      },
+      "human-centipede": {
+        "article_url": "https://lotargo.github.io/blog/posts/human-centipede.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "last_action": "publish",
+        "message_id": 13,
+        "post_url": "https://t.me/lotargo_blog/13",
+        "presentation": "photo-caption",
+        "source_hash": "sha256:ff899e470b66cbd3d97cdcbca244d522e67d70f8057246293cfbdbe98724e7e0",
+        "telegram_source": "human-centipede.tg-RU.md"
+      },
+      "it-hiring-automation": {
+        "article_url": "https://lotargo.github.io/blog/posts/it-hiring-automation.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "last_action": "edit",
+        "message_id": 18,
+        "post_url": "https://t.me/lotargo_blog/18",
+        "presentation": "rich-html",
+        "source_hash": "sha256:767c18c2862948a8d4b93d68a5cee99930041e50b59b84f1047eb444951a66b7",
+        "telegram_source": "it-hiring-automation.tg-RU.md"
+      },
+      "pocket-16bit": {
+        "article_url": "https://lotargo.github.io/blog/posts/pocket-16bit.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "last_action": "publish",
+        "message_id": 20,
+        "post_url": "https://t.me/lotargo_blog/20",
+        "presentation": "rich-html",
+        "source_hash": "sha256:3044fdd12cb5ba8569963472d03a21b4c93d61c49f25bca6c678cb60ec0cda7b",
+        "telegram_source": "pocket-16bit.tg-RU.md"
+      },
+      "sonata-learning-report": {
+        "article_url": "https://lotargo.github.io/blog/posts/sonata-learning-report.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "last_action": "publish",
+        "message_id": 15,
+        "post_url": "https://t.me/lotargo_blog/15",
+        "presentation": "photo-caption",
+        "source_hash": "sha256:6b3e69db11045d82b15817a7fde3fca2f2fce78e7e0ee57ba1604efed5965fe5",
+        "telegram_source": "sonata-learning-report.tg-RU.md"
+      },
+      "suno-beast": {
+        "article_url": "https://lotargo.github.io/blog/posts/suno-beast.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "last_action": "publish",
+        "message_id": 17,
+        "post_url": "https://t.me/lotargo_blog/17",
+        "presentation": "link-preview",
+        "source_hash": "sha256:ebf81e4012b525532510921cd2ba01bec7288903c17180d6021dc7f7c78f4188",
+        "telegram_source": "suno-beast.tg-RU.md"
+      },
+      "telegram-blog-publishing": {
+        "article_url": "https://lotargo.github.io/blog/posts/telegram-blog-publishing.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "message_id": 3,
+        "post_url": "https://t.me/lotargo_blog/3",
+        "source_hash": "sha256:75c425241cea4e69dad869d62557edde6c4bec08253f50be8165c98d705016bb"
+      },
+      "telegram-editions-two-formats": {
+        "article_url": "https://lotargo.github.io/blog/posts/telegram-editions-two-formats.html",
+        "channel_id": -1004375080506,
+        "channel_username": "lotargo_blog",
+        "message_id": 4,
+        "post_url": "https://t.me/lotargo_blog/4",
+        "presentation": "photo-caption",
+        "source_hash": "sha256:0614fe52634f78e69db067c7101309e9aac43a7324573a08dfac9f7842112c4d",
+        "telegram_source": "telegram-editions-two-formats.tg-RU.md"
+      }
+    }
+  }
+}

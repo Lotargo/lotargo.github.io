@@ -102,6 +102,8 @@ Machine-readable validation is defined in:
 schemas/article-bundle.schema.json
 ```
 
+The publishing commands validate a copy of the metadata. For older bundles, a missing `html` defaults to `article.html` and a missing `post.notify` defaults to `false`. Inline Telegram options use `distribution.telegram.ru`. A separate `distribution.json` is checked by the Telegram edition validator.
+
 ## Canonical Metadata
 
 `article.json` is the source of truth for:

@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import json
 import shutil
 import sys
 from pathlib import Path
@@ -20,9 +19,13 @@ from article_bundle import (
     BundleError,
     archive_directory,
     discover_staged_bundle,
+    ensure_inside,
     install_bundle,
     load_manifest,
     open_bundle,
+    read_bundle_manifest,
+    safe_relative_path,
+    validate_bundle_tree,
 )
 from render_article import RenderError, render_bundle
 from telegram_preview import (
@@ -39,19 +42,6 @@ def fail(message: str) -> "NoReturn":
     raise PublishError(message)
 
 
-def read_raw_manifest(bundle_root: Path) -> dict:
-    path = bundle_root / "article.json"
-    if not path.is_file():
-        fail("Bundle must contain article.json")
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        fail(f"Cannot read article.json: {exc}")
-    if not isinstance(value, dict):
-        fail("article.json must contain a JSON object")
-    return value
-
-
 def validate_telegram_editions(bundle_root: Path, *, verbose: bool = True) -> None:
     editions = validate_bundle_telegram_editions(bundle_root)
     if not verbose:
@@ -65,11 +55,9 @@ def validate_telegram_editions(bundle_root: Path, *, verbose: bool = True) -> No
 
 
 def prepare_bundle(bundle_root: Path, force: bool = False, *, verbose: bool = True) -> Path:
-    raw = read_raw_manifest(bundle_root)
-    html_value = raw.get("html", "article.html")
-    if not isinstance(html_value, str) or not html_value:
-        fail("html must be a relative path")
-    html_path = bundle_root / html_value
+    raw = read_bundle_manifest(bundle_root)
+    html_rel = safe_relative_path(raw.get("html", "article.html"), "html")
+    html_path = ensure_inside(bundle_root, bundle_root / html_rel)
     should_render = force or "render" in raw or not html_path.is_file()
     if should_render:
         html_path = render_bundle(bundle_root)
@@ -78,6 +66,8 @@ def prepare_bundle(bundle_root: Path, force: bool = False, *, verbose: bool = Tr
 
 
 def render_command(args: argparse.Namespace) -> None:
+    validate_bundle_tree(args.bundle_dir)
+    read_bundle_manifest(args.bundle_dir)
     output = render_bundle(args.bundle_dir, args.template)
     validate_telegram_editions(args.bundle_dir)
     print(f"Rendered article: {output}")
@@ -100,6 +90,7 @@ def install_command(args: argparse.Namespace) -> None:
 
 def pack_command(args: argparse.Namespace) -> None:
     source = args.bundle_dir.resolve()
+    validate_bundle_tree(source)
     prepare_bundle(source, force=args.render)
     manifest = load_manifest(source)
     data = archive_directory(source, args.archive_format)

@@ -1,7 +1,11 @@
+import asyncio
 import base64
+import hashlib
 import io
 import json
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -46,11 +50,17 @@ class BlogPublishingTests(unittest.TestCase):
             self.assertIn("content/telegram.md", archive.namelist())
             self.assertNotIn("internal-notes.txt", archive.namelist())
             self.assertEqual(archive.read("assets/cover.png"), b"fixture cover")
-        packed = self.root / "packed.zip"
-        packed.write_bytes(data)
+            packed = self.root / "packed.zip"
+            with zipfile.ZipFile(packed, "w", compression=zipfile.ZIP_STORED) as transport:
+                for name in reversed(archive.namelist()):
+                    entry = zipfile.ZipInfo(name, (2031, 4, 5, 6, 7, 8))
+                    transport.writestr(entry, archive.read(name))
         with patch("zipfile.time.localtime", return_value=(2030, 1, 1, 0, 0, 0, 1, 1, -1)):
-            reopened = blog_mcp.article_preview(str(packed))
+            reopened, rebuilt = blog_mcp.prepare_article(str(packed))
         self.assertEqual(reopened["preview_id"], preview["preview_id"])
+        self.assertEqual(rebuilt, data)
+        self.assertEqual(preview["archive_sha256"], hashlib.sha256(data).hexdigest())
+        self.assertNotEqual(preview["preview_id"], preview["archive_sha256"])
 
     def test_article_publish_commits_only_the_validated_bundle(self) -> None:
         preview = blog_mcp.article_preview(str(self.bundle))
@@ -67,18 +77,65 @@ class BlogPublishingTests(unittest.TestCase):
         self.assertEqual(publication["state"], "queued")
         for call in gh.call_args_list:
             self.assertEqual(call.args, ("api", "graphql", "--input", "-"))
+        query_variables = gh.call_args_list[0].kwargs["data"]["variables"]
+        self.assertEqual(
+            (query_variables["owner"], query_variables["name"]), ("Lotargo", "lotargo.github.io"),
+        )
         request = gh.call_args.kwargs["data"]["variables"]["input"]
         self.assertEqual(request["expectedHeadOid"], "head")
+        self.assertEqual(
+            request["branch"],
+            {"repositoryNameWithOwner": preview["repository"], "branchName": preview["branch"]},
+        )
         addition, = request["fileChanges"]["additions"]
         self.assertEqual(addition["path"], ".article-import/example-article/bundle.zip")
-        with zipfile.ZipFile(io.BytesIO(base64.b64decode(addition["contents"]))) as archive:
+        data = base64.b64decode(addition["contents"])
+        self.assertEqual(hashlib.sha256(data).hexdigest(), preview["archive_sha256"])
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
             self.assertIn("article.html", archive.namelist())
 
-        (self.bundle / "assets/cover.png").write_bytes(b"changed")
+    def assert_preview_stale(self, preview_id: str) -> None:
         with patch.object(blog_mcp, "github") as gh:
-            with self.assertRaisesRegex(ValueError, "changed since preview"):
-                blog_mcp.article_publish(str(self.bundle), preview["preview_id"])
+            with self.assertRaisesRegex(ValueError, "PREVIEW_STALE"):
+                blog_mcp.article_publish(str(self.bundle), preview_id)
         gh.assert_not_called()
+
+    def test_article_approval_is_bound_to_content_and_destinations(self) -> None:
+        preview = blog_mcp.article_preview(str(self.bundle))
+        approved = preview["preview_id"]
+        self.assert_preview_stale(preview["archive_sha256"])
+
+        for name in ("content/ru.md", "content/telegram.md", "assets/cover.png"):
+            with self.subTest(file=name):
+                path = self.bundle / name
+                original = path.read_bytes()
+                try:
+                    path.write_bytes(original + b"\nChanged")
+                    self.assert_preview_stale(approved)
+                finally:
+                    path.write_bytes(original)
+
+        for key, value in {
+            "REPOSITORY": "example/portfolio",
+            "BRANCH": "preview",
+            "SITE": "https://example.test/portfolio",
+            "CHANNEL": "@preview_fixture",
+        }.items():
+            with self.subTest(destination=key), patch.object(blog_mcp, key, value):
+                self.assert_preview_stale(approved)
+
+    def test_changed_legacy_html_invalidates_approval(self) -> None:
+        _, data = blog_mcp.prepare_article(str(self.bundle))
+        html_path = self.bundle / "article.html"
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            html_path.write_bytes(archive.read("article.html"))
+        self.manifest.pop("render")
+        self.manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")
+        approved = blog_mcp.article_preview(str(self.bundle))["preview_id"]
+
+        html_path.write_bytes(html_path.read_bytes() + b"\n<!-- changed -->")
+
+        self.assert_preview_stale(approved)
 
     def test_rich_article_sends_and_edits_with_multipart_cover(self) -> None:
         preview = self.root / "preview"
@@ -165,6 +222,48 @@ class BlogPublishingTests(unittest.TestCase):
                     "fixture", "sendRichMessage",
                     {"chat_id": "-1001", "rich_message": {"html": preview["html"]}},
                 )
+
+
+class BlogMcpTransportTests(unittest.IsolatedAsyncioTestCase):
+    async def test_cli_and_mcp_share_the_article_approval(self) -> None:
+        try:
+            from mcp import ClientSession, StdioServerParameters
+            from mcp.client.stdio import stdio_client
+        except ModuleNotFoundError as exc:
+            if exc.name != "mcp":
+                raise
+            self.skipTest("Install requirements-blog-mcp.txt to test the MCP transport")
+
+        entry = str(blog_mcp.ROOT / "scripts/blog_mcp.py")
+        bundle = str(blog_mcp.ROOT / "examples/article-bundle")
+        report = await asyncio.to_thread(
+            subprocess.run,
+            [sys.executable, "-B", entry, "article-preview", bundle],
+            check=True, capture_output=True, encoding="utf-8", timeout=20,
+        )
+        cli_preview = json.loads(report.stdout)
+        with tempfile.TemporaryDirectory() as isolated:
+            server = StdioServerParameters(
+                command=sys.executable,
+                args=["-B", entry, "serve"],
+                cwd=isolated,
+                env={"PATH": isolated, "GH_CONFIG_DIR": isolated, "GH_PROMPT_DISABLED": "1"},
+            )
+            async with (
+                asyncio.timeout(20),
+                stdio_client(server) as (reader, writer),
+                ClientSession(reader, writer) as session,
+            ):
+                await session.initialize()
+                preview = await session.call_tool("article_preview", {"bundle": bundle})
+                self.assertFalse(preview.isError, preview.content)
+                self.assertEqual(preview.structuredContent, cli_preview)
+
+                stale = await session.call_tool("article_publish", {
+                    "bundle": bundle, "preview_id": cli_preview["archive_sha256"],
+                })
+                self.assertTrue(stale.isError, stale.content)
+                self.assertIn("PREVIEW_STALE", stale.content[0].text)
 
 
 if __name__ == "__main__":

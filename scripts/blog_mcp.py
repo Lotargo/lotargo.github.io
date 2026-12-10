@@ -23,7 +23,10 @@ for import_root in (ROOT, ROOT / "scripts"):
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))
 
-from article_bundle import MAX_FILE_SIZE, SLUG_RE, install_bundle, load_manifest, open_bundle
+from article_bundle import (
+    MAX_FILE_SIZE, SLUG_RE, install_bundle, load_manifest, open_bundle, validate_bundle_tree,
+    write_zip_file,
+)
 from publish_article import prepare_bundle
 from scripts.publish_telegram_article import load_article, rich_article_payload
 from scripts.telegram_preview import validate_bundle_telegram_editions
@@ -36,9 +39,10 @@ CHANNEL = "@lotargo_blog"
 RICH_WORKFLOW = "publish-telegram-rich.yml"
 ARTICLE_WORKFLOW = "publish-blog-to-telegram.yml"
 RUN_FIELDS = "databaseId,displayTitle,status,conclusion,url,headSha"
+ARTICLE_PREVIEW_VERSION = 1
 HEAD_QUERY = """
-query($ref: String!, $staged: String!, $publisher: String!) {
-  repository(owner: "Lotargo", name: "lotargo.github.io") {
+query($owner: String!, $name: String!, $ref: String!, $staged: String!, $publisher: String!) {
+  repository(owner: $owner, name: $name) {
     ref(qualifiedName: $ref) { target { oid } }
     staged: object(expression: $staged) { oid }
     publisher: object(expression: $publisher) { oid }
@@ -75,11 +79,10 @@ def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes
     with tempfile.TemporaryDirectory(prefix="lotargo-article-") as temporary:
         work = Path(temporary)
         with open_bundle(Path(bundle).expanduser().resolve()) as source:
-            if any(path.is_symlink() for path in source.rglob("*")):
-                raise ValueError("The article bundle contains symbolic links")
             draft = work / "bundle"
-            shutil.copytree(source, draft)
+            shutil.copytree(source, draft, symlinks=True)
 
+        validate_bundle_tree(draft)
         prepare_bundle(draft, verbose=False)
         manifest = load_manifest(draft)
         scratch = work / "preview"
@@ -102,33 +105,59 @@ def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes
             files.add(distribution)
         if manifest.assets_path is not None:
             files.update(path for path in manifest.assets_path.rglob("*") if path.is_file())
+        file_hashes = {}
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, "w") as zipped:
-            for path in sorted(files):
-                # The default ZipInfo timestamp keeps approval IDs stable over time.
-                entry = zipfile.ZipInfo(path.relative_to(draft).as_posix())
-                zipped.writestr(
-                    entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED
-                )
+            for name, path in sorted((path.relative_to(draft).as_posix(), path) for path in files):
+                content = path.read_bytes()
+                write_zip_file(zipped, name, content)
+                file_hashes[name] = hashlib.sha256(content).hexdigest()
         data = archive.getvalue()
         if len(data) > MAX_FILE_SIZE:
             raise ValueError("The packed article exceeds the staging file size limit")
 
-        telegram_html = telegram.message_html
-        if telegram.presentation == "rich-html":
-            telegram_html = rich_article_payload(telegram)["html"]
+        telegram_html = None
+        telegram_cover = None
+        telegram_approval = None
+        if telegram.enabled:
+            telegram_html = telegram.message_html
+            if telegram.presentation == "rich-html":
+                telegram_html = rich_article_payload(telegram)["html"]
+            if telegram.cover_path is not None:
+                telegram_cover = telegram.cover_path.name
+            telegram_approval = {
+                "channel": CHANNEL,
+                "presentation": telegram.presentation,
+                "html_sha256": hashlib.sha256(telegram_html.encode("utf-8")).hexdigest(),
+                "cover_sha256": (
+                    hashlib.sha256(telegram.cover_path.read_bytes()).hexdigest()
+                    if telegram.cover_path is not None else None
+                ),
+            }
+        destination = {"repository": REPOSITORY, "branch": BRANCH, "site_url": SITE}
+        approval = {
+            "version": ARTICLE_PREVIEW_VERSION,
+            "operation": "article_publish",
+            "destination": destination,
+            "files": list(file_hashes.items()),
+            "html_sha256": file_hashes[manifest.html_path.relative_to(draft).as_posix()],
+            "telegram": telegram_approval,
+        }
+        approval_bytes = json.dumps(
+            approval, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
         result = {
             "slug": manifest.slug,
             "article_url": telegram.article_url,
+            **destination,
             "title": telegram.title,
             "telegram_channel": CHANNEL if telegram.enabled else None,
             "telegram_presentation": telegram.presentation,
-            "telegram_html": telegram_html if telegram.enabled else None,
-            "telegram_cover": (
-                telegram.cover_path.name if telegram.enabled and telegram.cover_path else None
-            ),
+            "telegram_html": telegram_html,
+            "telegram_cover": telegram_cover,
             "size_bytes": len(data),
-            "preview_id": hashlib.sha256(data).hexdigest(),
+            "archive_sha256": hashlib.sha256(data).hexdigest(),
+            "preview_id": hashlib.sha256(approval_bytes).hexdigest(),
         }
         if output is not None:
             preview = Path(output).expanduser().resolve()
@@ -157,23 +186,30 @@ def article_publish(bundle: str, preview_id: str) -> dict[str, Any]:
     """After the user has approved publication, queue that article preview for the site and Telegram."""
     result, data = prepare_article(bundle)
     if result["preview_id"] != preview_id:
-        raise ValueError("The article changed since preview. Preview the current bundle first.")
+        raise ValueError(
+            "PREVIEW_STALE: The article changed since preview or has a different destination. "
+            "Preview the current bundle first."
+        )
     slug = result["slug"]
+    repository_name = result["repository"]
+    owner, name = repository_name.split("/", 1)
+    branch_name = result["branch"]
     directory = f".article-import/{slug}"
-    branch = f"refs/heads/{BRANCH}"
     repository = json.loads(github(
         "api", "graphql", "--input", "-",
         data={
             "query": HEAD_QUERY,
             "variables": {
-                "ref": branch,
-                "staged": f"{BRANCH}:{directory}",
-                "publisher": f"{BRANCH}:scripts/blog_mcp.py",
+                "owner": owner,
+                "name": name,
+                "ref": f"refs/heads/{branch_name}",
+                "staged": f"{branch_name}:{directory}",
+                "publisher": f"{branch_name}:scripts/blog_mcp.py",
             },
         },
     ))["data"]["repository"]
     if not repository["publisher"]:
-        raise RuntimeError("The blog publishing integration is awaiting activation on GitHub main")
+        raise RuntimeError(f"The blog publishing integration is awaiting activation on {branch_name}")
     if repository["staged"]:
         raise RuntimeError(f"An import for {slug} is already staged. Check the import run first.")
     commit = json.loads(github(
@@ -182,7 +218,7 @@ def article_publish(bundle: str, preview_id: str) -> dict[str, Any]:
             "query": COMMIT_QUERY,
             "variables": {
                 "input": {
-                    "branch": {"repositoryNameWithOwner": REPOSITORY, "branchName": BRANCH},
+                    "branch": {"repositoryNameWithOwner": repository_name, "branchName": branch_name},
                     "expectedHeadOid": repository["ref"]["target"]["oid"],
                     "message": {"headline": f"Stage article bundle: {slug}"},
                     "fileChanges": {
@@ -199,11 +235,13 @@ def article_publish(bundle: str, preview_id: str) -> dict[str, Any]:
         "state": "queued",
         "slug": slug,
         "preview_id": preview_id,
+        "repository": repository_name,
+        "branch": branch_name,
         "article_url": result["article_url"],
         "telegram_channel": result["telegram_channel"],
         "commit": commit["oid"],
         "commit_url": commit["url"],
-        "runs_url": f"https://github.com/{REPOSITORY}/actions/workflows/import-article-assets.yml",
+        "runs_url": f"https://github.com/{repository_name}/actions/workflows/import-article-assets.yml",
     }
 
 

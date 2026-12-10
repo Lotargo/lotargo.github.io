@@ -16,16 +16,18 @@ import argparse
 import base64
 import io
 import json
+import ntpath
 import re
 import shutil
 import sys
 import tarfile
 import tempfile
+import unicodedata
 import zipfile
 from dataclasses import dataclass
-from datetime import date
+from functools import cache
 from html.parser import HTMLParser
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Iterable
 from urllib.parse import unquote, urlsplit
 
@@ -38,6 +40,7 @@ IMAGE_ASSET_SUFFIXES = {".avif", ".webp", ".png", ".jpg", ".jpeg", ".gif", ".svg
 ALLOWED_ASSET_SUFFIXES = IMAGE_ASSET_SUFFIXES | {
     ".mp4", ".webm", ".mp3", ".ogg", ".wav", ".json", ".txt", ".csv",
 }
+is_windows_reserved = getattr(ntpath, "isreserved", lambda name: PureWindowsPath(name).is_reserved())
 
 
 class BundleError(RuntimeError):
@@ -71,11 +74,23 @@ def fail(message: str) -> "NoReturn":
     raise BundleError(message)
 
 
-def safe_relative_path(value: str, field: str) -> Path:
-    path = Path(value)
-    if path.is_absolute() or ".." in path.parts:
+def portable_path(value: str, field: str, *, allow_root: bool = False) -> PurePosixPath:
+    path = PurePosixPath(value)
+    if path.is_absolute() or (not path.parts and not allow_root):
         fail(f"{field} must be a safe relative path: {value}")
+    for part in path.parts:
+        if (
+            part == ".."
+            or part.endswith((".", " "))
+            or any(char in '<>:"|?*\\' or ord(char) < 32 for char in part)
+            or is_windows_reserved(part)
+        ):
+            fail(f"{field} must be a safe relative path: {value}")
     return path
+
+
+def safe_relative_path(value: str, field: str) -> Path:
+    return Path(*portable_path(Path(value).as_posix(), field).parts)
 
 
 def ensure_inside(root: Path, candidate: Path) -> Path:
@@ -94,27 +109,59 @@ def decode_base64_archive(path: Path) -> bytes:
         fail(f"Invalid base64 bundle {path}: {exc}")
 
 
+def validate_tree(
+    entries: Iterable[tuple[str, bool, int]], root: Path | None = None,
+) -> None:
+    members: set[str] = set()
+    paths: dict[str, tuple[str, bool]] = {}
+    total_size = 0
+    for name, directory, size in entries:
+        path = portable_path(name, "Bundle entry", allow_root=directory)
+        logical_path = path.as_posix()
+        if logical_path in members:
+            fail(f"Duplicate bundle entry: {name}")
+        members.add(logical_path)
+        if root is not None:
+            ensure_inside(root, root / Path(*path.parts))
+        for parent in (*reversed(path.parents), path):
+            if not parent.parts:
+                continue
+            spelling = parent.as_posix()
+            key = unicodedata.normalize("NFC", spelling).casefold()
+            entry = (spelling, parent != path or directory)
+            previous = paths.setdefault(key, entry)
+            if previous != entry:
+                fail(f"Conflicting bundle paths: {previous[0]} and {spelling}")
+
+        if not 0 <= size <= MAX_FILE_SIZE:
+            fail(f"File exceeds GitHub's practical size limit: {name}")
+        total_size += size
+        if total_size > MAX_TOTAL_SIZE:
+            fail("Bundle is larger than the configured 500 MiB limit")
+
+
 def safe_tar_members(archive: tarfile.TarFile, destination: Path) -> Iterable[tarfile.TarInfo]:
-    destination = destination.resolve()
-    for member in archive.getmembers():
-        target = (destination / member.name).resolve()
-        if target != destination and destination not in target.parents:
-            fail(f"Unsafe TAR path: {member.name}")
-        if member.issym() or member.islnk() or member.isdev():
-            fail(f"Links and device files are forbidden: {member.name}")
-        yield member
+    members = archive.getmembers()
+    for member in members:
+        if not (member.isfile() or member.isdir()):
+            fail(f"Only regular files and directories are allowed in TAR: {member.name}")
+    validate_tree(
+        ((member.name, member.isdir(), member.size) for member in members), destination,
+    )
+    return members
 
 
 def safe_zip_members(archive: zipfile.ZipFile, destination: Path) -> Iterable[zipfile.ZipInfo]:
-    destination = destination.resolve()
-    for member in archive.infolist():
-        target = (destination / member.filename).resolve()
-        if target != destination and destination not in target.parents:
-            fail(f"Unsafe ZIP path: {member.filename}")
-        mode = member.external_attr >> 16
-        if mode & 0o170000 == 0o120000:
-            fail(f"Symbolic links are forbidden: {member.filename}")
-        yield member
+    members = archive.infolist()
+    for member in members:
+        mode = (member.external_attr >> 16) & 0o170000
+        if mode not in (0, 0o100000, 0o040000):
+            fail(f"Only regular files and directories are allowed in ZIP: {member.filename}")
+    validate_tree(
+        ((member.orig_filename, member.is_dir(), member.file_size) for member in members),
+        destination,
+    )
+    return members
 
 
 def extract_archive_bytes(data: bytes, destination: Path) -> None:
@@ -122,14 +169,14 @@ def extract_archive_bytes(data: bytes, destination: Path) -> None:
     if zipfile.is_zipfile(stream):
         stream.seek(0)
         with zipfile.ZipFile(stream) as archive:
-            members = list(safe_zip_members(archive, destination))
+            members = safe_zip_members(archive, destination)
             archive.extractall(destination, members=members)
         return
 
     stream.seek(0)
     try:
         with tarfile.open(fileobj=stream, mode="r:*") as archive:
-            members = list(safe_tar_members(archive, destination))
+            members = safe_tar_members(archive, destination)
             archive.extractall(destination, members=members, filter="data")
         return
     except tarfile.TarError as exc:
@@ -139,6 +186,7 @@ def extract_archive_bytes(data: bytes, destination: Path) -> None:
 def open_bundle(input_path: Path) -> TemporaryBundle:
     input_path = input_path.resolve()
     if input_path.is_dir():
+        validate_bundle_tree(input_path)
         return TemporaryBundle(input_path)
     if not input_path.is_file():
         fail(f"Bundle does not exist: {input_path}")
@@ -147,13 +195,16 @@ def open_bundle(input_path: Path) -> TemporaryBundle:
     destination = Path(temporary.name)
     lower_name = input_path.name.lower()
 
-    if lower_name.endswith(".b64"):
-        data = decode_base64_archive(input_path)
-    else:
-        data = input_path.read_bytes()
-
-    extract_archive_bytes(data, destination)
-    root = normalize_bundle_root(destination)
+    try:
+        if lower_name.endswith(".b64"):
+            data = decode_base64_archive(input_path)
+        else:
+            data = input_path.read_bytes()
+        extract_archive_bytes(data, destination)
+        root = normalize_bundle_root(destination)
+    except BaseException:
+        temporary.cleanup()
+        raise
     return TemporaryBundle(root, temporary)
 
 
@@ -168,7 +219,29 @@ def normalize_bundle_root(root: Path) -> Path:
     return root
 
 
-def load_manifest(bundle_root: Path) -> BundleManifest:
+@cache
+def manifest_schema_validator():
+    try:
+        from jsonschema import Draft202012Validator
+    except ImportError as exc:
+        raise BundleError("Install requirements-publishing.txt to validate Article Bundle v1") from exc
+    schema_path = Path(__file__).resolve().parents[1] / "schemas" / "article-bundle.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    return Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
+
+
+def validate_manifest_schema(raw: Any) -> None:
+    if not isinstance(raw, dict):
+        fail("article.json must contain a JSON object")
+    normalized = {"html": "article.html", **raw}
+    if isinstance(raw.get("post"), dict):
+        normalized["post"] = {"notify": False, **raw["post"]}
+    error = next(manifest_schema_validator().iter_errors(normalized), None)
+    if error is not None:
+        fail(f"article.json {error.json_path}: {error.message}")
+
+
+def read_bundle_manifest(bundle_root: Path) -> dict[str, Any]:
     manifest_path = bundle_root / "article.json"
     if not manifest_path.is_file():
         fail("Bundle must contain article.json at its root")
@@ -177,35 +250,24 @@ def load_manifest(bundle_root: Path) -> BundleManifest:
         raw = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         fail(f"Cannot read article.json: {exc}")
+    validate_manifest_schema(raw)
+    return raw
 
-    if raw.get("format_version") != 1:
-        fail("article.json format_version must equal 1")
 
-    slug = raw.get("slug")
-    if not isinstance(slug, str) or not SLUG_RE.fullmatch(slug):
+def load_manifest(bundle_root: Path) -> BundleManifest:
+    validate_bundle_tree(bundle_root)
+    raw = read_bundle_manifest(bundle_root)
+    slug = raw["slug"]
+    if not SLUG_RE.fullmatch(slug):
         fail("slug must use lowercase kebab-case")
-
-    raw_date = raw.get("date")
-    try:
-        date.fromisoformat(raw_date)
-    except (TypeError, ValueError):
-        fail("date must use YYYY-MM-DD")
 
     html_rel = safe_relative_path(raw.get("html", "article.html"), "html")
     html_path = ensure_inside(bundle_root, bundle_root / html_rel)
     if not html_path.is_file() or html_path.suffix.lower() != ".html":
         fail(f"Rendered HTML is missing: {html_rel}")
 
-    sources = raw.get("sources")
-    if not isinstance(sources, dict) or not sources:
-        fail("sources must map language codes to Markdown files")
-
     source_paths: dict[str, Path] = {}
-    for language, value in sources.items():
-        if not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?", language):
-            fail(f"Invalid language code: {language}")
-        if not isinstance(value, str):
-            fail(f"Source path for {language} must be a string")
+    for language, value in raw["sources"].items():
         source_rel = safe_relative_path(value, f"sources.{language}")
         source_path = ensure_inside(bundle_root, bundle_root / source_rel)
         if not source_path.is_file() or source_path.suffix.lower() != ".md":
@@ -215,8 +277,6 @@ def load_manifest(bundle_root: Path) -> BundleManifest:
     assets_path: Path | None = None
     assets_value = raw.get("assets", "assets")
     if assets_value is not None:
-        if not isinstance(assets_value, str):
-            fail("assets must be a relative directory path or null")
         assets_rel = safe_relative_path(assets_value, "assets")
         candidate = ensure_inside(bundle_root, bundle_root / assets_rel)
         if candidate.exists() and not candidate.is_dir():
@@ -224,50 +284,30 @@ def load_manifest(bundle_root: Path) -> BundleManifest:
         if candidate.is_dir():
             assets_path = candidate
 
-    validate_post_metadata(raw.get("post"))
-    validate_file_limits(bundle_root, assets_path)
+    if assets_path:
+        for path in assets_path.rglob("*"):
+            if path.is_file() and path.suffix.lower() not in ALLOWED_ASSET_SUFFIXES:
+                fail(f"Unsupported asset extension: {path.relative_to(bundle_root)}")
     validate_html(html_path, slug)
 
     return BundleManifest(raw, bundle_root, slug, html_path, source_paths, assets_path)
 
 
-def validate_localized(value: Any, field: str, required: bool = True) -> None:
-    if value is None and not required:
-        return
-    if not isinstance(value, dict) or not value:
-        fail(f"post.{field} must be a language map")
-    for language, text in value.items():
-        if not isinstance(language, str) or not isinstance(text, str) or not text.strip():
-            fail(f"post.{field} contains an invalid localized value")
-
-
-def validate_post_metadata(post: Any) -> None:
-    if not isinstance(post, dict):
-        fail("article.json must contain a post object")
-    for field in ("type", "title", "shortTitle", "description"):
-        validate_localized(post.get(field), field)
-    validate_localized(post.get("notificationTitle"), "notificationTitle", required=False)
-    validate_localized(post.get("notificationText"), "notificationText", required=False)
-    if "notify" in post and not isinstance(post["notify"], bool):
-        fail("post.notify must be true or false")
-
-
-def validate_file_limits(bundle_root: Path, assets_path: Path | None) -> None:
-    total_size = 0
+def bundle_tree_entries(bundle_root: Path) -> Iterable[tuple[str, bool, int]]:
     for path in bundle_root.rglob("*"):
-        if not path.is_file():
-            continue
-        size = path.stat().st_size
-        total_size += size
-        if size > MAX_FILE_SIZE:
-            fail(f"File exceeds GitHub's practical size limit: {path.relative_to(bundle_root)}")
-    if total_size > MAX_TOTAL_SIZE:
-        fail("Bundle is larger than the configured 500 MB limit")
+        name = path.relative_to(bundle_root).as_posix()
+        if path.is_symlink() or path.is_junction():
+            fail(f"Links are forbidden in an article bundle: {name}")
+        if path.is_dir():
+            yield name, True, 0
+        elif path.is_file():
+            yield name, False, path.stat().st_size
+        else:
+            fail(f"Only regular files and directories are allowed in a bundle: {name}")
 
-    if assets_path:
-        for path in assets_path.rglob("*"):
-            if path.is_file() and path.suffix.lower() not in ALLOWED_ASSET_SUFFIXES:
-                fail(f"Unsupported asset extension: {path.relative_to(bundle_root)}")
+
+def validate_bundle_tree(bundle_root: Path) -> None:
+    validate_tree(bundle_tree_entries(bundle_root))
 
 
 def validate_html(path: Path, slug: str) -> None:
@@ -481,13 +521,24 @@ def install_command(args: argparse.Namespace) -> None:
         print(f"Installed article bundle: {manifest.slug}")
 
 
+def write_zip_file(archive: zipfile.ZipFile, name: str, data: bytes) -> None:
+    entry = zipfile.ZipInfo(name)
+    entry.create_system = 3  # Store the same Unix permissions on every platform.
+    entry.external_attr = 0o100644 << 16
+    archive.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+
+
 def archive_directory(source: Path, archive_format: str) -> bytes:
     if archive_format == "zip":
         output = io.BytesIO()
-        with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-            for path in sorted(source.rglob("*")):
-                if path.is_file():
-                    archive.write(path, path.relative_to(source).as_posix())
+        files = sorted(
+            (path.relative_to(source).as_posix(), path)
+            for path in source.rglob("*")
+            if path.is_file()
+        )
+        with zipfile.ZipFile(output, "w") as archive:
+            for name, path in files:
+                write_zip_file(archive, name, path.read_bytes())
         return output.getvalue()
 
     output = io.BytesIO()

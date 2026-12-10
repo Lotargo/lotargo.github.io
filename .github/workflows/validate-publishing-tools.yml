@@ -4,25 +4,33 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'scripts/article_bundle.py'
-      - 'scripts/render_article.py'
-      - 'scripts/publish_article.py'
+      - 'scripts/*article*.py'
+      - 'scripts/*telegram*.py'
+      - 'scripts/blog_mcp.py'
+      - 'scripts/import_asset_bundle.py'
       - 'templates/article.html'
-      - 'tests/test_article_bundle.py'
-      - 'tests/test_render_article.py'
-      - 'schemas/article-bundle.schema.json'
+      - 'tests/**'
+      - 'schemas/**'
+      - 'examples/article-bundle/**'
+      - 'blog/content/*.article.json'
+      - 'assets/js/blog-posts.js'
       - 'requirements-publishing.txt'
+      - 'requirements-blog-mcp.txt'
       - '.github/workflows/validate-publishing-tools.yml'
   pull_request:
     paths:
-      - 'scripts/article_bundle.py'
-      - 'scripts/render_article.py'
-      - 'scripts/publish_article.py'
+      - 'scripts/*article*.py'
+      - 'scripts/*telegram*.py'
+      - 'scripts/blog_mcp.py'
+      - 'scripts/import_asset_bundle.py'
       - 'templates/article.html'
-      - 'tests/test_article_bundle.py'
-      - 'tests/test_render_article.py'
-      - 'schemas/article-bundle.schema.json'
+      - 'tests/**'
+      - 'schemas/**'
+      - 'examples/article-bundle/**'
+      - 'blog/content/*.article.json'
+      - 'assets/js/blog-posts.js'
       - 'requirements-publishing.txt'
+      - 'requirements-blog-mcp.txt'
       - '.github/workflows/validate-publishing-tools.yml'
 
 permissions:
@@ -41,19 +49,19 @@ jobs:
           python-version: '3.12'
 
       - name: Install publishing dependencies
-        run: python -m pip install --disable-pip-version-check -r requirements-publishing.txt
+        run: python -m pip install --disable-pip-version-check -r requirements-blog-mcp.txt
 
       - name: Compile publishing tools
-        run: |
-          python -m py_compile scripts/article_bundle.py
-          python -m py_compile scripts/render_article.py
-          python -m py_compile scripts/publish_article.py
+        run: python -m compileall -q scripts
 
       - name: Run publishing tests
-        run: python -m unittest tests.test_article_bundle tests.test_render_article -v
+        run: |
+          python -m unittest discover -s tests -v
+          python -m unittest discover -s scripts -v
 
       - name: Render and validate example bundle
         run: |
-          rm -f examples/article-bundle/article.html
-          python scripts/publish_article.py render examples/article-bundle
-          python scripts/publish_article.py validate examples/article-bundle
+          example="$RUNNER_TEMP/lotargo-example"
+          cp -R examples/article-bundle "$example"
+          python scripts/publish_article.py render "$example"
+          python scripts/publish_article.py validate "$example"

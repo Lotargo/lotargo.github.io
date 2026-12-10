@@ -14,22 +14,25 @@
   ],
   "properties": {
     "format_version": {
+      "type": "integer",
       "const": 1
     },
     "slug": {
       "type": "string",
-      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])"
     },
     "date": {
       "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
       "format": "date"
     },
     "html": {
       "type": "string",
+      "pattern": "\\.[hH][tT][mM][lL]$",
       "default": "article.html"
     },
     "render": {
-      "type": "object",
+      "type": ["object", "null"],
       "additionalProperties": false,
       "properties": {
         "engine": {
@@ -49,24 +52,33 @@
     "sources": {
       "type": "object",
       "required": ["en", "ru"],
-      "properties": {
-        "en": {
-          "type": "string",
-          "pattern": "\\.md$"
-        },
-        "ru": {
-          "type": "string",
-          "pattern": "\\.md$"
-        }
+      "propertyNames": {
+        "pattern": "^[a-z]{2}(?:-[A-Z]{2})?(?![\\s\\S])"
       },
       "additionalProperties": {
         "type": "string",
-        "pattern": "\\.md$"
+        "pattern": "\\.[mM][dD]$"
       }
     },
     "assets": {
       "type": ["string", "null"],
+      "minLength": 1,
       "default": "assets"
+    },
+    "distribution": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "telegram": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "ru": {
+              "$ref": "#/$defs/telegramEdition"
+            }
+          }
+        }
+      }
     },
     "post": {
       "type": "object",
@@ -95,13 +107,14 @@
           "$ref": "#/$defs/localized"
         },
         "notificationTitle": {
-          "$ref": "#/$defs/localized"
+          "$ref": "#/$defs/optionalLocalized"
         },
         "notificationText": {
-          "$ref": "#/$defs/localized"
+          "$ref": "#/$defs/optionalLocalized"
         },
         "notify": {
-          "type": "boolean"
+          "type": "boolean",
+          "default": false
         }
       }
     }
@@ -113,16 +126,48 @@
       "properties": {
         "en": {
           "type": "string",
-          "minLength": 1
+          "pattern": "\\S"
         },
         "ru": {
           "type": "string",
-          "minLength": 1
+          "pattern": "\\S"
         }
       },
       "additionalProperties": {
         "type": "string",
-        "minLength": 1
+        "pattern": "\\S"
+      }
+    },
+    "optionalLocalized": {
+      "type": ["object", "null"],
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "telegramEdition": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "presentation": {
+          "enum": ["link-preview", "photo-caption", "rich-html", null]
+        },
+        "cover": {
+          "anyOf": [
+            {"type": "string", "pattern": "\\S"},
+            {"enum": [null, false]}
+          ],
+          "default": "auto"
+        },
+        "article_link": {
+          "enum": ["button", "framed"],
+          "default": "button"
+        }
       }
     }
   }

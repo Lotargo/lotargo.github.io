@@ -1,15 +1,23 @@
 from __future__ import annotations
 
+import io
 import json
+import tarfile
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.article_bundle import (
+    BundleError,
     archive_directory,
+    build_post_entry,
+    extract_archive_bytes,
     install_bundle,
     load_manifest,
     open_bundle,
+    validate_manifest_schema,
 )
 
 
@@ -105,6 +113,72 @@ class ArticleBundleTests(unittest.TestCase):
 
             blog_posts = (repository / "assets/js/blog-posts.js").read_text(encoding="utf-8")
             self.assertEqual(blog_posts.count('"slug": "test-article"'), 1)
+
+    def test_installed_manifests_match_v1_schema(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        paths = [
+            root / "examples/article-bundle/article.json",
+            *sorted((root / "blog/content").glob("*.article.json")),
+        ]
+        for path in paths:
+            with self.subTest(path=path.name):
+                validate_manifest_schema(json.loads(path.read_text(encoding="utf-8")))
+
+    def test_legacy_defaults_and_optional_telegram_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            bundle = self.create_bundle(Path(temporary))
+            path = bundle / "article.json"
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            raw.pop("html")
+            raw["post"].pop("notify")
+            raw["sources"]["en"] = str(Path("content") / "en.md")
+            raw["post"]["notificationTitle"] = None
+            raw["post"]["notificationText"] = {"ru": "Уведомление"}
+            raw["distribution"] = {
+                "telegram": {"ru": {
+                    "enabled": False, "presentation": "rich-html",
+                    "cover": False, "article_link": "framed",
+                }}
+            }
+            original = json.dumps(raw).encode("utf-8")
+            path.write_bytes(original)
+
+            manifest = load_manifest(bundle)
+
+            self.assertEqual(manifest.html_path, bundle / "article.html")
+            self.assertFalse(build_post_entry(manifest)["notify"])
+            self.assertEqual(path.read_bytes(), original)
+            raw["distribution"]["telegram"]["ru"]["enabled"] = "false"
+            with self.assertRaisesRegex(BundleError, r"distribution\.telegram\.ru\.enabled"):
+                validate_manifest_schema(raw)
+
+    def test_zip_conflicts_and_size_limits_are_checked_before_extraction(self) -> None:
+        for names, limit, error in (
+            (("assets/Cover.webp", "assets/cover.webp"), 100, "Conflicting bundle paths"),
+            (("assets/cover.webp", "./assets/cover.webp"), 100, "Duplicate bundle entry"),
+            (("assets/cover.webp",), 1, "size limit"),
+        ):
+            with self.subTest(names=names, limit=limit), tempfile.TemporaryDirectory() as temporary:
+                data = io.BytesIO()
+                with zipfile.ZipFile(data, "w") as archive:
+                    for name in names:
+                        archive.writestr(name, b"cover")
+                with patch("scripts.article_bundle.MAX_FILE_SIZE", limit):
+                    with self.assertRaisesRegex(BundleError, error):
+                        extract_archive_bytes(data.getvalue(), Path(temporary))
+                self.assertEqual(list(Path(temporary).iterdir()), [])
+
+    def test_tar_size_limit_is_checked_before_extraction(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            data = io.BytesIO()
+            with tarfile.open(fileobj=data, mode="w:gz") as archive:
+                member = tarfile.TarInfo("assets/cover.webp")
+                member.size = 5
+                archive.addfile(member, io.BytesIO(b"cover"))
+            with patch("scripts.article_bundle.MAX_TOTAL_SIZE", 4):
+                with self.assertRaisesRegex(BundleError, "500 MiB"):
+                    extract_archive_bytes(data.getvalue(), Path(temporary))
+            self.assertEqual(list(Path(temporary).iterdir()), [])
 
     def test_zip_transport(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

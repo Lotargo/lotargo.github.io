@@ -87,7 +87,8 @@
     RAG: { en: "RAG", ru: "RAG", icon: "M11 11l2.5 2.5 M12 7.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" },
     RUNTIME: { en: "Runtime", ru: "Рантайм", icon: "m3.5 4.5 3.5 3.5-3.5 3.5 M8.5 11.5h4" },
     UI: { en: "UI", ru: "UI", icon: "M2 3h12v10H2z M2 6h12 M6 6v7" },
-    VERIFY: { en: "Verification", ru: "Верификация", icon: "M8 2.25 13 4v3.5c0 3-2.1 5.3-5 6.25-2.9-.95-5-3.25-5-6.25V4L8 2.25Z m-2.5 5.5 1.5 1.5 3.25-3.25" }
+    VERIFY: { en: "Verification", ru: "Верификация", icon: "M8 2.25 13 4v3.5c0 3-2.1 5.3-5 6.25-2.9-.95-5-3.25-5-6.25V4L8 2.25Z m-2.5 5.5 1.5 1.5 3.25-3.25" },
+    ...window.PORTFOLIO_CATEGORIES
   };
 
   // 2. Language State and Switcher
@@ -296,7 +297,7 @@
   function categoryIcon(category) {
     const path = PROJECT_CATEGORIES[category]?.icon;
     return path ? `<svg class="project-category-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-      stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${path}"/></svg>` : '';
+      stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${safeText(path)}"/></svg>` : '';
   }
 
   function renderFilters() {

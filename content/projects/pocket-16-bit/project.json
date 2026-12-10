@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "slug": "pocket-16-bit",
+  "state": "published",
+  "order": 70,
+  "title": "Pocket 16-Bit",
+  "category": "3D",
+  "summary": {
+    "en": "A 3D Sega Mega Drive handheld in the browser.",
+    "ru": "Портативная 3D-приставка Sega Mega Drive в браузере."
+  },
+  "description": {
+    "en": [
+      "Pocket 16-Bit runs Genesis Plus GX in WebAssembly and displays the game on an interactive 3D handheld. The console was modeled in Blender and renders in Three.js. You can rotate the body and see the buttons and D-pad move as you play.",
+      "Play with a keyboard or gamepad, remap the controls, and switch to full screen with a CRT effect. The browser keeps your imported ROM files and quick saves in IndexedDB."
+    ],
+    "ru": [
+      "Pocket 16-Bit запускает эмулятор Genesis Plus GX через WebAssembly и выводит игру на экран трёхмерной приставки. Корпус смоделирован в Blender и отрисовывается в Three.js. Приставку можно поворачивать, а кнопки и крестовина двигаются во время игры.",
+      "Играть можно с клавиатуры или геймпада, переназначать кнопки и переключаться в полноэкранный режим с эффектом CRT. Загруженные ROM-файлы и быстрые сохранения остаются в браузере, в IndexedDB."
+    ]
+  },
+  "stack": "Angular 21, TypeScript, Three.js, Blender, Nostalgist, Genesis Plus GX (WebAssembly), IndexedDB",
+  "image": "./assets/img/pocket-16bit.webp",
+  "repoUrl": "https://github.com/Lotargo/pocket-nes",
+  "demoUrl": "https://lotargo.github.io/pocket-nes/",
+  "github": {
+    "repository": "Lotargo/pocket-nes"
+  }
+}

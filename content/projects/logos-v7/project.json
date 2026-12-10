@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "slug": "logos-v7",
+  "state": "published",
+  "order": 120,
+  "title": "Logos v7",
+  "category": "AI",
+  "status": {
+    "en": "Research engine with documented experiments",
+    "ru": "Исследовательский движок с описанием экспериментов"
+  },
+  "summary": {
+    "en": "Evolutionary search for formulas in data.",
+    "ru": "Эволюционный поиск формул по данным."
+  },
+  "description": {
+    "en": [
+      "Logos v7 explores symbolic regression. It represents candidate formulas as syntax trees and evolves them to find expressions that fit the input data.",
+      "The search engine runs in Common Lisp. Prolog describes domain constraints, and native C and CUDA backends score candidates. The version's documentation includes convergence plots and experiment results."
+    ],
+    "ru": [
+      "Logos v7 исследует символьную регрессию. Движок представляет формулы в виде синтаксических деревьев и применяет эволюционный поиск, чтобы подобрать выражения, описывающие исходные данные.",
+      "Поиск работает на Common Lisp, ограничения предметной области задаются на Prolog, а реализации на C и CUDA оценивают формулы. В документации версии собраны графики сходимости и результаты экспериментов."
+    ]
+  },
+  "stack": "Common Lisp (SBCL), SWI-Prolog, C, CUDA",
+  "image": "./assets/img/logos-v7-convergence.png",
+  "imageFit": "contain",
+  "repoUrl": "https://github.com/Lotargo/Logos",
+  "docsUrl": "https://github.com/Lotargo/Logos/tree/main/v7",
+  "github": {
+    "repository": "Lotargo/Logos"
+  }
+}

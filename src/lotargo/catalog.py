@@ -2,19 +2,19 @@ from __future__ import annotations
 
 import ast
 import json
-import posixpath
 import re
 from dataclasses import dataclass
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
 
+from .files import local_reference, unique_fields
 from .manifest import check_article_manifest, schema_validator
+from .projects import PROJECT_REGISTRY, slug_from_title
 from .workspace import OperationError, SLUG_PATTERN, Workspace
 
 
-PROJECTS = "assets/js/projects.js"
+PROJECTS = PROJECT_REGISTRY
 POSTS = "assets/js/blog-posts.js"
 ARTICLE_SCHEMA = "schemas/article-bundle.schema.json"
 TELEGRAM_STATE = "blog/content/telegram-publications.json"
@@ -30,11 +30,14 @@ class Catalog:
     projects: list[dict]
     articles: dict[str, dict]
     notifications: list[dict]
+    project_cards: dict[str, dict] | None = None
 
     def matching_projects(self, slug: str) -> list[dict]:
+        if self.project_cards is not None:
+            return [self.project_cards[slug]] if slug in self.project_cards else []
         return [
             project for project in self.projects
-            if "-".join(re.findall(r"[a-z0-9]+", project["title"].lower())) == slug
+            if slug_from_title(project["title"]) == slug
         ]
 
     def page_for(self, selector: str | None) -> str:
@@ -57,15 +60,6 @@ def read_text(root: Path, path: str) -> str:
         return (root / path).read_text(encoding="utf-8-sig")
     except (OSError, UnicodeError) as exc:
         raise invalid(path, "Cannot read the site input as UTF-8.") from exc
-
-
-def unique_fields(pairs):
-    value = {}
-    for key, item in pairs:
-        if key in value:
-            raise ValueError(f"Duplicate key {key!r}.")
-        value[key] = item
-    return value
 
 
 def json_token(match: re.Match) -> str:
@@ -95,16 +89,19 @@ def static_array(source: str, name: str, path: str) -> list[dict]:
     return records
 
 
-def read_catalog(root: Path) -> Catalog:
-    projects = static_array(read_text(root, PROJECTS), "PORTFOLIO_PROJECTS", PROJECTS)
+def read_catalog(root: Path, project_cards: dict[str, dict] | None = None) -> Catalog:
+    if project_cards is None:
+        projects = static_array(read_text(root, PROJECTS), "PORTFOLIO_PROJECTS", PROJECTS)
+        for project in projects:
+            for field in ("title", "category"):
+                if not isinstance(project.get(field), str) or not project[field].strip():
+                    raise invalid(PROJECTS, f"A project is missing a valid {field}.")
+    else:
+        projects = list(project_cards.values())
     blog = read_text(root, POSTS)
     installed = static_array(blog, "BLOG_POSTS", POSTS)
     notices = static_array(blog, "BLOG_SITE_NOTIFICATIONS", POSTS)
     articles = {}
-    for project in projects:
-        for field in ("title", "category"):
-            if not isinstance(project.get(field), str) or not project[field].strip():
-                raise invalid(PROJECTS, f"A project is missing a valid {field}.")
     for post in installed:
         slug = post.get("slug")
         if not isinstance(slug, str) or re.fullmatch(SLUG_PATTERN, slug) is None:
@@ -112,28 +109,7 @@ def read_catalog(root: Path) -> Catalog:
         if slug in articles:
             raise invalid(POSTS, f"Duplicate article slug {slug!r}.")
         articles[slug] = post
-    return Catalog(projects, articles, notices)
-
-
-def local_reference(document: str, href: str, base_url: str) -> str | None:
-    try:
-        url = urlsplit(href)
-    except ValueError as exc:
-        raise invalid(document, "A site link is malformed.") from exc
-    if url.scheme or url.netloc or not url.path:
-        return None
-    path = unquote(url.path)
-    if path.startswith("/"):
-        prefix = unquote(urlsplit(base_url).path).rstrip("/")
-        if prefix and path != prefix and not path.startswith(prefix + "/"):
-            return None
-        path = path.removeprefix(prefix).lstrip("/")
-    else:
-        path = posixpath.join(posixpath.dirname(document), path)
-    normalized = posixpath.normpath(path)
-    if normalized == ".." or normalized.startswith("../") or "\\" in normalized:
-        raise invalid(document, "A local link leaves the public site.")
-    return "index.html" if normalized == "." else normalized
+    return Catalog(projects, articles, notices, project_cards)
 
 
 class PageLinks(HTMLParser):

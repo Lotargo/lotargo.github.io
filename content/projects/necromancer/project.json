@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "slug": "necromancer",
+  "state": "published",
+  "order": 170,
+  "title": "Necromancer",
+  "category": "AI",
+  "status": {
+    "en": "Experimental application",
+    "ru": "Экспериментальное приложение"
+  },
+  "summary": {
+    "en": "A local AI chat styled as a retro terminal.",
+    "ru": "Локальный ИИ-чат в интерфейсе ретро-терминала."
+  },
+  "description": {
+    "en": [
+      "Necromancer puts a CRT-style console and mechanical sound effects around a local AI chat. The web interface communicates with a Free Pascal backend, and PostgreSQL keeps conversations and sessions available when a user returns.",
+      "A separate load balancer handles model providers. The chat can draw on search and retrieved context, and its interface supports several languages. The repository documents how the frontend, backend, database, and provider layer fit together."
+    ],
+    "ru": [
+      "Necromancer оформляет локальный ИИ-чат как CRT-консоль с механическими звуками. Веб-интерфейс работает с бэкендом на Free Pascal, а PostgreSQL хранит историю и состояние сессий, чтобы к разговору можно было вернуться.",
+      "Запросами к моделям управляет отдельный балансировщик провайдеров. В чате можно использовать поиск и контекст из RAG, а интерфейс поддерживает несколько языков. Документация репозитория показывает, как связаны веб-клиент, бэкенд, база и слой работы с моделями."
+    ]
+  },
+  "proof": {
+    "en": "Live landing, repository, and a fully stylized working interface",
+    "ru": "Рабочий лендинг, репозиторий и полноценный стилизованный интерфейс"
+  },
+  "stack": "Free Pascal, PHP, Lua/LuaJIT, PostgreSQL, Docker, JavaScript, Canvas",
+  "image": "./assets/img/necromancer.png",
+  "landingUrl": "https://lotargo.github.io/Necromancer/",
+  "repoUrl": "https://github.com/Lotargo/Necromancer",
+  "github": {
+    "repository": "Lotargo/Necromancer"
+  }
+}

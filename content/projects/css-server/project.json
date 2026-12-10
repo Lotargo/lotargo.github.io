@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "slug": "css-server",
+  "state": "published",
+  "order": 150,
+  "title": "CSS-Server",
+  "category": "RUNTIME",
+  "status": {
+    "en": "Browser runtime experiment",
+    "ru": "Эксперимент с браузерным runtime"
+  },
+  "summary": {
+    "en": "An experiment in computing with the DOM and CSS.",
+    "ru": "Эксперимент с вычислениями через HTML, DOM и CSS."
+  },
+  "description": {
+    "en": [
+      "CSS-Server explores what computation can happen inside a static page. The DOM holds task state, CSS rules classify and compute results, and JavaScript or Rust connect the evaluation layer to input and output.",
+      "A calculator is the proof module. Its arithmetic, conversions, and graphing provide concrete cases for exercising the runtime. In the public demo, GitHub Pages serves the files and the browser executes the computation locally."
+    ],
+    "ru": [
+      "CSS-Server исследует вычисления внутри статической страницы. DOM хранит состояние задачи, правила CSS вычисляют и классифицируют результаты, а JavaScript или Rust связывают вычислительный слой со вводом и выводом.",
+      "Проверочный модуль проекта выполнен в виде калькулятора. Арифметика, преобразования и построение графиков дают конкретные задачи для проверки работы рантайма. В публичном демо GitHub Pages раздаёт файлы, а расчёты выполняются локально в браузере."
+    ]
+  },
+  "proof": {
+    "en": "Live demo, repository, and browser-runtime proof module",
+    "ru": "Рабочее демо, репозиторий и proof-модуль браузерного runtime"
+  },
+  "stack": "Rust, Tauri, HTML, CSS, SCSS, JavaScript, SQLite",
+  "image": "./assets/img/css_server.png",
+  "landingUrl": "https://lotargo.github.io/css-server/",
+  "repoUrl": "https://github.com/Lotargo/css-server",
+  "github": {
+    "repository": "Lotargo/css-server"
+  }
+}

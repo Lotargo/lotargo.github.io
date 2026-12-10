@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "slug": "comfyui-meta-viewer",
+  "state": "published",
+  "order": 160,
+  "title": "ComfyUI Meta Viewer",
+  "category": "UI",
+  "status": {
+    "en": "Local tool",
+    "ru": "Локальный инструмент"
+  },
+  "summary": {
+    "en": "A local ComfyUI gallery with prompts and workflows.",
+    "ru": "Локальная галерея ComfyUI с промптами и workflow."
+  },
+  "description": {
+    "en": [
+      "The viewer indexes image folders and reads the generation data embedded in each file. Alongside the picture, it shows the prompt, sampler settings, model and LoRA references, and the ComfyUI node graph that produced it.",
+      "You can search the collection by filename or generation metadata, and organize the results with virtual albums, tags, and favorites over the original folders. Opening an asset gives you its visual result and workflow in the same view, which helps compare runs and revisit an earlier setup."
+    ],
+    "ru": [
+      "Галерея индексирует папки с изображениями и читает параметры генерации из файлов. Рядом с картинкой можно увидеть промпт, настройки сэмплера, модель, LoRA и граф узлов ComfyUI, который использовался при генерации.",
+      "По коллекции можно искать по имени файла и параметрам генерации, а результаты раскладывать по виртуальным альбомам, тегам и избранному поверх исходных папок. Изображение и его workflow доступны в одном окне, поэтому удобно сравнивать результаты и возвращаться к настройкам прежней генерации."
+    ]
+  },
+  "proof": {
+    "en": "Live landing, public repository, and gallery interface",
+    "ru": "Рабочий лендинг, публичный репозиторий и интерфейс галереи"
+  },
+  "stack": "Python, Flask, SQLite, Pydantic, Pillow, Vanilla JS, Fuse.js",
+  "image": "./assets/img/comfyui_meta_viewer.png",
+  "landingUrl": "https://lotargo.github.io/ComfyUI-Meta-Viewer/",
+  "repoUrl": "https://github.com/Lotargo/ComfyUI-Meta-Viewer",
+  "github": {
+    "repository": "Lotargo/ComfyUI-Meta-Viewer"
+  }
+}

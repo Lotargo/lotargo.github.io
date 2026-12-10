@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "slug": "metall",
+  "state": "published",
+  "order": 80,
+  "title": "Metall",
+  "category": "3D",
+  "status": {
+    "en": "Engineering project with an interactive demo",
+    "ru": "Инженерный проект с интерактивным демо"
+  },
+  "summary": {
+    "en": "From part drawing to 3D model and machining estimate.",
+    "ru": "От чертежа детали до 3D-модели и сметы обработки."
+  },
+  "description": {
+    "en": [
+      "Metall connects a part drawing with its 3D model and manufacturing documents. The public showcase follows the part from stock selection through the machining plan to an indicative estimate. It shows which inputs determine operation times and costs.",
+      "The browser demo contains saved results for a shaft and a fitting. You can compare the drawings and models, explore the process plans and estimates, and download STEP files and printable documents."
+    ],
+    "ru": [
+      "Metall связывает чертёж детали с 3D-моделью и документами для производства. В публичной витрине можно проследить путь от выбора заготовки до маршрута обработки и предварительной сметы. Для операций показано, на каких данных основаны расчёты времени и стоимости.",
+      "В браузерном демо доступны результаты обработки двух деталей, вала и штуцера. Можно сопоставить чертежи с моделями, изучить маршруты и сметы, скачать файлы STEP и печатные формы."
+    ]
+  },
+  "stack": {
+    "en": "React, TypeScript, Vite, Three.js, Mock Service Worker (browser demo)",
+    "ru": "React, TypeScript, Vite, Three.js, Mock Service Worker (демо)"
+  },
+  "image": "./assets/img/metall.jpg",
+  "repoUrl": "https://github.com/Lotargo/Metall-DEMO",
+  "landingUrl": "https://lotargo.github.io/Metall-showcase/",
+  "demoUrl": "https://lotargo.github.io/Metall-DEMO/",
+  "github": {
+    "repository": "Lotargo/Metall-DEMO"
+  }
+}

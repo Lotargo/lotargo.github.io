@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "slug": "openjobdesk",
+  "state": "published",
+  "order": 90,
+  "title": "OpenJobDesk",
+  "category": "UI",
+  "status": {
+    "en": "Local application with a public release",
+    "ru": "Локальное приложение с публичным релизом"
+  },
+  "summary": {
+    "en": "A local workspace for job searches and applications.",
+    "ru": "Локальный кабинет для вакансий и откликов."
+  },
+  "description": {
+    "en": [
+      "OpenJobDesk brings résumés, job listings, and applications together in one local workspace. You can use separate profiles for parallel searches, find listings that match your skills and experience, and see where you have already applied. The search history keeps links, dates, and terms so you can check what changed when you search again.",
+      "The web workspace, CLI, and MCP server share one local PostgreSQL database. You can review your data in a browser and continue with the same profile from Codex or Antigravity. Profiles and history are available for export."
+    ],
+    "ru": [
+      "OpenJobDesk собирает резюме, вакансии и отклики в локальном кабинете. Можно вести несколько поисков с отдельными профилями, подбирать вакансии по навыкам и опыту и видеть, куда уже отправлен отклик. В истории поиска остаются ссылки, даты и условия вакансий, чтобы при повторном поиске было видно, что изменилось.",
+      "Веб-кабинет, CLI и MCP-сервер работают с одной локальной базой PostgreSQL. Данные можно просматривать в браузере и продолжать работу с тем же профилем из Codex или Antigravity. Профили и историю можно экспортировать."
+    ]
+  },
+  "stack": "TypeScript, Node.js, PostgreSQL, Docker Compose, MCP",
+  "image": "./assets/img/openjobdesk.png",
+  "repoUrl": "https://github.com/Lotargo/OpenJobDesk",
+  "docsUrl": "https://github.com/Lotargo/OpenJobDesk/blob/main/docs/guide.md",
+  "github": {
+    "repository": "Lotargo/OpenJobDesk"
+  }
+}

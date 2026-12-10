@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "slug": "academic-pipeline-engine",
+  "state": "published",
+  "order": 60,
+  "title": "Academic Pipeline Engine",
+  "category": "AGENTIC",
+  "status": {
+    "en": "Local agentic workspace",
+    "ru": "Локальная агентная среда"
+  },
+  "summary": {
+    "en": "Research and document production in a single workflow.",
+    "ru": "От исследования до готового документа в одном процессе."
+  },
+  "description": {
+    "en": [
+      "This local workspace takes a document from a brief to a finished file. Before writing starts, the pipeline records the artifact type, audience, structure, and template requirements. OCR and web research can supply material for the draft, and the workspace keeps the history of the job.",
+      "The workflow goes through planning, drafting, and review. A writer and reviewer work alongside rule-based quality checks, while the separate export stage renders and checks DOCX or PDF files. Earlier work can be continued or revised with its existing context."
+    ],
+    "ru": [
+      "Локальная рабочая среда ведёт документ от задания до готового файла. Перед написанием пайплайн фиксирует тип работы, аудиторию, структуру и требования шаблона. При подготовке материалов можно подключить OCR и поиск в интернете, а история сохраняет ход работы по этапам.",
+      "После плана и черновика идёт ревью. Пара Writer/Reviewer дополняется проверками по правилам, а отдельный этап экспорта собирает и проверяет DOCX или PDF. Предыдущую работу можно продолжить или переработать с учётом её контекста."
+    ]
+  },
+  "proof": {
+    "en": "Live landing, repository, and workflow documentation",
+    "ru": "Рабочий лендинг, репозиторий и документация процессов"
+  },
+  "stack": "Python, FastAPI, Next.js, React, TypeScript, SQLite, Docker",
+  "image": "./assets/img/academic_pipeline.png",
+  "landingUrl": "https://lotargo.github.io/Academic-Pipeline-Engine/",
+  "repoUrl": "https://github.com/Lotargo/Academic-Pipeline-Engine",
+  "github": {
+    "repository": "Lotargo/Academic-Pipeline-Engine"
+  }
+}

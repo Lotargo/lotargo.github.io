@@ -67,6 +67,33 @@ its own temporary tree on loopback with live Firebase disabled. Stop the
 preview with Ctrl+C. GitHub Pages snapshot preparation uses the existing
 deployment workflow.
 
+### Project cards
+
+Projects are edited in `content/projects/<slug>/project.json`. The local build
+generates the project's JavaScript registry from these records in display order.
+Category labels and icons come from `content/site/categories.json`.
+
+```bash
+lotargo project new weaver --title Weaver --repo Lotargo/Weaver --category RAG
+lotargo project edit weaver
+lotargo preview --drafts
+lotargo project publish weaver
+lotargo validate project:weaver
+git add -- content/projects/weaver
+git commit -m "Add the Weaver project"
+```
+
+Set `VISUAL` or `EDITOR` for interactive edits. Use `project edit --from FILE`
+with a complete project JSON document for scripted edits. Use
+`lotargo asset add project:weaver cover.webp` and set `image` to the returned
+`assets/cover.webp` path to give the card its own cover.
+`lotargo asset check` reports missing project media and unused attachments.
+
+`project publish` changes the card's visibility in the next local build.
+`project import github:OWNER/NAME` reads public repository metadata and starts
+a draft. `project sync` reports metadata changes and `--apply` writes them.
+[GitHub repository metadata endpoint](https://docs.github.com/en/rest/repos/repos?apiVersion=2022-11-28#get-a-repository)
+
 ## The Blog As A Publishing Engine
 
 Markdown is the semantic source of an article. HTML is a generated publication artifact.

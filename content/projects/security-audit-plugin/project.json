@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "slug": "security-audit-plugin",
+  "state": "published",
+  "order": 140,
+  "title": "Security Audit Plugin",
+  "category": "VERIFY",
+  "status": {
+    "en": "Public security review tool",
+    "ru": "Публичный инструмент аудита безопасности"
+  },
+  "summary": {
+    "en": "Security reviews via MCP.",
+    "ru": "Аудит безопасности через MCP."
+  },
+  "description": {
+    "en": [
+      "The plugin gives MCP clients a way to review security within an explicitly defined scope. Findings can be exported as SARIF for review alongside the code.",
+      "A TypeScript MCP server passes work to a Rust service. Docker isolates the tools from the host, and the audit rules constrain which actions are available."
+    ],
+    "ru": [
+      "Плагин позволяет проводить аудит безопасности из MCP-клиента в заданных границах. Результаты можно выгрузить в SARIF и разобрать рядом с исходным кодом.",
+      "MCP-сервер на TypeScript передаёт работу сервису на Rust. Docker изолирует инструменты от хоста, а правила аудита ограничивают доступные действия."
+    ]
+  },
+  "stack": "TypeScript, Node.js, Rust, MCP, Docker, SARIF",
+  "image": "./assets/img/security-audit-plugin.webp",
+  "repoUrl": "https://github.com/Lotargo/security_audit_plugin",
+  "github": {
+    "repository": "Lotargo/security_audit_plugin"
+  }
+}

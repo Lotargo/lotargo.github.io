@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "slug": "3d-face-reconstruction",
+  "state": "published",
+  "order": 40,
+  "title": "3D Face Reconstruction",
+  "category": "3D",
+  "status": {
+    "en": "R&D prototype / browser 3D demo",
+    "ru": "R&D-прототип / браузерное 3D-демо"
+  },
+  "summary": {
+    "en": "A 3D head asset reconstructed from smartphone photos.",
+    "ru": "Трёхмерная модель головы из нескольких фотографий."
+  },
+  "description": {
+    "en": [
+      "This prototype explores how to produce a 3D head asset from one to three smartphone photographs. The pipeline combines DECA with a standalone FLAME2023 decoder. It covers head geometry, UV textures, and material masks, with diagnostics for the mesh and UV layout.",
+      "A Three.js viewer displays the result in the browser so the geometry and texture can be inspected together. The asset can be exported as GLB, OBJ, or PLY. The research notes record the role of additional views and the limitations observed during reconstruction."
+    ],
+    "ru": [
+      "Прототип исследует, как получить трёхмерный ассет головы по одной, двум или трём фотографиям со смартфона. Пайплайн объединяет реконструкцию через DECA и отдельный декодер FLAME2023. Он охватывает геометрию головы, UV-текстуру и маски материалов, а диагностика помогает проверить сетку и UV-развёртку.",
+      "Результат можно открыть в Three.js-просмотрщике и оценить геометрию вместе с текстурой прямо в браузере. Для дальнейшей работы предусмотрен экспорт в GLB, OBJ и PLY. В исследовательских заметках описаны роль дополнительных ракурсов и ограничения, выявленные при реконструкции."
+    ]
+  },
+  "proof": {
+    "en": "Three.js demo, GLB/OBJ/PLY export, reconstruction pipeline, diagnostics, and research notes",
+    "ru": "Three.js-демо, экспорт GLB/OBJ/PLY, pipeline реконструкции, диагностика и исследовательские заметки"
+  },
+  "stack": "Python, PyTorch, DECA, FLAME2023, Three.js, GLB/OBJ/PLY",
+  "image": "./assets/img/3d_face_reconstruction.png",
+  "landingUrl": "https://lotargo.github.io/3D_Face_Reconstruction/",
+  "repoUrl": "https://github.com/Lotargo/3D_Face_Reconstruction",
+  "github": {
+    "repository": "Lotargo/3D_Face_Reconstruction"
+  }
+}

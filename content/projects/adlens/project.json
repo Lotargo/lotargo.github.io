@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "slug": "adlens",
+  "state": "published",
+  "order": 110,
+  "title": "AdLens",
+  "category": "UI",
+  "status": {
+    "en": "Browser extension with a public release",
+    "ru": "Расширение для браузера с публичным релизом"
+  },
+  "summary": {
+    "en": "Local ad blocking for Chrome.",
+    "ru": "Локальная блокировка рекламы в Chrome."
+  },
+  "description": {
+    "en": [
+      "AdLens blocks ad requests and hides promotional elements on web pages. Its panel shows what the extension hid on the current page.",
+      "The rules run locally in Chrome. You can turn filtering off for a site or add your own rules for elements the built-in filters miss."
+    ],
+    "ru": [
+      "AdLens блокирует рекламные запросы и скрывает рекламные элементы на страницах. В панели можно посмотреть, что именно расширение скрыло на текущей странице.",
+      "Правила работают локально в Chrome. Для отдельного сайта фильтрацию можно отключить. Если встроенные фильтры пропустили элемент, можно добавить собственное правило."
+    ]
+  },
+  "stack": "JavaScript, Chrome Extensions API, Manifest V3",
+  "image": "./assets/img/adlens-banner.png",
+  "imageFit": "contain",
+  "repoUrl": "https://github.com/Lotargo/adlens",
+  "github": {
+    "repository": "Lotargo/adlens"
+  }
+}

@@ -16,7 +16,7 @@ def schema_validator(path: Path):
     try:
         Draft202012Validator.check_schema(schema)
     except SchemaError as exc:
-        raise ValueError("Invalid Article Bundle v1 schema.") from exc
+        raise ValueError(f"Invalid JSON schema {path.name}.") from exc
     return Draft202012Validator(
         schema, format_checker=Draft202012Validator.FORMAT_CHECKER, registry=Registry(),
     )

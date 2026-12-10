@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "slug": "agentic-circuit",
+  "state": "published",
+  "order": 10,
+  "title": "Agentic Circuit",
+  "category": "AGENTIC",
+  "status": {
+    "en": "Active open-source agent runtime",
+    "ru": "Активный open-source агентный runtime"
+  },
+  "summary": {
+    "en": "An agent runtime with fast and parallel reasoning paths.",
+    "ru": "Агентный runtime с двумя режимами рассуждения."
+  },
+  "description": {
+    "en": [
+      "Agentic Circuit accepts requests through an OpenAI-compatible API. A straightforward request can go directly to synthesis. For a more involved query, the router starts several analyses in parallel and combines their conclusions into one answer from a shared personality.",
+      "Both paths use structured long-term memory scoped by user, workspace, project, and conversation. Retrieval combines text and vector search, with rules for which facts to keep and when to supersede them. The gateway supports provider fallback and can serve as the backend for OpenWebUI."
+    ],
+    "ru": [
+      "Agentic Circuit принимает запросы через OpenAI-совместимый API. Простой запрос может сразу перейти к синтезу ответа. Для более сложного маршрутизатор запускает параллельный разбор с нескольких перспектив, а их выводы объединяются в один ответ от общего ядра личности.",
+      "Оба маршрута используют долговременную память с изоляцией по пользователю, рабочему пространству, проекту и разговору. Поиск совмещает текстовое и векторное совпадение, а правила хранения определяют, какие факты сохранять и когда их пересматривать. Шлюз поддерживает резервных провайдеров и подключение OpenWebUI."
+    ]
+  },
+  "proof": {
+    "en": "Public repository, architecture diagrams, OpenAPI reference, tests, and live benchmark workflows",
+    "ru": "Публичный репозиторий, архитектурные схемы, OpenAPI-документация, тесты и live benchmark workflows"
+  },
+  "stack": "TypeScript, Python, LangGraph, FastAPI, Qdrant, TEI, OpenWebUI, Docker",
+  "image": "./assets/img/agentic_circuit.png",
+  "landingUrl": "https://github.com/Lotargo/Agentic-Circuit",
+  "repoUrl": "https://github.com/Lotargo/Agentic-Circuit",
+  "github": {
+    "repository": "Lotargo/Agentic-Circuit"
+  }
+}

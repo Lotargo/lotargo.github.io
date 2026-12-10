@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "slug": "sonata-ai",
+  "state": "published",
+  "order": 20,
+  "title": "Sonata AI",
+  "category": "AI",
+  "status": {
+    "en": "Research platform / public technical dossier",
+    "ru": "Исследовательская платформа / публичное техническое досье"
+  },
+  "summary": {
+    "en": "Research on a custom ML runtime in Pascal, assembly, and CUDA.",
+    "ru": "Собственный ML-рантайм на Pascal и CUDA."
+  },
+  "description": {
+    "en": [
+      "Sonata is a research platform for tensor computation, automatic differentiation, and neural network training. Its runtime is written in Free Pascal, with selected CPU operations accelerated in x86-64 assembly and a CUDA C++ backend for GPU computation. The project implements the data layout, gradient graph, and hardware dispatch within the runtime.",
+      "The public dossier documents individual subsystems, architectural decisions, and experimental results. It includes the hardware and conditions used for benchmarks, along with known limitations. The runtime source lives in a private repository."
+    ],
+    "ru": [
+      "Sonata исследует низкоуровневую реализацию тензорных вычислений, автоматического дифференцирования и обучения нейросетей. Рантайм написан на Free Pascal, часть операций для CPU ускорена ассемблером x86-64, а вычисления на GPU выполняет бэкенд на CUDA C++. Движок сам управляет размещением данных, графом градиентов и запуском операций.",
+      "Публичное техническое досье описывает отдельные подсистемы, принятые архитектурные решения и результаты экспериментов. Для бенчмарков указаны оборудование, условия измерений и известные ограничения. Исходный код движка хранится в закрытом репозитории."
+    ]
+  },
+  "proof": {
+    "en": "Technical dossier, notes, test results, and benchmarks",
+    "ru": "Техническое досье, заметки, результаты тестов и бенчмарков"
+  },
+  "stack": {
+    "en": "Free Pascal, x86-64 Assembly, CUDA C++, custom runtime",
+    "ru": "Free Pascal, ассемблер x86-64, CUDA C++, собственный runtime"
+  },
+  "image": "./assets/img/sonata.png",
+  "landingUrl": "https://lotargo.github.io/public_sonata_ai_landing/",
+  "repoUrl": "https://github.com/Lotargo/public_sonata_ai_landing",
+  "github": {
+    "repository": "Lotargo/public_sonata_ai_landing"
+  }
+}

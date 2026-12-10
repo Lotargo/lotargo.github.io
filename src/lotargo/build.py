@@ -6,54 +6,58 @@ import os
 import re
 import shutil
 import tempfile
+import unicodedata
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from . import __version__
 from .adapters.git import git_root, read_status
 from .catalog import ARTICLE_SCHEMA, TELEGRAM_STATE, read_catalog, validate_site
+from .files import (
+    PUBLIC_ASSET_TYPES, check_public_data, ordinary_path, public_bytes, state_directory,
+)
+from .project_writes import project_snapshot
+from .projects import (
+    ASSET_DIRECTORY, CATEGORIES_FILE, PROJECT_ASSET, PROJECT_DIRECTORY, PROJECT_REGISTRY,
+    PROJECT_SCHEMA, project_input, read_projects, render_registry,
+)
 from .workspace import OperationError, PROFILE_NAME, SLUG_PATTERN, Workspace, read_workspace
 
 
 ROOT_PAGES = {
     "index.html", "blog/index.html", "404.html", "CNAME", "robots.txt", "sitemap.xml", ".nojekyll",
 }
-INPUT_DIRECTORIES = ("assets", "blog/assets", "blog/content", "blog/posts")
-PUBLIC_ASSET_TYPES = {
-    ".avif", ".css", ".csv", ".gif", ".ico", ".jpg", ".jpeg", ".js", ".json", ".md",
-    ".mp3", ".mp4", ".ogg", ".png", ".svg", ".ttf", ".txt", ".wav", ".webm", ".webp", ".woff", ".woff2",
-}
+INPUT_DIRECTORIES = ("assets", "blog/assets", "blog/content", "blog/posts", PROJECT_DIRECTORY)
+SITE_CONFIGURATION = {PROFILE_NAME, ARTICLE_SCHEMA, PROJECT_SCHEMA, CATEGORIES_FILE}
 ARCHIVED_PAGE = re.compile(rf"blog/posts/({SLUG_PATTERN})\.html")
 INSTALLED_SOURCE = re.compile(rf"blog/content/({SLUG_PATTERN})\.([a-z]{{2}}(?:-[A-Z]{{2}})?|article)\.(md|json)")
-PRIVATE_NAME = re.compile(r"^(?:gha-creds-|service-account|.*firebase-adminsdk)", re.IGNORECASE)
-PRIVATE_CONTENT = re.compile(
-    rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"type"\s*:\s*"service_account"',
-)
 FIREBASE_CONFIG = "assets/js/firebase-config.js"
-LOCAL_STATE = ".lotargo"
 OUTPUT = ".pages-source"
+
+
+@dataclass(frozen=True)
+class SitePlan:
+    copies: dict[str, str]
+    generated: dict[str, bytes]
+    page: str
+    report: dict
 
 
 def source_input(name: str) -> bool:
     parts = PurePosixPath(name).parts
-    if name in ROOT_PAGES or name in (PROFILE_NAME, ARTICLE_SCHEMA, TELEGRAM_STATE):
+    if name in ROOT_PAGES or name in SITE_CONFIGURATION or name == TELEGRAM_STATE:
         return True
     if any(part.startswith(".") or part == "node_modules" for part in parts):
         return False
-    if ARCHIVED_PAGE.fullmatch(name) or INSTALLED_SOURCE.fullmatch(name):
+    if ARCHIVED_PAGE.fullmatch(name) or INSTALLED_SOURCE.fullmatch(name) or project_input(name):
         return True
     return name.startswith(("assets/", "blog/assets/")) and PurePosixPath(name).suffix.lower() in PUBLIC_ASSET_TYPES
 
 
-def ordinary_path(path: Path, root: Path) -> None:
-    resolved = path.resolve()
-    if path.is_symlink() or path.is_junction() or resolved != path or not resolved.is_relative_to(root):
-        raise OperationError("UNSAFE_PATH", "Expected a path inside the workspace without links.", path=str(path))
-
-
 def source_files(root: Path) -> set[str]:
     result = set()
-    for name in sorted(ROOT_PAGES | {PROFILE_NAME, ARTICLE_SCHEMA}):
+    for name in sorted(ROOT_PAGES | SITE_CONFIGURATION):
         path = root / name
         if path.exists() or path.is_symlink():
             ordinary_path(path, root)
@@ -77,59 +81,92 @@ def source_files(root: Path) -> set[str]:
                     if not path.is_file():
                         raise OperationError("UNSAFE_PATH", "Expected a regular source file.", path=relative)
                     result.add(relative)
-    folded = {}
-    for name in sorted(result):
-        path = PurePosixPath(name)
-        for component in (path, *path.parents):
-            spelling = component.as_posix()
-            if folded.setdefault(spelling.casefold(), spelling) != spelling:
-                raise OperationError("PATH_CONFLICT", "Public source paths differ only in case.", path=name)
+    check_path_spellings(result)
     return result
 
 
-def inspect_site(workspace: Workspace, inputs: set[str], selector: str | None = None):
-    catalog = read_catalog(workspace.root)
-    public = ROOT_PAGES & inputs
+def check_path_spellings(names) -> None:
+    folded = {}
+    for name in sorted(names):
+        path = PurePosixPath(name)
+        for component in (path, *path.parents):
+            spelling = component.as_posix()
+            key = unicodedata.normalize("NFC", spelling).casefold()
+            if folded.setdefault(key, spelling) != spelling:
+                raise OperationError("PATH_CONFLICT", "Public source paths differ only in case.", path=name)
+
+
+def inspect_site(
+    workspace: Workspace, inputs: set[str], selector: str | None = None,
+    *, include_drafts: bool = False, check_hidden: bool = False,
+) -> SitePlan:
+    managed = read_projects(workspace)
+    visible = managed.visible(include_drafts) if managed is not None else None
+    if managed is not None and selector and selector.startswith("project:"):
+        project = managed.get(selector.split(":", 1)[1])
+        if check_hidden:
+            visible[project.slug] = project
+        elif project.slug not in visible:
+            raise OperationError("PROJECT_HIDDEN", "The project is outside this preview. Drafts are available with --drafts.")
+    cards = {slug: project.card() for slug, project in visible.items()} if visible is not None else None
+    catalog = read_catalog(workspace.root, cards)
+    copies = {name: name for name in ROOT_PAGES & inputs}
     for name in inputs:
         if name.startswith(("assets/", "blog/assets/")):
-            public.add(name)
+            copies[name] = name
         if (match := ARCHIVED_PAGE.fullmatch(name)) and match[1] in catalog.articles:
-            public.add(name)
+            copies[name] = name
         if (match := INSTALLED_SOURCE.fullmatch(name)) and (
             match[1] in catalog.articles and match[2] in workspace.languages and match[3] == "md"
         ):
-            public.add(name)
+            copies[name] = name
     if workspace.telegram_enabled and TELEGRAM_STATE in inputs:
-        public.add(TELEGRAM_STATE)
+        copies[TELEGRAM_STATE] = TELEGRAM_STATE
+    generated = {}
+    if managed is not None:
+        copies.pop(PROJECT_REGISTRY, None)
+        generated[PROJECT_REGISTRY] = render_registry(visible, managed.categories)
+        for name in inputs:
+            if (match := PROJECT_ASSET.fullmatch(name)) and match[1] in visible:
+                output = f"{ASSET_DIRECTORY}/{match[1]}/{match[2]}"
+                if output in copies:
+                    raise OperationError("PATH_CONFLICT", "Two inputs target the same public path.", path=output)
+                copies[output] = name
+    public = set(copies) | generated.keys()
+    check_path_spellings(public)
     report = validate_site(workspace, catalog, public, selector)
-    return public, catalog.page_for(selector), report
-
-
-def public_bytes(root: Path, name: str) -> bytes:
-    path = root / name
-    if any(PRIVATE_NAME.search(part) for part in PurePosixPath(name).parts):
-        raise OperationError("PRIVATE_ASSET", "A credential filename appears in the public tree.", path=name)
-    data = path.read_bytes()
-    if path.suffix.lower() in (".html", ".js", ".json", ".md", ".txt") and PRIVATE_CONTENT.search(data):
-        raise OperationError("PRIVATE_ASSET", "Credential material appears in a public file.", path=name)
-    return data
+    return SitePlan(copies, generated, catalog.page_for(selector), report)
 
 
 def validate(workspace: Workspace, selector: str | None = None) -> dict:
-    public, _, report = inspect_site(workspace, source_files(workspace.root), selector)
-    for name in sorted(public):
-        public_bytes(workspace.root, name)
-    return report
+    with inputs_lock(workspace.root):
+        plan = inspect_site(workspace, source_files(workspace.root), selector, check_hidden=True)
+        for name in sorted(plan.copies.values()):
+            public_bytes(workspace.root, name)
+        for name, data in plan.generated.items():
+            check_public_data(name, data)
+        return plan.report
 
 
-def state_directory(root: Path) -> Path:
-    state = root / LOCAL_STATE
-    ordinary_path(state, root)
-    state.mkdir(exist_ok=True)
-    return state
+@contextmanager
+def inputs_lock(root: Path):
+    if not (root / CATEGORIES_FILE).exists():
+        yield
+        return
+    with project_snapshot(root):
+        yield
 
 
-def prepare_tree(workspace: Workspace, target: Path, selector: str | None, *, preview: bool) -> dict:
+def prepare_tree(
+    workspace: Workspace, target: Path, selector: str | None, *, preview: bool, include_drafts: bool = False,
+) -> dict:
+    with inputs_lock(workspace.root):
+        return assemble_tree(workspace, target, selector, preview=preview, include_drafts=include_drafts)
+
+
+def assemble_tree(
+    workspace: Workspace, target: Path, selector: str | None, *, preview: bool, include_drafts: bool,
+) -> dict:
     root = workspace.root
     inputs = source_files(root)
     source_hashes = {}
@@ -140,9 +177,18 @@ def prepare_tree(workspace: Workspace, target: Path, selector: str | None, *, pr
         source_hashes[name] = hashlib.sha256(data).hexdigest()
         path.write_bytes(data)
     captured = read_workspace(target)
-    public, page, report = inspect_site(captured, inputs, selector)
-    for name in sorted(inputs - public):
+    plan = inspect_site(captured, inputs, selector, include_drafts=include_drafts)
+    for name in sorted(inputs - set(plan.copies.values())):
         (target / name).unlink()
+    for output, name in sorted(plan.copies.items()):
+        if output != name:
+            destination = target / output
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            (target / name).rename(destination)
+    for name, data in plan.generated.items():
+        path = target / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
     for folder in sorted((path for path in target.rglob("*") if path.is_dir()), reverse=True):
         if not any(folder.iterdir()):
             folder.rmdir()
@@ -151,7 +197,8 @@ def prepare_tree(workspace: Workspace, target: Path, selector: str | None, *, pr
         if config.is_file():
             config.write_text("window.LOTARGO_FIREBASE = Object.freeze({enabled: false});\n", encoding="utf-8")
     hashes = {
-        name: hashlib.sha256(public_bytes(target, name)).hexdigest() for name in sorted(public)
+        name: hashlib.sha256(public_bytes(target, name)).hexdigest()
+        for name in sorted(set(plan.copies) | plan.generated.keys())
     }
     if inputs != source_files(root) or any(
         hashlib.sha256((root / name).read_bytes()).hexdigest() != digest
@@ -159,7 +206,7 @@ def prepare_tree(workspace: Workspace, target: Path, selector: str | None, *, pr
     ):
         raise OperationError("SOURCE_CHANGED", "Site inputs changed during assembly. Retry the build.", exit_code=3)
     return {
-        **report, "page": page, "theme": captured.theme, "schema_version": captured.schema_version,
+        **plan.report, "page": plan.page, "theme": captured.theme, "schema_version": captured.schema_version,
         "engine_version": __version__, "site": captured.site_id,
         "content_sha256": hashlib.sha256(json.dumps(hashes, separators=(",", ":")).encode("utf-8")).hexdigest(),
         "files": hashes,

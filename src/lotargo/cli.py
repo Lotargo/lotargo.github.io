@@ -15,6 +15,7 @@ from urllib.parse import quote, unquote, urlsplit
 from . import __version__
 from .adapters.git import git_root, materialize_index, read_status, repository_for_remote, require_git_root
 from .build import build, prepare_tree, source_input, state_directory, validate
+from .project_cli import add_project_commands, run_asset, run_project
 from .workspace import OperationError, Workspace, read_workspace, workspace_root
 
 
@@ -40,6 +41,7 @@ def parser() -> Parser:
     preview.add_argument("entity", nargs="?")
     preview.add_argument("--drafts", action="store_true")
     preview.add_argument("--port", type=int, default=0, help="loopback port (default: choose a free port)")
+    add_project_commands(commands)
     return cli
 
 
@@ -92,13 +94,17 @@ def doctor(workspace: Workspace) -> tuple[dict, list[dict]]:
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def list_directory(self, path):
         self.send_error(404)
         return None
 
 
 @contextmanager
-def preview_site(workspace: Workspace, selector: str | None, port: int):
+def preview_site(workspace: Workspace, selector: str | None, port: int, *, include_drafts: bool = False):
     if not 0 <= port <= 65535:
         raise OperationError("USAGE", "Preview port must be between 0 and 65535.")
     state = state_directory(workspace.root)
@@ -106,7 +112,7 @@ def preview_site(workspace: Workspace, selector: str | None, port: int):
         server_root = Path(directory) / "public"
         mount = [part for part in unquote(urlsplit(workspace.base_url).path).split("/") if part]
         target = server_root.joinpath(*mount)
-        report = prepare_tree(workspace, target, selector, preview=True)
+        report = prepare_tree(workspace, target, selector, preview=True, include_drafts=include_drafts)
         handler = partial(PreviewHandler, directory=str(server_root))
         try:
             server = ThreadingHTTPServer(("127.0.0.1", port), handler)
@@ -163,6 +169,11 @@ def say(command: str | None, *, data=None, warnings=(), errors=(), json_mode: bo
             print(data["content_sha256"])
         elif command == "preview":
             print(data["url"], flush=True)
+        elif command == "project list":
+            for project in data["projects"]:
+                print(f"{project['slug']}\t{project['state']}\t{project['title']}")
+        elif command and command.startswith(("project ", "asset ")):
+            print(json.dumps(data, ensure_ascii=False, indent=2))
     for item in (*warnings, *errors):
         location = f" ({item['path']})" if item.get("path") else ""
         print(f"{item['code']} {item['message']}{location}", file=sys.stderr)
@@ -192,12 +203,16 @@ def main(argv: list[str] | None = None) -> int:
                 data = validate(workspace, args.entity)
             elif command == "build":
                 data = build(workspace)
+            elif command in ("project", "asset"):
+                command = f"{command} {args.action}"
+                if command.startswith("project "):
+                    if args.action == "edit" and json_mode and args.input_file is None:
+                        raise OperationError("USAGE", "Use --from FILE to edit in JSON mode.")
+                    data, warnings = run_project(workspace, args)
+                else:
+                    data = run_asset(workspace, args)
             else:
-                if args.drafts:
-                    warnings.append({
-                        "code": "LEGACY_CONTENT", "message": "The installed site contains published content only.",
-                    })
-                with preview_site(workspace, args.entity, args.port) as (server, report):
+                with preview_site(workspace, args.entity, args.port, include_drafts=args.drafts) as (server, report):
                     say(command, data=report, warnings=warnings, json_mode=json_mode)
                     try:
                         server.serve_forever()

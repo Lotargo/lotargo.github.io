@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "slug": "suno-beast",
+  "state": "published",
+  "order": 130,
+  "title": "Suno Beast",
+  "category": "UI",
+  "status": {
+    "en": "Browser extension with a local companion",
+    "ru": "Расширение для браузера с локальным помощником"
+  },
+  "summary": {
+    "en": "Save a Suno track as it plays.",
+    "ru": "Сохранение треков Suno при прослушивании."
+  },
+  "description": {
+    "en": [
+      "Suno Beast records a track as it plays in the browser. The extension sends the recording to a local companion that saves the audio as MP3 or WAV.",
+      "The companion handles conversion through FFmpeg and saves cover art and track metadata when available. The repository documents installation on Windows and macOS."
+    ],
+    "ru": [
+      "Suno Beast записывает трек прямо во время прослушивания в браузере. Расширение передаёт запись локальному помощнику, который сохраняет аудио в MP3 или WAV.",
+      "Помощник конвертирует звук через FFmpeg и сохраняет доступные обложки и метаданные треков. В репозитории есть инструкции по установке для Windows и macOS."
+    ]
+  },
+  "stack": "JavaScript, Node.js, FFmpeg, Manifest V3",
+  "image": "./blog/assets/suno-beast/suno-beast-telegram.png",
+  "repoUrl": "https://github.com/Lotargo/suno_beast",
+  "github": {
+    "repository": "Lotargo/suno_beast"
+  }
+}

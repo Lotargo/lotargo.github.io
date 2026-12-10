@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "slug": "voice-input",
+  "state": "published",
+  "order": 100,
+  "title": "Voice Input",
+  "category": "AI",
+  "status": {
+    "en": "Public release for Windows",
+    "ru": "Публичный релиз для Windows"
+  },
+  "summary": {
+    "en": "Offline Russian dictation for Windows.",
+    "ru": "Офлайн-диктовка на русском для Windows."
+  },
+  "description": {
+    "en": [
+      "Voice Input turns spoken Russian into text on Windows. A keyboard shortcut starts dictation, and recognized phrases appear in the active field of a browser, editor, or chat. If the field is unavailable, phrases stay in a queue. The built-in editor lets you review and correct the text.",
+      "Recognition runs on the CPU. Vosk Small RU is bundled, and GigaAM or Nemotron can be installed from the model catalog. The public release offers a Windows installer and a portable archive."
+    ],
+    "ru": [
+      "Voice Input превращает русскую речь в текст в Windows. Диктовка включается горячей клавишей, а распознанные фразы поступают в активное поле браузера, редактора или чата. Если поле недоступно, текст остаётся в очереди. Во встроенном редакторе можно его просмотреть и исправить.",
+      "Распознавание выполняется на CPU. Vosk Small RU входит в комплект, а GigaAM и Nemotron можно установить из каталога моделей. В публичном релизе доступны установщик для Windows и portable-архив."
+    ]
+  },
+  "stack": "Rust, Tauri 2, Vosk, sherpa-onnx",
+  "image": "./assets/img/voice-input.png",
+  "imageFit": "contain",
+  "repoUrl": "https://github.com/Lotargo/voice-input",
+  "docsUrl": "https://github.com/Lotargo/voice-input/blob/main/docs/manual.md",
+  "github": {
+    "repository": "Lotargo/voice-input"
+  }
+}

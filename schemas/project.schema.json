@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lotargo Project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "slug", "state", "order", "title", "category", "summary", "description"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "slug": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "state": {"enum": ["draft", "published", "archived"]},
+    "order": {"type": "integer"},
+    "title": {"type": "string", "pattern": "\\S"},
+    "category": {"type": ["string", "null"]},
+    "summary": {"$ref": "#/$defs/localizedText"},
+    "description": {
+      "type": "object",
+      "required": ["en", "ru"],
+      "additionalProperties": false,
+      "properties": {
+        "en": {"$ref": "#/$defs/paragraphs"},
+        "ru": {"$ref": "#/$defs/paragraphs"}
+      }
+    },
+    "status": {"$ref": "#/$defs/optionalText"},
+    "proof": {"$ref": "#/$defs/optionalText"},
+    "stack": {"$ref": "#/$defs/optionalText"},
+    "image": {"type": "string", "pattern": "\\S"},
+    "imageFit": {"enum": ["contain", "cover"]},
+    "landingUrl": {"type": "string", "pattern": "\\S"},
+    "repoUrl": {"type": "string", "pattern": "\\S"},
+    "demoUrl": {"type": "string", "pattern": "\\S"},
+    "docsUrl": {"type": "string", "pattern": "\\S"},
+    "github": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository"],
+      "properties": {
+        "repository": {"type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$"},
+        "id": {"type": "integer", "minimum": 1},
+        "archived": {"type": "boolean"},
+        "description": {"type": ["string", "null"]}
+      }
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "required": ["en", "ru"],
+      "additionalProperties": false,
+      "properties": {
+        "en": {"type": "string"},
+        "ru": {"type": "string"}
+      }
+    },
+    "optionalText": {
+      "anyOf": [
+        {"type": "string"},
+        {"$ref": "#/$defs/localizedText"}
+      ]
+    },
+    "paragraphs": {
+      "anyOf": [
+        {"type": "string"},
+        {"type": "array", "items": {"type": "string"}}
+      ]
+    }
+  }
+}

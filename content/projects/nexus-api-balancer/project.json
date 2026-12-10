@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "slug": "nexus-api-balancer",
+  "state": "published",
+  "order": 50,
+  "title": "Nexus API Balancer",
+  "category": "INFRA",
+  "status": {
+    "en": "Infrastructure project",
+    "ru": "Инфраструктурный проект"
+  },
+  "summary": {
+    "en": "One API for several AI providers.",
+    "ru": "Один API для нескольких ИИ-провайдеров."
+  },
+  "description": {
+    "en": [
+      "This Rust gateway collects models from multiple AI providers in one registry and exposes them through an OpenAI-compatible API. A client gets a single model list, and the balancer chooses an eligible route using provider priorities and capabilities such as chat or speech transcription.",
+      "The registry updates as providers change their model lists. Client isolation keeps access scoped, and latency logs help trace where a request went and which provider responded. The gateway groups model discovery, routing, and connection diagnostics in one service."
+    ],
+    "ru": [
+      "Шлюз на Rust собирает модели нескольких ИИ-провайдеров в одном реестре и предоставляет их через OpenAI-совместимый API. Клиент получает общий список моделей, а балансировщик выбирает доступный маршрут с учётом приоритета провайдера и возможностей, например чата или распознавания речи.",
+      "Реестр обновляется по мере изменения списков моделей у провайдеров. Изоляция клиентов ограничивает доступ, а журналы задержек помогают проследить, куда ушёл запрос и кто на него ответил. Обнаружение моделей, маршрутизация и диагностика соединений собраны в одном сервисе."
+    ]
+  },
+  "proof": {
+    "en": "Live landing, repository, and architecture documentation",
+    "ru": "Рабочий лендинг, репозиторий и архитектурная документация"
+  },
+  "stack": "Rust, Tokio, Axum, SQLx, SQLite, JWT, Scalar",
+  "image": "./assets/img/nexus.png",
+  "landingUrl": "https://lotargo.github.io/Nexus_API_Balancer/",
+  "repoUrl": "https://github.com/Lotargo/Nexus_API_Balancer",
+  "github": {
+    "repository": "Lotargo/Nexus_API_Balancer"
+  }
+}

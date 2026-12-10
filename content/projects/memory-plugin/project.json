@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "slug": "memory-plugin",
+  "state": "published",
+  "order": 30,
+  "title": "memory_plugin",
+  "category": "RAG",
+  "status": {
+    "en": "Open source / local tools for AI coding agents",
+    "ru": "Open-source / локальные инструменты для AI coding agents"
+  },
+  "summary": {
+    "en": "Long-term memory for coding agents through MCP.",
+    "ru": "Долговременная память для coding agents через MCP."
+  },
+  "description": {
+    "en": [
+      "The plugin carries project conventions, decisions, and investigation notes across sessions in MCP-compatible coding clients. Short facts and working instructions live in a Notebook. Project context follows the Git repository across checkouts, with separate scopes for unrelated projects and global notes.",
+      "A knowledge base uses text and vector search to retrieve details from notes, documents, and code, together with links to the source. A local web panel lets users review records, edit instructions, and manage sources and backups. Storage and embedding inference run locally by default."
+    ],
+    "ru": [
+      "Плагин переносит договорённости по проекту, архитектурные решения и результаты расследований между сессиями в coding-клиентах с поддержкой MCP. Короткие факты и правила работы хранятся в Notebook. Контекст привязан к Git-репозиторию и доступен в его разных рабочих копиях, а глобальные записи и другие проекты изолированы.",
+      "База знаний ищет по заметкам, документам и коду с помощью текстового и векторного поиска и возвращает ссылки на источники. В локальной веб-панели можно просматривать записи, править инструкции, управлять источниками и резервными копиями. Хранение и вычисление эмбеддингов по умолчанию выполняются локально."
+    ]
+  },
+  "proof": {
+    "en": "Live landing, npm package, public repository, documentation, and tests",
+    "ru": "Рабочий лендинг, npm-пакет, публичный репозиторий, документация и тесты"
+  },
+  "stack": "Node.js, MCP, SQLite FTS5, local embeddings, Turso",
+  "image": "./assets/img/memory_plugin.webp",
+  "landingUrl": "https://lotargo.github.io/memory_plugin/",
+  "repoUrl": "https://github.com/Lotargo/memory_plugin",
+  "github": {
+    "repository": "Lotargo/memory_plugin"
+  }
+}

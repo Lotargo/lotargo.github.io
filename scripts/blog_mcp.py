@@ -103,10 +103,12 @@ def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes
         if manifest.assets_path is not None:
             files.update(path for path in manifest.assets_path.rglob("*") if path.is_file())
         archive = io.BytesIO()
-        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zipped:
+        with zipfile.ZipFile(archive, "w") as zipped:
             for path in sorted(files):
+                # The default ZipInfo timestamp keeps approval IDs stable over time.
+                entry = zipfile.ZipInfo(path.relative_to(draft).as_posix())
                 zipped.writestr(
-                    path.relative_to(draft).as_posix(), path.read_bytes()
+                    entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED
                 )
         data = archive.getvalue()
         if len(data) > MAX_FILE_SIZE:

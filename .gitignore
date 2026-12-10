@@ -8,4 +8,4 @@ firebase-emulator-data/
 .pages-build/
 .pages-build-*/
 gha-creds-*.json
-/.local/portfolio-repositories.md
+/.local/

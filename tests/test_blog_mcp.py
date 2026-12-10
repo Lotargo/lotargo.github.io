@@ -48,9 +48,9 @@ class BlogPublishingTests(unittest.TestCase):
             self.assertEqual(archive.read("assets/cover.png"), b"fixture cover")
         packed = self.root / "packed.zip"
         packed.write_bytes(data)
-        self.assertEqual(
-            blog_mcp.article_preview(str(packed))["preview_id"], preview["preview_id"]
-        )
+        with patch("zipfile.time.localtime", return_value=(2030, 1, 1, 0, 0, 0, 1, 1, -1)):
+            reopened = blog_mcp.article_preview(str(packed))
+        self.assertEqual(reopened["preview_id"], preview["preview_id"])
 
     def test_article_publish_commits_only_the_validated_bundle(self) -> None:
         preview = blog_mcp.article_preview(str(self.bundle))

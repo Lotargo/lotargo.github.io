@@ -9,3 +9,4 @@ firebase-emulator-data/
 .pages-build-*/
 gha-creds-*.json
 /.local/
+/specs

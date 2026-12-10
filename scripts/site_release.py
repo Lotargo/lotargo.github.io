@@ -14,7 +14,7 @@ from pathlib import Path
 
 from article_bundle import SLUG_RE
 from article_source import import_bundle
-from delivery_inputs import approved_bundle
+from delivery_inputs import approved_bundle, installed_article
 
 from lotargo.build import build
 from lotargo.files import ordinary_path, state_directory, unique_fields
@@ -118,6 +118,13 @@ def import_queued(root: Path, trigger: str) -> dict:
             write_report(root / receipt, {**provenance, "requests": requests})
             checked(root, "add", "-A", "--", "content/articles", ".article-import", receipt)
             install = bot_commit(root, "Install approved article sources")
+            for record in requests:
+                request = record["request"]
+                inspection = work / request["slug"]
+                inspection.mkdir()
+                preview, _ = installed_article(root, install, request["slug"], inspection)
+                if preview["preview_id"] != request["preview_id"]:
+                    raise ValueError("PREVIEW_STALE: The committed article bytes differ from the approved package.")
             push_branch(root, workspace.publish_branch)
         else:
             install = None

@@ -282,11 +282,18 @@ def restore_entity(workspace: Workspace, entity: Entity, revision: str, apply: b
         previous_paths = git_paths(root, revision, entity.roots)
         if previous_paths:
             materialize_tree(root, candidate, revision, lambda name: matches(name, entity.roots))
+            scope = ("--", *entity.roots)
+            tree = index_tree(root)
+            patch = git_text(checked(
+                root, "--literal-pathspecs", "diff", "--no-ext-diff", "--no-textconv", tree, revision, *scope,
+            ))
+            names = git_text(checked(root, "--literal-pathspecs", "diff", "--name-only", "-z", tree, revision, *scope))
+            paths = [name for name in names.split("\0") if name]
         elif blob(root, revision, NOTIFICATIONS) is None:
             restore_legacy(workspace, entity, revision, candidate)
+            patch, paths = history_diff(root, candidate, entity.roots)
         else:
             raise OperationError("UNKNOWN_ENTITY", f"{entity.label} is absent at {revision}.")
-        patch, paths = history_diff(root, candidate, entity.roots)
         if apply and paths:
             if read_status(root) != initial:
                 raise OperationError("SOURCE_CHANGED", "Git changed during restore planning. Retry.", exit_code=3)

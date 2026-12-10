@@ -25,11 +25,16 @@ import tempfile
 import unicodedata
 import zipfile
 from dataclasses import dataclass
-from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Iterable
 from urllib.parse import unquote, urlsplit
+
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+from lotargo.manifest import check_article_manifest, schema_validator
 
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -219,26 +224,18 @@ def normalize_bundle_root(root: Path) -> Path:
     return root
 
 
-@cache
 def manifest_schema_validator():
     try:
-        from jsonschema import Draft202012Validator
+        return schema_validator(ROOT / "schemas" / "article-bundle.schema.json")
     except ImportError as exc:
         raise BundleError("Install requirements-publishing.txt to validate Article Bundle v1") from exc
-    schema_path = Path(__file__).resolve().parents[1] / "schemas" / "article-bundle.schema.json"
-    schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    return Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
 
 
 def validate_manifest_schema(raw: Any) -> None:
-    if not isinstance(raw, dict):
-        fail("article.json must contain a JSON object")
-    normalized = {"html": "article.html", **raw}
-    if isinstance(raw.get("post"), dict):
-        normalized["post"] = {"notify": False, **raw["post"]}
-    error = next(manifest_schema_validator().iter_errors(normalized), None)
-    if error is not None:
-        fail(f"article.json {error.json_path}: {error.message}")
+    try:
+        check_article_manifest(raw, manifest_schema_validator())
+    except ValueError as exc:
+        fail(str(exc))
 
 
 def read_bundle_manifest(bundle_root: Path) -> dict[str, Any]:

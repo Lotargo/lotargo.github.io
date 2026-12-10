@@ -10,3 +10,8 @@ firebase-emulator-data/
 gha-creds-*.json
 /.local/
 /specs
+/.lotargo/
+/.pages-source/
+/build/
+/dist/
+/src/*.egg-info/

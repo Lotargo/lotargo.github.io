@@ -28,14 +28,17 @@ from article_bundle import (
     write_zip_file,
 )
 from publish_article import prepare_bundle
+from lotargo.workspace import PROFILE_NAME, read_workspace
 from scripts.publish_telegram_article import load_article, rich_article_payload
 from scripts.telegram_preview import validate_bundle_telegram_editions
 
 
-REPOSITORY = "Lotargo/lotargo.github.io"
-BRANCH = "main"
-SITE = "https://lotargo.github.io"
-CHANNEL = "@lotargo_blog"
+PROFILE = read_workspace(ROOT) if (ROOT / PROFILE_NAME).is_file() else None
+REPOSITORY = PROFILE.repository if PROFILE else "Lotargo/lotargo.github.io"
+BRANCH = PROFILE.publish_branch if PROFILE else "main"
+SITE = PROFILE.base_url if PROFILE else "https://lotargo.github.io"
+CHANNEL = PROFILE.telegram_channel if PROFILE else "@lotargo_blog"
+TELEGRAM_ENABLED = PROFILE.telegram_enabled if PROFILE else True
 RICH_WORKFLOW = "publish-telegram-rich.yml"
 ARTICLE_WORKFLOW = "publish-blog-to-telegram.yml"
 RUN_FIELDS = "databaseId,displayTitle,status,conclusion,url,headSha"
@@ -57,6 +60,8 @@ mutation($input: CreateCommitOnBranchInput!) {
 
 
 def github(*args: str, data: dict | None = None) -> str:
+    if not REPOSITORY:
+        raise ValueError("The workspace has no GitHub repository configured.")
     input_options = (
         {"stdin": subprocess.DEVNULL} if data is None else {"input": json.dumps(data)}
     )
@@ -73,6 +78,12 @@ def github(*args: str, data: dict | None = None) -> str:
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or f"GitHub CLI exited with {result.returncode}")
     return result.stdout.strip()
+
+
+def telegram_channel() -> str:
+    if not TELEGRAM_ENABLED or not CHANNEL:
+        raise ValueError("Telegram is disabled in this workspace.")
+    return CHANNEL
 
 
 def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes]:
@@ -119,14 +130,16 @@ def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes
         telegram_html = None
         telegram_cover = None
         telegram_approval = None
+        channel = None
         if telegram.enabled:
+            channel = telegram_channel()
             telegram_html = telegram.message_html
             if telegram.presentation == "rich-html":
                 telegram_html = rich_article_payload(telegram)["html"]
             if telegram.cover_path is not None:
                 telegram_cover = telegram.cover_path.name
             telegram_approval = {
-                "channel": CHANNEL,
+                "channel": channel,
                 "presentation": telegram.presentation,
                 "html_sha256": hashlib.sha256(telegram_html.encode("utf-8")).hexdigest(),
                 "cover_sha256": (
@@ -151,7 +164,7 @@ def prepare_article(bundle: str, output: str | None = None) -> tuple[dict, bytes
             "article_url": telegram.article_url,
             **destination,
             "title": telegram.title,
-            "telegram_channel": CHANNEL if telegram.enabled else None,
+            "telegram_channel": channel,
             "telegram_presentation": telegram.presentation,
             "telegram_html": telegram_html,
             "telegram_cover": telegram_cover,
@@ -192,6 +205,8 @@ def article_publish(bundle: str, preview_id: str) -> dict[str, Any]:
         )
     slug = result["slug"]
     repository_name = result["repository"]
+    if not repository_name:
+        raise ValueError("The workspace has no GitHub repository configured.")
     owner, name = repository_name.split("/", 1)
     branch_name = result["branch"]
     directory = f".article-import/{slug}"
@@ -246,7 +261,8 @@ def article_publish(bundle: str, preview_id: str) -> dict[str, Any]:
 
 
 def telegram_preview(path: str) -> dict[str, Any]:
-    """Preview a standalone Telegram Rich HTML file for @lotargo_blog."""
+    """Preview a standalone Telegram Rich HTML file for the configured channel."""
+    channel = telegram_channel()
     body = Path(path).expanduser().read_text(encoding="utf-8-sig").strip()
     if not body or "\0" in body:
         raise ValueError("Telegram HTML must be nonempty UTF-8 text")
@@ -254,7 +270,7 @@ def telegram_preview(path: str) -> dict[str, Any]:
     if len(encoded) > 65_535:
         raise ValueError("Telegram HTML exceeds the GitHub workflow input limit")
     preview_id = hashlib.sha256(encoded).hexdigest()
-    return {"channel": CHANNEL, "html": body, "preview_id": preview_id}
+    return {"channel": channel, "html": body, "preview_id": preview_id}
 
 
 def dispatch(workflow: str, inputs: dict) -> dict:
@@ -276,7 +292,7 @@ def telegram_publish(path: str, preview_id: str) -> dict[str, Any]:
         raise ValueError("The Telegram post changed since preview. Preview the current file first.")
     result = dispatch(RICH_WORKFLOW, {"post_id": preview_id, "body": post["html"]})
     result["post_id"] = preview_id
-    result["channel"] = CHANNEL
+    result["channel"] = post["channel"]
     return result
 
 
@@ -284,6 +300,7 @@ def telegram_article(slug: str) -> dict[str, Any]:
     """After explicit user approval, publish or update an already installed article in Telegram."""
     if not SLUG_RE.fullmatch(slug):
         raise ValueError("Invalid article slug")
+    telegram_channel()
     return dispatch(ARTICLE_WORKFLOW, {"slug": slug, "dry_run": False, "force": False})
 
 

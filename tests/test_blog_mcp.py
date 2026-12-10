@@ -10,6 +10,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from scripts import blog_mcp, publish_telegram_article, publish_telegram_rich
@@ -182,10 +183,11 @@ class BlogPublishingTests(unittest.TestCase):
             {"post_id": preview["preview_id"], "body": "<h1>Тезис</h1>"},
         )
 
-        with patch.dict("os.environ", {
+        environment = SimpleNamespace(environ={
             "POST_HTML": preview["html"], "POST_ID": preview["preview_id"],
             "GITHUB_RUN_ID": "12",
-        }):
+        })
+        with patch.object(publish_telegram_rich, "os", environment):
             previous = {
                 "databaseId": 11, "displayTitle": f"Telegram Rich Message {preview['preview_id']}",
                 "conclusion": "success", "url": "https://example.test/11",
@@ -201,11 +203,14 @@ class BlogPublishingTests(unittest.TestCase):
         post = self.root / "post.html"
         post.write_text("<h1>Тезис</h1>", encoding="utf-8")
         preview = blog_mcp.telegram_preview(str(post))
-        with patch.dict("os.environ", {
+        environment = SimpleNamespace(environ={
             "POST_HTML": preview["html"], "POST_ID": preview["preview_id"],
             "GITHUB_RUN_ID": "12", "TELEGRAM_BOT_TOKEN": "fixture",
             "TELEGRAM_RU_CHAT_ID": "-1001",
-        }), patch.object(publish_telegram_rich.subprocess, "check_output", return_value="[]"):
+        })
+        with patch.object(publish_telegram_rich, "os", environment), patch.object(
+            publish_telegram_rich.subprocess, "check_output", return_value="[]",
+        ):
             bot = {"username": "lotargo_github_io_bot"}
             proper_chat = {"username": "lotargo_blog"}
             wrong_chat = {"username": "another_channel"}

@@ -1,0 +1,26 @@
+schema_version = 1
+
+[site]
+id = "lotargo"
+base_url = "https://lotargo.github.io"
+theme = "lotargo"
+languages = ["ru", "en"]
+
+[ui]
+dock = "top"
+color_scheme = "light"
+
+[git]
+remote = "origin"
+publish_branch = "main"
+
+[github]
+repository = "Lotargo/lotargo.github.io"
+
+[features]
+engagement = true
+telegram = true
+
+[telegram]
+channel = "@lotargo_blog"
+bot = "lotargo_github_io_bot"

@@ -44,6 +44,29 @@ PROFILE_README_SNIPPET.md          Snippet for the GitHub profile README
 v0_PROMPT.md                       Historical reference prompt
 ```
 
+## Local Site CLI
+
+Install the engine into a Python 3.12+ environment from the repository root.
+
+```bash
+python -m pip install -e ".[mcp]"
+lotargo doctor
+lotargo status --short
+lotargo validate
+lotargo preview article:pocket-16bit
+lotargo build
+```
+
+`python -m lotargo` is an alternative to the installed command. The CLI uses the
+nearest `lotargo.toml`, and `--root` selects a specific site. Put `--json` before
+the command for machine-readable output. `lotargo validate --staged` reads the
+profile and public content from the Git index.
+
+`lotargo build` assembles the installed site in `.pages-source/`. Preview serves
+its own temporary tree on loopback with live Firebase disabled. Stop the
+preview with Ctrl+C. GitHub Pages snapshot preparation uses the existing
+deployment workflow.
+
 ## The Blog As A Publishing Engine
 
 Markdown is the semantic source of an article. HTML is a generated publication artifact.

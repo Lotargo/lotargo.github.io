@@ -61,6 +61,7 @@ def parser() -> Parser:
     for action in ("preview", "publish"):
         entry = telegram_actions.add_parser(action)
         entry.add_argument("source")
+        entry.add_argument("--commit")
         entry.add_argument("--action", dest="delivery_action", default="upsert",
                            choices=("upsert", "publish", "edit", "replace"))
         if action == "publish":
@@ -167,6 +168,8 @@ def telegram_command(workspace: Workspace, args) -> dict:
     if args.action == "publish":
         flags.append(args.preview_id)
     flags.extend(("--action", args.delivery_action))
+    if args.commit:
+        flags.extend(("--commit", args.commit))
     result = subprocess.run(
         [sys.executable, str(script), *flags], cwd=workspace.root,
         capture_output=True, encoding="utf-8", errors="replace", timeout=140,

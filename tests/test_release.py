@@ -76,6 +76,16 @@ class ReleaseTests(unittest.TestCase):
         send.assert_called_once()
         self.assertEqual(store.ledger["deliveries"][first["key"]]["status"], "delivery_unknown")
 
+    def test_successful_import_alone_does_not_confirm_pages(self):
+        run = {"databaseId": 15, "headSha": COMMIT, "status": "in_progress", "url": "https://example.test/15"}
+        with patch("lotargo.release.gh", side_effect=["[]", json.dumps([run])]):
+            pending = exact_release_status(self.workspace, COMMIT)
+        self.assertEqual(pending["phase"], "import")
+        self.assertEqual(pending["status"], "in_progress")
+        finished = {**run, "status": "completed", "conclusion": "success"}
+        with patch("lotargo.release.gh", side_effect=["[]", json.dumps([finished])]):
+            self.assertEqual(exact_release_status(self.workspace, COMMIT)["status"], "unknown")
+
     def test_pages_status_uses_provenance_from_the_release_report(self):
         installed = "b" * 40
         deployed = "c" * 40

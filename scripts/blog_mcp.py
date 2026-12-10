@@ -281,14 +281,14 @@ def bundle_request(result: dict) -> dict:
     )}}
 
 
-def telegram_preview(path: str, action: str = "upsert") -> dict[str, Any]:
-    """Preview a standalone HTML file or a published article:SLUG at the checked-out SHA."""
+def telegram_preview(path: str, action: str = "upsert", commit: str | None = None) -> dict[str, Any]:
+    """Preview standalone HTML or a published article:SLUG at the specified Git revision."""
     from lotargo.git_cli import resolve_commit
     from lotargo.release import direct_request
     from delivery_inputs import installed_article
 
     channel = telegram_channel()
-    revision = resolve_commit(ROOT, "HEAD")
+    revision = resolve_commit(ROOT, commit or "HEAD")
     destination = {"repository": REPOSITORY, "branch": BRANCH, "site_url": SITE, "channel": channel}
     if path.startswith("article:"):
         slug = path.partition(":")[2]
@@ -320,9 +320,11 @@ def dispatch(workflow: str, inputs: dict) -> dict:
     }
 
 
-def telegram_publish(path: str, preview_id: str, action: str = "upsert") -> dict[str, Any]:
+def telegram_publish(
+    path: str, preview_id: str, action: str = "upsert", commit: str | None = None,
+) -> dict[str, Any]:
     """After explicit user approval, request delivery of the exact Telegram preview."""
-    post = telegram_preview(path, action)
+    post = telegram_preview(path, action, commit)
     if post["preview_id"] != preview_id:
         raise ValueError("PREVIEW_STALE: The approved message, source revision or destination changed.")
     payload = json.dumps(post["request"], ensure_ascii=False, separators=(",", ":"))
@@ -333,13 +335,15 @@ def telegram_publish(path: str, preview_id: str, action: str = "upsert") -> dict
             "channel": post["channel"], "commit": post["request"]["source_commit"]}
 
 
-def telegram_article(slug: str, preview_id: str | None = None, action: str = "upsert") -> dict[str, Any]:
+def telegram_article(
+    slug: str, preview_id: str | None = None, action: str = "upsert", commit: str | None = None,
+) -> dict[str, Any]:
     """Queue an installed article after approving its current Telegram preview."""
     if not SLUG_RE.fullmatch(slug):
         raise ValueError("Invalid article slug")
     if preview_id is None:
         raise ValueError("PREVIEW_STALE: Preview article:SLUG and approve the current Telegram request first.")
-    return telegram_publish(f"article:{slug}", preview_id, action)
+    return telegram_publish(f"article:{slug}", preview_id, action, commit)
 
 
 def publication_status(commit: str | None = None) -> dict[str, Any]:
@@ -394,17 +398,20 @@ def main() -> int:
     preview = commands.add_parser("telegram-preview")
     preview.add_argument("path")
     preview.add_argument("--action", default="upsert", choices=("upsert", "publish", "edit", "replace"))
+    preview.add_argument("--commit")
     preview.set_defaults(handler=telegram_preview)
     publish = commands.add_parser("telegram-publish")
     publish.add_argument("path")
     publish.add_argument("preview_id")
     publish.add_argument("--action", default="upsert", choices=("upsert", "publish", "edit", "replace"))
+    publish.add_argument("--commit")
     publish.set_defaults(handler=telegram_publish)
 
     article = commands.add_parser("telegram-article")
     article.add_argument("slug")
     article.add_argument("--preview-id")
     article.add_argument("--action", default="upsert", choices=("upsert", "publish", "edit", "replace"))
+    article.add_argument("--commit")
     article.set_defaults(handler=telegram_article)
     status = commands.add_parser("status")
     status.add_argument("--commit")

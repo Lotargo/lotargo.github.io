@@ -17,15 +17,19 @@ The publishing toolchain can now take bilingual Markdown, metadata, and assets, 
 ```text
 index.html                         Main portfolio landing page
 blog/index.html                    Blog index page
-blog/posts/                        Generated or legacy static HTML articles
-blog/content/                      Markdown sources and installed article manifests
-blog/assets/                       Per-article images, diagrams, audio, and video
+content/articles/                  Article Bundle v1 sources
+content/legacy/                    Archived article HTML and Markdown
+content/projects/                  Portfolio cards
+content/site/                      Categories, notifications, and public message links
+blog/posts/                        Installed HTML retained for the rollback build
+blog/content/                      Installed sources retained for the rollback build
+blog/assets/                       Installed media retained for the rollback build
 assets/css/styles.css              Main visual system
 assets/css/image-viewer.css        Galleries and fullscreen image viewer
 assets/js/site-preferences.js      Theme, language, and dock position before first paint
 assets/js/main.js                  Site controls, notifications, and project cards
-assets/js/projects.js              Project card manifest
-assets/js/blog-posts.js            Shared blog metadata manifest
+assets/js/projects.js              Portfolio registry for the rollback build
+assets/js/blog-posts.js            Blog registry for the rollback build
 assets/js/blog-index.js            Blog index renderer
 assets/js/blog-post.js             Article helpers and Previous/Next navigation
 assets/js/image-viewer.js          Reusable lightbox and gallery navigation
@@ -358,19 +362,11 @@ The repository intentionally does not use `AGENTS.md`. Task-specific skills prov
 
 ## Blog Metadata Automation
 
-`assets/js/blog-posts.js` is the runtime source of truth for static article metadata. It drives:
-
-- blog index cards;
-- Previous/Next article navigation;
-- landing-page notifications for posts with `notify: true`.
-
-The bundle importer updates this file automatically. Manual publishers add one entry to `window.BLOG_POSTS`; they do not duplicate cards in `blog/index.html` or notifications in `assets/js/notifications.js`.
-
-Manual checklist:
-
-```text
-docs/ADDING_BLOG_ARTICLES.md
-```
+The build generates `assets/js/blog-posts.js` from the published entries and
+`content/site/notifications.json`. The output drives the blog cards,
+previous and next links, and the landing-page notification center. Edit
+article metadata in `content/articles/<slug>/article.json` and order in
+`entry.json`. See [Adding Blog Articles](docs/ADDING_BLOG_ARTICLES.md).
 
 ## Firebase Engagement
 

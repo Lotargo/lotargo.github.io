@@ -19,6 +19,8 @@ Use lotargo deploy status --commit SHA to look up that revision. The import
 receipt records the originally queued commit and the installation commit.
 The Pages report records the commit actually assembled, run ID and outcome.
 A release without a matching report has unknown Pages status.
+Use the deployed SHA with `--commit` when previewing or requesting Telegram
+delivery for an installed article.
 
 Ordinary pushes can deploy Pages. Telegram delivery uses the exact approved
 request and checks the bot and channel with getMe and getChat. The workflow

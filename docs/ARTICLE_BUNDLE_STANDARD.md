@@ -266,32 +266,19 @@ Generated HTML should not be treated as the primary editable source. Change Mark
 
 ## Installation Mapping
 
-During installation:
+The importer places the manifest, declared sources and assets in
+`content/articles/<slug>/`. `entry.json` holds the site's visibility, order,
+project links and card cover. Bundles with installed HTML retain that file.
+
+The Pages builder generates the following public files.
 
 ```text
-article.html
-  -> blog/posts/<slug>.html
-
-content/en.md
-  -> blog/content/<slug>.en.md
-
-content/ru.md
-  -> blog/content/<slug>.ru.md
-
-article.json
-  -> blog/content/<slug>.article.json
-
-assets/*
-  -> blog/assets/<slug>/*
+blog/posts/<slug>.html           Bilingual article page
+blog/content/<slug>.en.md        Public English source
+blog/content/<slug>.ru.md        Public Russian source
+blog/assets/<slug>/*             Article assets
+assets/js/blog-posts.js          Registry and notifications
 ```
-
-The importer inserts or updates the matching entry in:
-
-```text
-assets/js/blog-posts.js
-```
-
-This synchronizes the blog index, Previous/Next navigation, and landing-page notifications.
 
 ## CI Staging
 

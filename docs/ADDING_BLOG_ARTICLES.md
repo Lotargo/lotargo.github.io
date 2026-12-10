@@ -179,22 +179,16 @@ python scripts/publish_article.py pack ./my-new-article \
 
 ## CI Publication
 
-Upload exactly one package into:
+Review the package with `article_preview`, including the Telegram edition
+when enabled. Invoke `article_publish` with the approved preview ID. The
+workflow verifies the transport and request at their Git revision, commits
+the installed package to `content/articles/` and passes the installation
+commit to the Pages workflow.
 
-```text
-.article-import/my-new-article/
-```
-
-Accepted names:
-
-```text
-bundle.zip
-bundle.tar.gz
-bundle.tgz
-bundle.b64
-```
-
-The workflow renders Markdown when required, validates the result, installs static files, updates `assets/js/blog-posts.js`, removes the staging package, and commits the publication.
+For local content changes, import as a draft with `lotargo article import`.
+Review it with `lotargo preview --drafts`, then use `lotargo article publish`,
+`lotargo add` and `lotargo commit`. An explicitly approved push to the Pages
+branch runs the release workflow.
 
 ## What Is Automated
 
@@ -239,7 +233,7 @@ Do not convert a normal article to legacy HTML merely to adjust spacing or image
 - `article.json` is canonical for metadata;
 - Markdown is canonical for content;
 - generated HTML is the published artifact;
-- `assets/js/blog-posts.js` is the runtime metadata manifest and is updated by the importer.
+- the build generates `assets/js/blog-posts.js` from the published article records and site notifications.
 
 Do not manually add blog cards to `blog/index.html` or duplicate notifications in `assets/js/notifications.js`.
 

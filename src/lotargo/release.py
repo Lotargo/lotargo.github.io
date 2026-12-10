@@ -105,6 +105,21 @@ def exact_release_status(workspace: Workspace, commit: str) -> dict:
                            *report.get("source_commits", []))
         ):
             return {**report, "requested_commit": commit, "run_url": run["url"]}
+    imports = json.loads(gh(
+        workspace, "run", "list", "--repo", repo, "--workflow", "import-article-assets.yml",
+        "--branch", workspace.publish_branch, "--commit", commit, "--limit", "10", "--json", run_fields,
+    ))
+    for run in imports:
+        if run.get("headSha") != commit:
+            continue
+        if run.get("status") != "completed":
+            status = "in_progress" if run["status"] == "in_progress" else "queued"
+        elif run.get("conclusion") in ("failure", "timed_out", "action_required"):
+            status = "failure"
+        else:
+            status = "unknown"
+        return {"status": status, "requested_commit": commit, "source_commit": commit, "phase": "import",
+                "import_run_id": run["databaseId"], "import_run_url": run["url"]}
     return {"status": "unknown", "requested_commit": commit}
 
 
